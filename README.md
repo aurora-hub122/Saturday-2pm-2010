@@ -94,6 +94,8 @@ The browser checks cover walking on the rug and floor, all four views, object in
 
 Set **Settings > Pages > Source** to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` installs dependencies, runs the state and navigation tests, builds `dist/`, and deploys it when `main` changes. Development branch changes are published after merging them into `main`.
 
+Each workflow attempt uses a unique Pages artifact name and waits for the uploaded artifact to become available before publishing, so retries cannot confuse a previous build with the current one.
+
 ## Source files
 
 - `src/room.js`: room layout, furniture, lighting, decorations, and interactive objects.
