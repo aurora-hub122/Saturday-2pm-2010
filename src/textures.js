@@ -81,7 +81,7 @@ export function labelTexture(title, subtitle, background = '#d88fa9', foreground
 
 export async function loadReferenceTextures() {
   const load = (name) => new Promise((resolve, reject) => {
-    const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error(`无法加载参考素材 ${name}`));
+    const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error(`Could not load reference asset ${name}`));
     image.src = new URL(`../references/${name}.jpg`, import.meta.url).href;
   });
   const [room, collection, tv, summer] = await Promise.all(['room', 'collection', 'tv', 'summer'].map(load));

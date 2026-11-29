@@ -18,6 +18,9 @@ export function createRoom(renderer, refs) {
   const white = mat('#eee9df'), trim = mat('#f5f0e6', { roughness: .48 }), pink = mat('#d992b5', { roughness: .4 });
   const wood = mat('#c19a75'), silver = mat('#b9b8b5', { metalness: .65, roughness: .35 });
   const dark = mat('#3b343a');
+  const khaki = mat('#b6a078', { roughness: .65 });
+  const barbie = mat('#e83e98', { roughness: .45 });
+  const barbieInterior = mat('#ce337e', { roughness: .68 });
   const interactives = new Map();
   function group(parent = scene) { const g = new T.Group(); parent.add(g); return g; }
   function mesh(geometry, material, x, y, z, parent = scene, shadow = true) {
@@ -64,11 +67,11 @@ export function createRoom(renderer, refs) {
   const carpet = noiseTexture('#b7aa98', 512, 40); carpet.wrapS = carpet.wrapT = T.RepeatWrapping; carpet.repeat.set(9, 9);
   const floorMat = mat('#ffffff', { map: carpet, bumpMap: carpet, bumpScale: .018, roughness: 1 });
   const floor = box(7.6, .16, 7.4, 0, -.09, 0, floorMat); floor.name = 'walkable-floor'; floor.castShadow = false;
-  const wallNoise = noiseTexture('#ece5d8', 256, 5); wallNoise.wrapS = wallNoise.wrapT = T.RepeatWrapping; wallNoise.repeat.set(4, 3);
+  const wallNoise = noiseTexture('#f3cfdc', 256, 5); wallNoise.wrapS = wallNoise.wrapT = T.RepeatWrapping; wallNoise.repeat.set(4, 3);
   const wall = mat('#ffffff', { map: wallNoise, roughness: .98 });
   box(.16, 3.65, 7.5, -3.8, 1.82, 0, wall);
   box(.16, 3.65, 7.5, 3.8, 1.82, 0, wall);
-  box(7.6, .12, 7.4, 0, 3.68, 0, mat('#f1e7d6'));
+  box(7.6, .12, 7.4, 0, 3.68, 0, mat('#f5e3e8'));
   box(2.0, 3.65, .16, -2.8, 1.82, -3.7, wall);
   box(2.9, 3.65, .16, 2.35, 1.82, -3.7, wall);
   box(2.72, .66, .16, -.45, .33, -3.7, wall);
@@ -81,7 +84,7 @@ export function createRoom(renderer, refs) {
 
   const outside = plane(3.0, 2.8, -.45, 1.96, -3.82, new T.MeshBasicMaterial({ map: outsideTexture() }));
   outside.name = 'outside-view';
-  const windowGroup = interactive(group(), 'window', '百叶窗 · 让阳光进来');
+  const windowGroup = interactive(group(), 'window', 'Window · Let the sunshine in');
   for (const x of [-1.88, .98]) box(.105, 2.66, .12, x, 1.97, -3.57, trim, windowGroup);
   for (const y of [.67, 1.8, 3.28]) box(2.96, .085, .15, -.45, y, -3.57, trim, windowGroup);
   box(3.13, .09, .29, -.45, .65, -3.49, trim, windowGroup);
@@ -95,9 +98,9 @@ export function createRoom(renderer, refs) {
   sphere(.025, 1.08, 1.39, -3.39, wood, windowGroup, [.7, 1.6, .7]);
 
   // Bed: rounded timber frame, a genuinely draped patterned quilt and layered pillows.
-  const bed = interactive(group(), 'bed', '床边 · 再赖一会儿'); bed.position.set(-2.5, 0, -1.52);
-  box(1.94, .29, 3.66, 0, .28, 0, trim, bed, .065);
-  for (const x of [-.83, .83]) for (const z of [-1.62, 1.62]) cylinder(.045, .05, .32, x, .16, z, trim, bed);
+  const bed = interactive(group(), 'bed', 'Bedside · Five more minutes'); bed.position.set(-2.5, 0, -1.52);
+  box(1.94, .29, 3.66, 0, .28, 0, khaki, bed, .065);
+  for (const x of [-.83, .83]) for (const z of [-1.62, 1.62]) cylinder(.045, .05, .32, x, .16, z, khaki, bed);
   box(1.88, .24, 3.55, 0, .54, 0, mat('#f6e6dc'), bed, .105);
   const quiltMap = duvetTexture(); const quiltMat = mat('#fff', { map: quiltMap, roughness: 1, bumpMap: noiseTexture('#b0a0a0', 128, 15), bumpScale: .007, side: T.DoubleSide });
   const quilt = new T.PlaneGeometry(2.08, 3.45, 40, 50);
@@ -111,8 +114,8 @@ export function createRoom(renderer, refs) {
   const footDrape = new T.PlaneGeometry(2.07, .51, 30, 12);
   for (let i = 0; i < footDrape.attributes.position.count; i++) { const x = footDrape.attributes.position.getX(i); footDrape.attributes.position.setZ(i, Math.sin(x * 22) * .018); }
   footDrape.computeVertexNormals(); mesh(footDrape, quiltMat, 0, .44, 1.815, bed);
-  for (const x of [-.98, .98]) box(.075, 1.08, .08, x, .7, -1.78, trim, bed, .025);
-  for (const y of [.62, .91, 1.23]) box(1.99, .075, .06, 0, y, -1.78, trim, bed, .02);
+  for (const x of [-.98, .98]) box(.075, 1.08, .08, x, .7, -1.78, khaki, bed, .025);
+  for (const y of [.62, .91, 1.23]) box(1.99, .075, .06, 0, y, -1.78, khaki, bed, .02);
   const pillowBase = box(1.25, .2, .65, .05, .87, -1.15, mat('#f5d1c7'), bed, .09); pillowBase.rotation.x = -.08;
   const pillow1 = box(.8, .66, .23, -.45, 1.01, -1.22, mat('#fff', { map: knitTexture(), bumpMap: knitTexture(), bumpScale: .015 }), bed, .105); pillow1.rotation.set(-.23, -.05, -.12);
   const pillow2 = box(.7, .7, .24, .31, 1.02, -1.3, mat('#fff', { map: flowerTexture(), roughness: 1 }), bed, .11); pillow2.rotation.set(-.2, .08, .16);
@@ -122,7 +125,7 @@ export function createRoom(renderer, refs) {
   contactShadow(2.4, 4.1, -2.5, -1.52, .25);
 
   // Dense, slightly irregular poster wall, borrowed from the supplied visual references.
-  const posterWall = interactive(group(), 'posters', '海报墙 · 喜欢的都贴在这里');
+  const posterWall = interactive(group(), 'posters', 'Poster wall · All my favorites');
   const arrangements = [
     [2.89, -2.95, .56, .78, 0], [2.89, -2.2, .65, .86, 1], [2.91, -1.34, .65, .92, 2], [2.83, -.52, .61, .86, 8],
     [1.98, -2.98, .6, .81, 3], [1.9, -2.24, .65, .83, 7], [1.92, -1.39, .64, .86, 4], [1.93, -.55, .6, .86, 6],
@@ -136,7 +139,7 @@ export function createRoom(renderer, refs) {
   });
   picture(refs.posters[6], .53, 1.07, -2.35, 2.12, -3.6, 0, posterWall);
   const summer = picture(refs.summer, .91, 1.05, -3.7, 2.16, .68, PI / 2, scene, true);
-  interactive(summer, 'summer', '夏日海报 · 2013, forever'); summer.rotation.z = -.025;
+  interactive(summer, 'summer', 'Summer poster · 2013, forever'); summer.rotation.z = -.025;
   const postcard = picture(labelTexture('let’s go\nsomewhere', 'SATURDAY CLUB', '#9abeb7'), .39, .46, -3.7, 1.25, .65, PI / 2, scene, true); postcard.rotation.z = .06;
 
   // Fairy lights above the bed.
@@ -174,10 +177,10 @@ export function createRoom(renderer, refs) {
     return d;
   }
   // Collection bookcase to the right of the window.
-  const shelf = interactive(group(), 'collection', '收藏架 · 每一格都有喜欢的东西'); shelf.position.set(2.65, 0, -3.15);
-  box(1.65, 2.98, .055, 0, 1.53, -.32, mat('#dad0c2'), shelf);
-  for (const x of [-.83, .83]) box(.065, 3.05, .66, x, 1.54, 0, trim, shelf);
-  for (const y of [.08, .65, 1.23, 1.83, 2.4, 3.03]) box(1.68, .055, .67, 0, y, 0, trim, shelf);
+  const shelf = interactive(group(), 'collection', 'Collection · A shelf of favorites'); shelf.position.set(2.65, 0, -3.15);
+  box(1.65, 2.98, .055, 0, 1.53, -.32, barbieInterior, shelf);
+  for (const x of [-.83, .83]) box(.065, 3.05, .66, x, 1.54, 0, barbie, shelf);
+  for (const y of [.08, .65, 1.23, 1.83, 2.4, 3.03]) box(1.68, .055, .67, 0, y, 0, barbie, shelf);
   const titles = ['BRITNEY', 'THE O.C.', 'HIGH SCHOOL', 'GILMORE', 'FRIENDS', 'SUMMER', 'GIRL TALK', 'TEEN POP'];
   for (const y of [1.87, 2.44]) for (let i = 0; i < 23; i++) book(shelf, -.74 + i * .066, y, .035, .39 + random() * .1, ['#e6c4b7', '#a6bec5', '#e5d9ad', '#d6a7bc', '#b1a9a9', '#f2e6cf'][i % 6], titles[i % titles.length], .047);
   for (let i = 0; i < 10; i++) {
@@ -202,10 +205,10 @@ export function createRoom(renderer, refs) {
 
   // Low cube console and the rounded pink television, facing the interior.
   const console = group(); console.position.set(3.29, 0, -.5); console.rotation.y = -PI / 2;
-  for (const x of [-1.27, 1.27]) box(.065, 1.0, .72, x, .53, 0, trim, console);
-  for (const y of [.06, .54, 1.06]) box(2.6, .065, .74, 0, y, 0, trim, console);
-  for (const x of [-.43, .43]) box(.05, 1.0, .7, x, .54, 0, trim, console);
-  box(2.6, 1.04, .04, 0, .54, -.35, mat('#d1c7bc'), console);
+  for (const x of [-1.27, 1.27]) box(.065, 1.0, .72, x, .53, 0, barbie, console);
+  for (const y of [.06, .54, 1.06]) box(2.6, .065, .74, 0, y, 0, barbie, console);
+  for (const x of [-.43, .43]) box(.05, 1.0, .7, x, .54, 0, barbie, console);
+  box(2.6, 1.04, .04, 0, .54, -.35, barbieInterior, console);
   for (let i = 0; i < 9; i++) box(.53, .033, .31, -.83, .59 + i * .034, .1, mat(palette[i % 5]), console, .003);
   for (let i = 0; i < 5; i++) box(.63, .065, .38, .8, .13 + i * .067, .05, mat(['#d1b456', '#d17e9b', '#99b8b3', '#c4c09a', '#ac9abb'][i]), console, .008);
   const gamecube = group(console); gamecube.position.set(0, .59, .01);
@@ -214,7 +217,7 @@ export function createRoom(renderer, refs) {
   for (let i = 0; i < 4; i++) { const port = cylinder(.025, .025, .005, -.14 + i * .094, .2, .203, dark, gamecube); port.rotation.x = PI / 2; }
   box(.16, .037, .012, 0, .09, .204, white, gamecube);
   // TV + VCR are one interactive object; the switch changes the actual screen.
-  const tv = interactive(group(console), 'tv', '粉色电视 · 打开看看'); tv.position.set(.38, 1.1, -.02);
+  const tv = interactive(group(console), 'tv', 'Pink TV · Switch it on'); tv.position.set(.38, 1.1, -.02);
   box(1.18, .28, .59, 0, .16, 0, pink, tv, .1);
   box(.77, .046, .018, -.1, .19, .302, mat('#b37d9b'), tv, .014);
   for (let i = 0; i < 4; i++) sphere(.024, -.35 + i * .22, .07, .302, mat('#ede7cc'), tv, [1, 1, .35]);
@@ -233,16 +236,16 @@ export function createRoom(renderer, refs) {
   const wallet = box(.36, .035, .29, -.71, 1.12, .21, dark, console, .015); wallet.rotation.y = -.3;
   disc(console, -.73, 1.145, .19, .115, '#c8b8a5');
   picture(refs.posters[6], .28, .4, -.54, 1.33, -.13, -.17, console, true);
-  tube([[-1.3, 1.03, .39], [-.7, .83, .4], [0, .76, .4], [.7, .83, .4], [1.3, 1.03, .39]], .007, trim, console);
+  tube([[-1.3, 1.03, .39], [-.7, .83, .4], [0, .76, .4], [.7, .83, .4], [1.3, 1.03, .39]], .007, barbie, console);
   for (let i = 0; i < 5; i++) sphere(.047, -1.2 + i * .6, .81 + Math.abs(i - 2) * .07, .41, mat(palette[i], { emissive: palette[i], emissiveIntensity: .3 }), console);
   contactShadow(1.3, 3.1, 3.29, -.5, .2);
 
   // Wardrobe with hanging clothes and a curtain of tiny translucent beads.
   const wardrobe = group(); wardrobe.position.set(3.34, 0, 2.48); wardrobe.rotation.y = -PI / 2;
-  for (const x of [-.79, .79]) box(.065, 2.95, .78, x, 1.5, 0, trim, wardrobe);
-  for (const y of [.04, 2.91]) box(1.65, .065, .8, 0, y, 0, trim, wardrobe);
-  box(1.6, 2.9, .04, 0, 1.49, -.38, mat('#d8ccbc'), wardrobe);
-  box(1.58, .05, .75, 0, 2.55, 0, trim, wardrobe);
+  for (const x of [-.79, .79]) box(.065, 2.95, .78, x, 1.5, 0, barbie, wardrobe);
+  for (const y of [.04, 2.91]) box(1.65, .065, .8, 0, y, 0, barbie, wardrobe);
+  box(1.6, 2.9, .04, 0, 1.49, -.38, barbieInterior, wardrobe);
+  box(1.58, .05, .75, 0, 2.55, 0, barbie, wardrobe);
   cylinder(.015, .015, 1.5, 0, 2.35, 0, silver, wardrobe).rotation.z = PI / 2;
   for (let i = 0; i < 8; i++) {
     const garment = box(.13, .91 + i % 3 * .12, .36, -.61 + i * .175, 1.7 - i % 3 * .055, 0, mat(['#9bbfc4', '#e0cbaf', '#b8c4c0', '#85699a', '#c6a0b8', '#587e9a', '#ece6d7', '#a5b8be'][i]), wardrobe, .045); garment.rotation.z = (i % 2 - .5) * .025;
@@ -261,7 +264,7 @@ export function createRoom(renderer, refs) {
   wardrobe.add(beads);
 
   // Clear inflatable armchair with chunky pink cushion and a purple throw.
-  const chair = interactive(group(), 'chair', '透明沙发 · 最舒服的位置'); chair.position.set(-.08, 0, .43); chair.rotation.y = -.32;
+  const chair = interactive(group(), 'chair', 'Armchair · The best seat'); chair.position.set(-.08, 0, .43); chair.rotation.y = -.32;
   const clearPlastic = new T.MeshPhysicalMaterial({ color: '#c2bdc8', transparent: true, opacity: .4, roughness: .14, metalness: .08, clearcoat: 1, clearcoatRoughness: .15, side: T.DoubleSide, depthWrite: false });
   box(1.16, .32, 1.12, 0, .29, 0, clearPlastic, chair, .16);
   box(1.08, .68, .28, 0, .65, -.41, clearPlastic, chair, .13);
@@ -279,9 +282,9 @@ export function createRoom(renderer, refs) {
 
   // Bedside drawers and glowing flower wall light.
   const bedside = group(); bedside.position.set(-3.03, 0, 1.04);
-  box(.7, .65, .65, 0, .33, 0, trim, bedside, .025);
-  for (let i = 0; i < 2; i++) { box(.61, .25, .03, 0, .19 + i * .29, .34, mat('#e0c4be'), bedside, .008); sphere(.022, 0, .19 + i * .29, .365, silver, bedside); }
-  const flowerLamp = interactive(group(), 'lamp', '花朵灯 · 点亮一点粉色'); flowerLamp.position.set(-3.65, 2.53, 1.51); flowerLamp.rotation.y = PI / 2;
+  box(.7, .65, .65, 0, .33, 0, barbie, bedside, .025);
+  for (let i = 0; i < 2; i++) { box(.61, .25, .03, 0, .19 + i * .29, .34, barbie, bedside, .008); sphere(.022, 0, .19 + i * .29, .365, silver, bedside); }
+  const flowerLamp = interactive(group(), 'lamp', 'Flower lamp · A little pink light'); flowerLamp.position.set(-3.65, 2.53, 1.51); flowerLamp.rotation.y = PI / 2;
   const glowMat = mat('#e7769c', { emissive: '#eb6e93', emissiveIntensity: .45, roughness: .45 });
   for (let i = 0; i < 5; i++) { const a = i * PI * .4; const petal = sphere(.15, Math.sin(a) * .2, Math.cos(a) * .2, 0, glowMat, flowerLamp, [.75, 1.45, .4]); petal.rotation.z = -a; }
   sphere(.095, 0, 0, .045, mat('#ef8ba6', { emissive: '#ef6d91', emissiveIntensity: .5 }), flowerLamp, [1, 1, .35]);
@@ -292,22 +295,22 @@ export function createRoom(renderer, refs) {
   const desk = group(); desk.position.set(-2.28, 0, 3.13); desk.rotation.y = PI;
   box(2.25, .09, .83, 0, .86, 0, trim, desk, .025);
   for (const x of [-1.02, 1.02]) for (const z of [-.31, .31]) box(.065, .8, .065, x, .41, z, trim, desk);
-  box(.61, .57, .7, .75, .5, 0, white, desk, .025);
-  for (let i = 0; i < 3; i++) { box(.56, .15, .025, .75, .32 + i * .17, .365, trim, desk, .008); box(.1, .012, .022, .75, .32 + i * .17, .385, silver, desk); }
-  const laptop = interactive(group(desk), 'laptop', '电脑 · 周末计划'); laptop.position.set(-.1, .92, -.02);
+  box(.61, .57, .7, .75, .5, 0, barbie, desk, .025);
+  for (let i = 0; i < 3; i++) { box(.56, .15, .025, .75, .32 + i * .17, .365, barbie, desk, .008); box(.1, .012, .022, .75, .32 + i * .17, .385, silver, desk); }
+  const laptop = interactive(group(desk), 'laptop', 'Laptop · Weekend plans'); laptop.position.set(-.1, .92, -.02);
   box(.65, .025, .44, 0, 0, 0, silver, laptop, .015);
   for (let row = 0; row < 5; row++) for (let col = 0; col < 11; col++) box(.043, .006, .03, -.26 + col * .052, .016, -.13 + row * .039, dark, laptop, .003);
   box(.17, .003, .08, 0, .016, .15, mat('#d0cecc'), laptop, .004);
   const display = group(laptop); display.position.set(0, .015, -.21); display.rotation.x = -.18;
   box(.66, .43, .025, 0, .215, 0, silver, display, .018);
   picture(labelTexture('SATURDAY', 'you have one new message ♡', '#99bfbc'), .6, .355, 0, .22, .016, 0, display);
-  const player = interactive(group(desk), 'player', '随身听 · 下午的歌单'); player.position.set(-.84, .93, .18); player.rotation.x = -PI / 2;
+  const player = interactive(group(desk), 'player', 'Music player · Afternoon playlist'); player.position.set(-.84, .93, .18); player.rotation.x = -PI / 2;
   box(.19, .3, .025, 0, 0, 0, pink, player, .02);
   box(.15, .13, .005, 0, .057, .015, mat('#6a999e'), player, .005);
   const clickwheel = cylinder(.057, .057, .004, 0, -.075, .018, trim, player); clickwheel.rotation.x = PI / 2;
   const wheelCenter = cylinder(.021, .021, .006, 0, -.075, .021, mat('#d8bbb9'), player); wheelCenter.rotation.x = PI / 2;
   tube([[-.82, .94, .04], [-.98, .94, -.1], [-.72, .94, -.28], [-.48, .94, -.15]], .005, mat('#f2eee3'), desk);
-  const cameraProp = interactive(group(desk), 'camera', '数码相机 · 拍下这个下午'); cameraProp.position.set(.75, 1.0, .12); cameraProp.rotation.y = -.2;
+  const cameraProp = interactive(group(desk), 'camera', 'Camera · Capture the afternoon'); cameraProp.position.set(.75, 1.0, .12); cameraProp.rotation.y = -.2;
   box(.26, .15, .075, 0, 0, 0, silver, cameraProp, .025);
   for (const [r, depth, z, m] of [[.055, .04, .055, silver], [.045, .008, .08, dark], [.029, .009, .086, mat('#587886', { metalness: .5, roughness: .1 })]]) { const lens = cylinder(r, r, depth, -.035, 0, z, m, cameraProp); lens.rotation.x = PI / 2; }
   box(.035, .018, .003, .082, .04, .039, trim, cameraProp);
@@ -320,7 +323,7 @@ export function createRoom(renderer, refs) {
   contactShadow(2.6, 1.3, -2.28, 3.13, .17);
 
   // The door and a pinboard keep the reverse view as complete as the starting view.
-  const door = interactive(group(), 'door', '房门 · 今天先在房间里逛逛'); door.position.set(.96, 0, 3.57); door.rotation.y = PI;
+  const door = interactive(group(), 'door', 'Door · Stay a little longer'); door.position.set(.96, 0, 3.57); door.rotation.y = PI;
   box(1.17, 2.57, .065, 0, 1.3, 0, trim, door, .01);
   for (const y of [.73, 1.87]) box(.9, .78, .025, 0, y, .044, mat('#e8ded0'), door, .012);
   for (const x of [-.62, .62]) box(.07, 2.68, .13, x, 1.34, 0, trim, door);

@@ -49,7 +49,7 @@ try {
     if (view === 'collection') {
       const tv = await page.evaluate(() => window.__roomDebug.objects().find(o => o.id === 'tv'));
       await page.mouse.click(tv.x, tv.y); await page.waitForTimeout(300);
-      assert.equal(await page.locator('#detail-title').textContent(), '周六下午，随便看看。');
+      assert.equal(await page.locator('#detail-title').textContent(), 'Saturday afternoon television.');
       await page.locator('[data-action="tv"]').click();
       assert.equal(await page.evaluate(() => window.__roomDebug.snapshot().tvOn), false);
       await page.keyboard.press('Escape'); console.log('TV interaction: passed');
@@ -57,7 +57,7 @@ try {
     if (view === 'desk') {
       const camera = await page.evaluate(() => window.__roomDebug.objects().find(o => o.id === 'camera'));
       await page.mouse.click(camera.x, camera.y); await page.waitForTimeout(200);
-      assert.equal(await page.locator('#detail-title').textContent(), '新相机，第一次出门。');
+      assert.equal(await page.locator('#detail-title').textContent(), 'New camera. First afternoon.');
       await page.keyboard.press('Escape'); console.log('Desk object interaction: passed');
     }
   }

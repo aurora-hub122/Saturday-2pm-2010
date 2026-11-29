@@ -18,10 +18,10 @@ const icons = {
 document.querySelectorAll('[data-icon]').forEach(node => { node.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[node.dataset.icon]}</svg>`; });
 
 const VIEWS = {
-  room: { x: 1.56, z: 3.03, look: [-.25, 1.1, -2.9], title: '我的房间' },
-  bed: { x: -1.06, z: 1.45, look: [-2.45, .91, -1.25], title: '阳光床边' },
-  collection: { x: .85, z: .4, look: [3.05, 1.48, -1.4], title: '我的收藏' },
-  desk: { x: -1.19, z: 1.97, look: [-2.32, 1.16, 3.1], title: '书桌时光' },
+  room: { x: 1.56, z: 3.03, look: [-.25, 1.1, -2.9], title: 'The room' },
+  bed: { x: -1.06, z: 1.45, look: [-2.45, .91, -1.25], title: 'Bedside' },
+  collection: { x: .85, z: .4, look: [3.05, 1.48, -1.4], title: 'Collection' },
+  desk: { x: -1.19, z: 1.97, look: [-2.32, 1.16, 3.1], title: 'The desk' },
 };
 let renderer, room, camera;
 let entered = false, yaw = 0, pitch = -.03, destinationYaw, destinationPitch;
@@ -35,7 +35,7 @@ function enter(silent = false) {
   if (entered) return;
   entered = true; $('#welcome').classList.add('leaving');
   setTimeout(() => $('#welcome').hidden = true, 500);
-  if (!silent) toast('拖动环顾，点击地面走近。喜欢的东西，可以点开看看。');
+  if (!silent) toast('Drag to look around. Click the floor to walk, or an object to explore.');
 }
 function lookAt(point, immediate = false) {
   const dx = point[0] - camera.position.x, dz = point[2] - camera.position.z;
@@ -47,13 +47,13 @@ function navigate(id) {
   enter(true); closeDetail(); clearHover();
   const view = VIEWS[id];
   const route = findPath(camera.position, { x: view.x, z: view.z });
-  if (!route) { toast('前面有家具，换个方向走走。'); return; }
+  if (!route) { toast('There is furniture in the way. Try another spot.'); return; }
   path = route; activeView = id; destinationYaw = destinationPitch = undefined;
   room.destination.visible = false;
   canvas.focus({ preventScroll: true });
   document.querySelectorAll('[data-view]').forEach(button => { const selected = button.dataset.view === id; button.classList.toggle('active', selected); button.setAttribute('aria-pressed', String(selected)); });
   if (motionReduced) { camera.position.x = view.x; camera.position.z = view.z; path = []; lookAt(view.look, true); }
-  else toast(`去${view.title}，慢慢走。`);
+  else toast(`On your way to ${view.title.toLowerCase()}. Take your time.`);
 }
 function showDetail(tag, title, content) {
   path = []; keys.clear(); room.destination.visible = false; hover = null; $('#hover-label').hidden = true;
@@ -70,32 +70,32 @@ function textureImage(texture, alt) { return `<img class="detail-image" alt="${a
 function openObject(id) {
   enter(true);
   const content = {
-    bed: () => showDetail('A SUNNY LITTLE CORNER', '还可以再赖五分钟。', '<p>粉色枕头、圆环花纹被子，和刚翻到一半的杂志。今天不用赶时间，先让阳光陪你待一会儿。</p><button class="detail-action" data-action="blinds">拉起 / 放下百叶窗</button>'),
-    posters: () => showDetail('ALL THE THINGS I LOVE', '喜欢的，都贴在这里。', `${textureImage(room.refs.posters[0], '参考照片中的音乐海报')}<p>音乐、电影、杂志剪页。每次有了新的喜欢，就给它留一小块墙面。</p>`),
-    summer: () => showDetail('2013, FOREVER', '下次一起去海边。', `${textureImage(room.refs.summer, '用户提供的夏日拼贴海报')}<p>把想去的地方贴起来。总会有一个天气很好的下午，真的出发。</p>`),
-    collection: () => showDetail('MY VERY IMPORTANT COLLECTION', '每一格，都有一个周末。', '<p>按颜色排好的 DVD、舍不得扔的 CD 盒、喜欢的小玩偶。重新摆一遍，也能过掉一整个下午。</p><div class="playlist"><div>电影与剧集 <span>ON REPEAT</span></div><div>唱片与随身听 <span>MY FAVORITES</span></div><div>玩偶与小物件 <span>KEEP FOREVER</span></div></div>'),
-    tv: () => showDetail('CHANNEL 02', '周六下午，随便看看。', `<div class="tv-card"><div><span>${tvOn ? 'SATURDAY<br>AFTERNOON' : 'STANDBY'}</span><small>${tvOn ? 'GOOD THINGS ARE ON THEIR WAY' : 'PRESS THE LITTLE BUTTON'}</small></div></div><p>粉色电视和配套录像机。按一下开关，让房间里多一点热闹。</p><button class="detail-action" data-action="tv">${tvOn ? '关闭电视' : '打开电视'}</button>`),
-    chair: () => showDetail('THE BEST SEAT IN THE ROOM', '这个位置，留给你。', '<p>透明的充气沙发，紫色毯子，还有一个花朵抱枕。把耳机戴上，就能在这里坐很久。</p><button class="detail-action" data-action="ambience">打开 / 关闭环境声</button>'),
-    lamp: () => { lampOn = !lampOn; room.flowerLight.intensity = lampOn ? .7 : 0; room.glowMat.emissiveIntensity = lampOn ? .45 : 0; toast(lampOn ? '花朵灯亮了。粉色也可以是一种天气。' : '先让阳光照着就好。'); },
+    bed: () => showDetail('A SUNNY LITTLE CORNER', 'Just five more minutes.', '<p>Pink pillows, a patterned quilt, and a magazine you left halfway through. There is no hurry today. Stay in the sunshine a little longer.</p><button class="detail-action" data-action="blinds">Raise / lower the blinds</button>'),
+    posters: () => showDetail('ALL THE THINGS I LOVE', 'All my favorites, right here.', `${textureImage(room.refs.posters[0], 'Music poster from the room reference')}<p>Music, movies, and magazine cutouts. Whenever you find a new favorite, there is always a little space left on the wall.</p>`),
+    summer: () => showDetail('2013, FOREVER', 'The beach, next time.', `${textureImage(room.refs.summer, 'Summer collage poster')}<p>Put the places you dream of on the wall. One sunny afternoon, you will actually go.</p>`),
+    collection: () => showDetail('MY VERY IMPORTANT COLLECTION', 'A weekend on every shelf.', '<p>Color-coded DVDs, treasured CD cases, and little dolls. Rearranging them could easily take a whole afternoon.</p><div class="playlist"><div>Movies & shows <span>ON REPEAT</span></div><div>CDs & players <span>MY FAVORITES</span></div><div>Dolls & keepsakes <span>KEEP FOREVER</span></div></div>'),
+    tv: () => showDetail('CHANNEL 02', 'Saturday afternoon television.', `<div class="tv-card"><div><span>${tvOn ? 'SATURDAY<br>AFTERNOON' : 'STANDBY'}</span><small>${tvOn ? 'GOOD THINGS ARE ON THEIR WAY' : 'PRESS THE LITTLE BUTTON'}</small></div></div><p>A pink TV and matching VCR. Press the little button and give the afternoon some company.</p><button class="detail-action" data-action="tv">${tvOn ? 'Turn TV off' : 'Turn TV on'}</button>`),
+    chair: () => showDetail('THE BEST SEAT IN THE ROOM', 'Saved you a seat.', '<p>An inflatable armchair, a purple throw, and a flower pillow. Put your headphones on. You could stay here for hours.</p><button class="detail-action" data-action="ambience">Toggle ambient sound</button>'),
+    lamp: () => { lampOn = !lampOn; room.flowerLight.intensity = lampOn ? .7 : 0; room.glowMat.emissiveIntensity = lampOn ? .45 : 0; toast(lampOn ? 'The flower lamp is on. A little pink sunshine.' : 'Let the sunshine do its thing.'); },
     window: () => toggleBlinds(),
-    camera: () => showDetail('FIRST PHOTO OF THE AFTERNOON', '新相机，第一次出门。', '<p>电量 100%，存储卡里还是空的。先给自己的房间拍一张吧。</p><p class="detail-note">会保存当前视角的房间画面。关闭窗口、调整视角后，也可以点击右上角相机。</p><button class="detail-action" data-action="capture">拍下这个下午</button>'),
-    player: () => showDetail('THE AFTERNOON PLAYLIST', '离出门，还有一首歌。', '<div class="playlist"><div>告白气球 <span>JAY CHOU</span></div><div>说走就走 <span>JAY CHOU</span></div><div>Closer <span>THE CHAINSMOKERS</span></div><div>Can’t Stop the Feeling! <span>JUSTIN TIMBERLAKE</span></div></div><p class="detail-note">这是房间里的歌单便条。本版可试听原创合成环境声，歌曲播放将在后续接入。</p><button class="detail-action" data-action="ambience">打开 / 关闭环境声</button>'),
-    laptop: () => showDetail('ONE NEW MESSAGE', '小夏发来一条消息。', '<div class="playlist"><div>「新商场今天开！」<span>13:58</span></div><div>「三点见？我想去顶楼看看」<span>13:59</span></div><div>「记得带你的新相机 :)」<span>14:00</span></div></div><p>先选一首喜欢的歌，看看窗外，再决定今天要去哪里。</p>'),
-    door: () => showDetail('THE AFTERNOON IS STILL YOURS', '外面的世界，等一会儿。', '<p>这里是故事开始的房间。今天可以先看看床边的海报、打开粉色电视，再到书桌前读一读朋友的消息。</p><p class="detail-note">商场与出行场景会在后续章节开放。</p>'),
+    camera: () => showDetail('FIRST PHOTO OF THE AFTERNOON', 'New camera. First afternoon.', '<p>Battery at 100%. A completely empty memory card. Your room deserves the first photo.</p><p class="detail-note">Save a photo of your current view. Close this window to find your angle, then use the camera button at the top right.</p><button class="detail-action" data-action="capture">Capture this afternoon</button>'),
+    player: () => showDetail('THE AFTERNOON PLAYLIST', 'One more song before you go.', '<div class="playlist"><div>Love Confession <span>JAY CHOU</span></div><div>Let’s Go <span>JAY CHOU</span></div><div>Closer <span>THE CHAINSMOKERS</span></div><div>Can’t Stop the Feeling! <span>JUSTIN TIMBERLAKE</span></div></div><p class="detail-note">A little playlist for the afternoon. Original ambient sound is available now; song playback is coming in a later chapter.</p><button class="detail-action" data-action="ambience">Toggle ambient sound</button>'),
+    laptop: () => showDetail('ONE NEW MESSAGE', 'A message from Xia.', '<div class="playlist"><div>“The new mall opens today!”<span>13:58</span></div><div>“Meet at three? I want to see the rooftop.”<span>13:59</span></div><div>“Bring your new camera :)”<span>14:00</span></div></div><p>Pick a favorite song, look out the window, and see where the afternoon takes you.</p>'),
+    door: () => showDetail('THE AFTERNOON IS STILL YOURS', 'The world can wait a little.', '<p>Every story starts somewhere. Explore the posters, turn on the pink TV, and read your friend’s messages at the desk.</p><p class="detail-note">The trip to the mall will open in a later chapter.</p>'),
   };
   content[id]?.();
 }
-function toggleBlinds() { blindsOpen = !blindsOpen; toast(blindsOpen ? '百叶窗拉起来了。今天真是个好天气。' : '留下一点柔软的光。'); }
-function help() { showDetail('MAKE YOURSELF AT HOME', '房间怎么逛？', '<ul><li>按住鼠标拖动：环顾四周</li><li>点击空地：走到那里</li><li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>：前后左右走动</li><li>方向键：前后走、左右转头</li><li>滚轮：向前 / 向后走</li><li>点击物件：查看、开关或拍照</li><li>下方四个按钮：自动走到不同角落</li><li><kbd>Esc</kbd>：关闭窗口 / 停下</li></ul><p class="detail-note">触屏可以单指拖动环顾、轻点空地移动。这个下午没有倒计时。</p>'); }
+function toggleBlinds() { blindsOpen = !blindsOpen; toast(blindsOpen ? 'Blinds up. What a lovely day.' : 'A little softer light.'); }
+function help() { showDetail('MAKE YOURSELF AT HOME', 'Make yourself at home.', '<ul><li>Click and drag to look around</li><li>Click the floor to walk there</li><li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>: move forward, left, back, and right</li><li>Arrow keys: walk forward / back, turn left / right</li><li>Mouse wheel: move forward / back</li><li>Click an object to explore, switch it on, or take a photo</li><li>The four buttons below take you to different corners</li><li><kbd>Esc</kbd>: close a window or stop walking</li></ul><p class="detail-note">On a touchscreen, drag to look and tap the floor to walk. There is no countdown to this afternoon.</p>'); }
 async function capture() {
   if (!renderer) return;
   closeDetail();
   renderer.render(room.scene, camera);
   const blob = await new Promise(resolve => renderer.domElement.toBlob(resolve, 'image/png'));
-  if (!blob) { toast('照片暂时没能保存，请再试一次。'); return; }
+  if (!blob) { toast('Could not save the photo. Please try again.'); return; }
   const url = URL.createObjectURL(blob), anchor = document.createElement('a');
   anchor.href = url; anchor.download = `Saturday-2pm-${Date.now()}.png`; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
-  $('#flash').classList.remove('active'); void $('#flash').offsetWidth; $('#flash').classList.add('active'); toast('咔嚓。这个下午，存好了。');
+  $('#flash').classList.remove('active'); void $('#flash').offsetWidth; $('#flash').classList.add('active'); toast('Click. A little piece of the afternoon, saved.');
 }
 async function toggleSound() {
   try {
@@ -111,9 +111,9 @@ async function toggleSound() {
     }
     await audioCtx.resume(); soundOn = !soundOn;
     ambience.gain.setTargetAtTime(soundOn ? .32 : 0, audioCtx.currentTime, .5);
-    $('#sound').setAttribute('aria-pressed', String(soundOn)); $('#sound').setAttribute('aria-label', soundOn ? '关闭环境声' : '打开环境声');
-    toast(soundOn ? '窗外有风，房间里有一点点声音。' : '安静地待一会儿。');
-  } catch { toast('浏览器暂时无法播放环境声，其他操作可以继续。'); }
+    $('#sound').setAttribute('aria-pressed', String(soundOn)); $('#sound').setAttribute('aria-label', soundOn ? 'Turn ambient sound off' : 'Turn ambient sound on');
+    toast(soundOn ? 'A little breeze. A little company.' : 'A quiet moment, just for you.');
+  } catch { toast('Ambient sound is unavailable in this browser. You can keep exploring.'); }
 }
 
 $('#enter').addEventListener('click', () => { enter(); canvas.focus({ preventScroll: true }); });
@@ -186,7 +186,7 @@ canvas.addEventListener('pointerup', event => {
   if (hit.object === room.floor) {
     enter(true); const route = findPath(camera.position, hit.point);
     if (route) { path = route; activeView = null; destinationYaw = destinationPitch = undefined; room.destination.position.set(hit.point.x, .018, hit.point.z); room.destination.visible = true; document.querySelectorAll('[data-view]').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); }); }
-    else toast('那里有家具，点旁边的空地试试。');
+    else toast('There is furniture there. Try the floor beside it.');
   }
 });
 canvas.addEventListener('pointercancel', () => { pointer = null; clearHover(); });
@@ -255,7 +255,7 @@ async function boot() {
   } catch (error) {
     console.error('Room initialization failed:', error);
     $('#loading').hidden = true; $('#fatal').hidden = false;
-    if (renderer) $('#fatal p').textContent = `房间素材暂时未加载成功，请刷新重试。${error.message}`;
+    if (renderer) $('#fatal p').textContent = `The room assets could not load. Please reload and try again. ${error.message}`;
   }
 }
 boot();
