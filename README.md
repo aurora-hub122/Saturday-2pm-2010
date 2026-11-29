@@ -1,56 +1,55 @@
-# Saturday, 2 p.m. · 下午两点
+# Saturday, 2 p.m.
 
-An interactive web experience capturing the optimism of the 2010s through music, everyday moments, and hand gestures.
+An interactive web experience inspired by the optimism of the 2010s: a sunny afternoon, a room full of favorite things, and a world waiting outside.
 
-第一阶段：一个可以自由走动、环顾和查看物件的 2010 年代卧室原型。以提供的第一张卧室照片为主要参考，使用淡粉色墙面、卡其色床架、芭比粉书架与柜体，搭配百叶窗、粉色圆环床品、音乐海报墙、透明充气沙发、粉色电视与录像机；夏日拼贴参考作为墙上海报。页面界面、物件提示与详情、聊天消息、操作说明和无障碍标签均为英文。
+The current prototype is an explorable 3D bedroom with pale pink walls, a khaki bed frame, Barbie-pink cabinetry, warm oak flooring, and a crochet bedside rug. Music posters, patterned bedding, a transparent armchair, and a pink TV bring the room to life. The interface, messages, object descriptions, controls, and accessibility labels are in English.
 
-地面采用稍深的暖橡木板，带交错板缝和木纹。床下向床边、床尾延伸一张钩织风地毯，参考新增图片中的粉红、奶白、青绿边框、花朵拼接和旋转糖果图案；木纹和地毯均由代码生成，不增加外部图片请求。
+## Live website
 
-![房间原型](docs/room-preview.png)
+[Explore the room](https://aurora-hub122.github.io/Saturday-2pm-2010/)
 
-## 本地运行
+GitHub Pages builds and publishes the website whenever `main` is updated. Deployment progress is available in the repository's [Actions tab](https://github.com/aurora-hub122/Saturday-2pm-2010/actions).
 
-需要 Node.js 22 或更高版本。在项目文件夹中运行：
+## Run locally
+
+Install Node.js 22 or later, then run these commands in the project directory:
 
 ```sh
 npm install
 npm run dev
 ```
 
-然后打开终端显示的地址，默认是 http://127.0.0.1:5173/ 。修改 `src/`、`public/` 或 `index.html` 后，浏览器会自动刷新。
+Open the local URL printed in the terminal, usually [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Keep the terminal running while exploring. Changes to `src/`, `public/`, and `index.html` reload the page automatically.
 
-## 操作
+## Controls
 
-| 操作 | 效果 |
+| Input | Action |
 | --- | --- |
-| 按住鼠标左键拖动 / 单指拖动 | 环顾房间 |
-| 点击空地 / 轻点地面 | 自动绕过家具走到那里 |
-| W / A / S / D | 前后左右走动 |
-| 上下方向键 | 前后走动 |
-| 左右方向键 | 转头 |
-| 鼠标滚轮 | 向前 / 向后走 |
-| 下方四个视角按钮 | 自动走到房间、床边、收藏区和书桌 |
-| 点击物件 | 查看物件或触发开关 |
-| 右上角相机 | 下载当前视角的 PNG 照片 |
-| Esc | 关闭详情、停止自动走位 |
+| Click and drag, or drag one finger | Look around |
+| Click or tap the floor | Walk there, navigating around furniture |
+| W / A / S / D | Move forward, left, back, and right |
+| Up / down arrow | Walk forward / back |
+| Left / right arrow | Turn left / right |
+| Mouse wheel | Move forward / back |
+| Four view buttons | Walk to the starting view, bedside, collection, or desk |
+| Click an object | Open its details or use its switch |
+| Camera button | Download a PNG of the current view |
+| Esc | Close a dialog or stop walking |
 
-百叶窗可以拉起和放下；电视、花朵灯可以开关；书桌上的电脑有朋友的消息，相机可以保存照片，随身听可以查看歌单。左下角可展开房间小地图。
+Raise or lower the blinds, switch the TV and flower lamp on or off, read a friend's messages on the laptop, inspect the playlist, and save a photo. The bottom-left button opens a map of the room.
 
-## 当前范围
+## Features and scope
 
-- Three.js 实时 3D 房间、真实物件几何、阴影、窗外景色和漂浮微尘。
-- 家具碰撞检测与空地寻路，保持相机在房间内。
-- 响应式界面、触屏操作、键盘导航、详情窗口焦点管理与减少动态效果偏好。
-- 字体、Three.js 和图片均随构建产物提供，运行时不请求外部 CDN。
-- 可主动开启原创合成环境声，默认静音。
+- A real-time Three.js room with modeled furniture, shadows, a city view, and drifting dust.
+- Warm wood planks and a crochet rug with procedural grain, stitches, borders, and patchwork motifs.
+- Furniture collision detection and floor navigation that keep the camera inside the room.
+- Responsive controls, touchscreen support, dialog focus management, and reduced-motion support.
+- Local copies of Three.js, fonts, and reference assets; no runtime CDN requests.
+- Optional original synthesized ambient sound, muted by default.
 
-本阶段聚焦房间原型。MediaPipe、完整聊天分支、商场出行和歌曲音源尚未接入；随身听中的歌单是后续内容入口。当前日期采用 2016 年，对应前期讨论的音乐与故事设定。
+This release focuses on the bedroom. MediaPipe gestures, branching conversations, the trip to the mall, and song playback are planned features and are not implemented yet. The story is set in September 2016.
 
-## GitHub Pages 在线预览
-
-仓库的 Settings → Pages → Source 使用 **GitHub Actions**。`.github/workflows/pages.yml` 会在 `main` 更新时安装依赖、运行检查、构建 `dist/` 并部署。开发分支 `codex/room-prototype` 的修改同步到 `main` 后才会发布。在线地址为 https://aurora-hub122.github.io/Saturday-2pm-2010/ 。部署状态可在仓库的 Actions 标签查看。
-
-## 本地构建与检查
+## Build and checks
 
 ```sh
 npm test
@@ -58,27 +57,31 @@ npm run build
 npm run preview
 ```
 
-`dist/` 是独立的静态网站，支持子路径部署，例如 GitHub Pages 的项目目录。构建使用 Node.js 文件操作，不需要原生打包器。
+The build creates a self-contained static website in `dist/`. Relative asset paths support project sites hosted under a subdirectory, including GitHub Pages. The build uses Node.js file operations and does not require a native bundler.
 
-浏览器交互检查需要先启动 `npm run dev`，并安装 Chromium 或通过 `CHROME_PATH` 指定已有的 Chromium 可执行文件：
+For browser checks, start `npm run dev` first. Use an installed Chromium browser, or set `CHROME_PATH` to its executable, then run:
 
 ```sh
 npm run test:browser
 ```
 
-检查空地走动、四个快捷视角、物件点击、电视开关、WASD、鼠标环顾、帮助、小地图、声音按钮、PNG 下载和窄屏布局。截图写入不提交的 `artifacts/`。
+The browser checks cover walking on the rug and floor, all four views, object interactions, TV controls, keyboard movement, mouse look, help, the minimap, audio controls, PNG downloads, and mobile layout. Temporary screenshots are written to the ignored `artifacts/` directory.
 
-## 源码入口
+## GitHub Pages deployment
 
-- `src/room.js`：房间布局、家具、光照、装饰与可交互物件。
-- `src/textures.js`：床品、纸张、书脊等程序化纹理，以及参考图的海报纹理投影。
-- `src/navigation.js`：房间边界、家具占地、碰撞与寻路。
-- `src/main.js`：相机控制、鼠标与键盘、物件详情、开关、声音和截图。
-- `src/style.css`：像素文字与界面布局。
-- `scripts/`：静态构建、本地服务器和浏览器检查。
+Set **Settings > Pages > Source** to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` installs dependencies, runs navigation checks, builds `dist/`, and deploys it when `main` changes. Changes on `codex/room-prototype` are published after merging them into `main`.
 
-## 素材
+## Source files
 
-`public/references/` 保存用户提供的四张视觉参考。房间中的海报取自这些参考中的画面区域；其余家具与花纹以代码生成。参考截图中可见的原始账号包括 sweetlikethe2000s 和 nostalgicmemoriez。参考图片与海报属于各自创作者，本仓库不授予这些图像的再授权。
+- `src/room.js`: room layout, furniture, lighting, decorations, and interactive objects.
+- `src/textures.js`: procedural fabric, crochet, wood, and paper textures; reference artwork projection.
+- `src/navigation.js`: room boundaries, furniture footprints, collisions, and pathfinding.
+- `src/main.js`: camera controls, keyboard and pointer input, dialogs, switches, audio, and photo downloads.
+- `src/style.css`: pixel typography and interface layout.
+- `scripts/`: the static build, local server, and browser checks.
 
-Three.js 使用 MIT 许可；DotGothic16 和 DM Sans 使用 SIL Open Font License。静态构建中包含对应许可文件。
+## Asset credits
+
+`public/references/` contains four user-provided visual references. Wall posters use artwork regions from those references; furniture and other patterns are generated in code. Original accounts visible in the references include sweetlikethe2000s and nostalgicmemoriez. Reference images and artwork belong to their respective creators; this repository does not grant rights to reuse them.
+
+Three.js is distributed under the MIT License. DotGothic16 and DM Sans use the SIL Open Font License. The static build includes their license files.
