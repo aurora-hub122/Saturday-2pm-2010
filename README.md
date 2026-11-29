@@ -36,7 +36,23 @@ Open the local URL printed in the terminal, usually [http://127.0.0.1:5173/](htt
 | Camera button | Download a PNG of the current view |
 | Esc | Close a dialog or stop walking |
 
-Raise or lower the blinds, switch the TV and flower lamp on or off, read a friend's messages on the laptop, inspect the playlist, and save a photo. The bottom-left button opens a map of the room.
+Raise or lower the blinds, switch the TV and flower lamp on or off, or click the swivel chair to spin it. The bottom-left button opens a map of the room. The small afternoon-plan button lists the seven interactive objects and your progress.
+
+## Get ready for the afternoon
+
+Explore at your own pace. Each object has a small task, and your choices are saved in this browser.
+
+| Object | Location | Task |
+| --- | --- | --- |
+| Music player | On the bed | Choose one of four songs and optionally open its official video |
+| Headphones | On the bed | Try them on, hear the original ambient sound, and adjust the volume |
+| Opening flyer | On the desk | Unfold the flyer and choose a meeting place at Sunny Plaza |
+| Folded map | On the desk | Compare today's bus route with next year's metro and save today's route |
+| Phone | On the desk | Read messages that respond to your meeting-place choice and reply to Xia |
+| Camera | On the desk | Compose a shot in the viewfinder and download a real photo of the virtual room |
+| Day bag | On the floor beside the bed | Drag or click to pack six prepared items, zip the bag, and export an afternoon card |
+
+Packed objects leave their original positions and appear inside the bag. Unpacking restores them. Editing a packed choice reopens the bag and returns that object. Use the afternoon plan to revisit an item or explicitly start fresh. Only the latest photo thumbnail is kept in browser storage; sound waits for a new user gesture after reloading.
 
 ## Features and scope
 
@@ -46,8 +62,9 @@ Raise or lower the blinds, switch the TV and flower lamp on or off, read a frien
 - Responsive controls, touchscreen support, dialog focus management, and reduced-motion support.
 - Local copies of Three.js, fonts, and reference assets; no runtime CDN requests.
 - Optional original synthesized ambient sound, muted by default.
+- Seven connected mouse-driven tasks, local progress persistence, physical packing, a rotating desk chair, and a downloadable afternoon card.
 
-This release focuses on the bedroom. MediaPipe gestures, branching conversations, the trip to the mall, and song playback are planned features and are not implemented yet. The story is set in September 2016.
+This release focuses on getting ready inside the bedroom. MediaPipe and the trip to the mall are not implemented. Choosing a song saves it to the plan; official music videos open in a separate tab rather than playing inside the room. The phone conversation and transit map belong to the fictional story and do not send messages or provide real travel directions. The story is set in September 2016.
 
 ## Build and checks
 
@@ -63,13 +80,14 @@ For browser checks, start `npm run dev` first. Use an installed Chromium browser
 
 ```sh
 npm run test:browser
+npm run test:tasks
 ```
 
-The browser checks cover walking on the rug and floor, all four views, object interactions, TV controls, keyboard movement, mouse look, help, the minimap, audio controls, PNG downloads, and mobile layout. Temporary screenshots are written to the ignored `artifacts/` directory.
+The browser checks cover walking on the rug and floor, all four views, object interactions, TV controls, keyboard movement, mouse look, help, the minimap, audio controls, PNG downloads, and mobile layout. The task checks click the real 3D props, complete the afternoon, drag items into the bag, export the card, reload progress, reset it, and check mobile dialogs. Temporary screenshots are written to the ignored `artifacts/` directory.
 
 ## GitHub Pages deployment
 
-Set **Settings > Pages > Source** to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` installs dependencies, runs navigation checks, builds `dist/`, and deploys it when `main` changes. Changes on `codex/room-prototype` are published after merging them into `main`.
+Set **Settings > Pages > Source** to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` installs dependencies, runs the state and navigation tests, builds `dist/`, and deploys it when `main` changes. Development branch changes are published after merging them into `main`.
 
 ## Source files
 
@@ -77,6 +95,9 @@ Set **Settings > Pages > Source** to **GitHub Actions**. The workflow in `.githu
 - `src/textures.js`: procedural fabric, crochet, wood, and paper textures; reference artwork projection.
 - `src/navigation.js`: room boundaries, furniture footprints, collisions, and pathfinding.
 - `src/main.js`: camera controls, keyboard and pointer input, dialogs, switches, audio, and photo downloads.
+- `src/props.js`: the seven distributed props, physical packing, and the swivel chair.
+- `src/afternoon.js`: task panels, conversation, route, packing interactions, and card export.
+- `src/afternoon-state.js`: task prerequisites, progress, persistence validation, and packing state.
 - `src/style.css`: pixel typography and interface layout.
 - `scripts/`: the static build, local server, and browser checks.
 

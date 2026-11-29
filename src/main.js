@@ -2,6 +2,8 @@ import * as T from 'three';
 import { loadReferenceTextures } from './textures.js';
 import { createRoom } from './room.js';
 import { canWalk, moveWithCollision, findPath } from './navigation.js';
+import { Afternoon } from './afternoon.js';
+import { progress } from './afternoon-state.js';
 
 const $ = selector => document.querySelector(selector);
 const canvas = $('#room');
@@ -23,7 +25,8 @@ const VIEWS = {
   collection: { x: .85, z: .4, look: [3.05, 1.48, -1.4], title: 'Collection' },
   desk: { x: -1.19, z: 1.97, look: [-2.32, 1.16, 3.1], title: 'The desk' },
 };
-let renderer, room, camera;
+let renderer, room, camera, afternoon;
+let photoMode = false, capturing = false;
 let entered = false, yaw = 0, pitch = -.03, destinationYaw, destinationPitch;
 let path = [], activeView = 'room', walking = false, blindsOpen = false, tvOn = true, lampOn = true;
 let pointer = null, hover = null, lastPointer = null, modalPreviousFocus;
@@ -34,6 +37,7 @@ function toast(text) { const node = $('#toast'); node.textContent = text; node.c
 function enter(silent = false) {
   if (entered) return;
   entered = true; $('#welcome').classList.add('leaving');
+  $('#plan-toggle').hidden = false;
   setTimeout(() => $('#welcome').hidden = true, 500);
   if (!silent) toast('Drag to look around. Click the floor to walk, or an object to explore.');
 }
@@ -56,19 +60,24 @@ function navigate(id) {
   else toast(`On your way to ${view.title.toLowerCase()}. Take your time.`);
 }
 function showDetail(tag, title, content) {
+  if (photoMode) setPhotoMode(false);
   path = []; keys.clear(); room.destination.visible = false; hover = null; $('#hover-label').hidden = true;
-  modalPreviousFocus = document.activeElement;
+  if ($('#modal-backdrop').hidden) modalPreviousFocus = document.activeElement;
   $('#detail-tag').textContent = tag; $('#detail-title').textContent = title; $('#detail-content').innerHTML = content;
   $('#modal-backdrop').hidden = false; $('#close-detail').focus();
 }
 function closeDetail() {
   if ($('#modal-backdrop').hidden) return;
   $('#modal-backdrop').hidden = true;
-  (modalPreviousFocus?.isConnected ? modalPreviousFocus : canvas).focus({ preventScroll: true });
+  if (afternoon) afternoon.active = null;
+  (modalPreviousFocus?.isConnected && modalPreviousFocus.offsetParent !== null ? modalPreviousFocus : canvas).focus({ preventScroll: true });
 }
 function textureImage(texture, alt) { return `<img class="detail-image" alt="${alt}" src="${texture.image.toDataURL('image/jpeg', .9)}">`; }
 function openObject(id) {
   enter(true);
+  if (afternoon?.open(id)) return;
+  if (id === 'door') { afternoon.open('bag'); return; }
+  if (id === 'swivelChair') { room.afternoonProps.spinChair(); toast('One little spin before you get back to your plans.'); return; }
   const content = {
     bed: () => showDetail('A SUNNY LITTLE CORNER', 'Just five more minutes.', '<p>Pink pillows, a patterned quilt, and a magazine you left halfway through. There is no hurry today. Stay in the sunshine a little longer.</p><button class="detail-action" data-action="blinds">Raise / lower the blinds</button>'),
     posters: () => showDetail('ALL THE THINGS I LOVE', 'All my favorites, right here.', `${textureImage(room.refs.posters[0], 'Music poster from the room reference')}<p>Music, movies, and magazine cutouts. Whenever you find a new favorite, there is always a little space left on the wall.</p>`),
@@ -78,24 +87,43 @@ function openObject(id) {
     chair: () => showDetail('THE BEST SEAT IN THE ROOM', 'Saved you a seat.', '<p>An inflatable armchair, a purple throw, and a flower pillow. Put your headphones on. You could stay here for hours.</p><button class="detail-action" data-action="ambience">Toggle ambient sound</button>'),
     lamp: () => { lampOn = !lampOn; room.flowerLight.intensity = lampOn ? .7 : 0; room.glowMat.emissiveIntensity = lampOn ? .45 : 0; toast(lampOn ? 'The flower lamp is on. A little pink sunshine.' : 'Let the sunshine do its thing.'); },
     window: () => toggleBlinds(),
-    camera: () => showDetail('FIRST PHOTO OF THE AFTERNOON', 'New camera. First afternoon.', '<p>Battery at 100%. A completely empty memory card. Your room deserves the first photo.</p><p class="detail-note">Save a photo of your current view. Close this window to find your angle, then use the camera button at the top right.</p><button class="detail-action" data-action="capture">Capture this afternoon</button>'),
-    player: () => showDetail('THE AFTERNOON PLAYLIST', 'One more song before you go.', '<div class="playlist"><div>Love Confession <span>JAY CHOU</span></div><div>Let’s Go <span>JAY CHOU</span></div><div>Closer <span>THE CHAINSMOKERS</span></div><div>Can’t Stop the Feeling! <span>JUSTIN TIMBERLAKE</span></div></div><p class="detail-note">A little playlist for the afternoon. Original ambient sound is available now; song playback is coming in a later chapter.</p><button class="detail-action" data-action="ambience">Toggle ambient sound</button>'),
-    laptop: () => showDetail('ONE NEW MESSAGE', 'A message from Xia.', '<div class="playlist"><div>“The new mall opens today!”<span>13:58</span></div><div>“Meet at three? I want to see the rooftop.”<span>13:59</span></div><div>“Bring your new camera :)”<span>14:00</span></div></div><p>Pick a favorite song, look out the window, and see where the afternoon takes you.</p>'),
-    door: () => showDetail('THE AFTERNOON IS STILL YOURS', 'The world can wait a little.', '<p>Every story starts somewhere. Explore the posters, turn on the pink TV, and read your friend’s messages at the desk.</p><p class="detail-note">The trip to the mall will open in a later chapter.</p>'),
+    laptop: () => afternoon.open('phone'),
   };
   content[id]?.();
 }
 function toggleBlinds() { blindsOpen = !blindsOpen; toast(blindsOpen ? 'Blinds up. What a lovely day.' : 'A little softer light.'); }
 function help() { showDetail('MAKE YOURSELF AT HOME', 'Make yourself at home.', '<ul><li>Click and drag to look around</li><li>Click the floor to walk there</li><li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>: move forward, left, back, and right</li><li>Arrow keys: walk forward / back, turn left / right</li><li>Mouse wheel: move forward / back</li><li>Click an object to explore, switch it on, or take a photo</li><li>The four buttons below take you to different corners</li><li><kbd>Esc</kbd>: close a window or stop walking</li></ul><p class="detail-note">On a touchscreen, drag to look and tap the floor to walk. There is no countdown to this afternoon.</p>'); }
 async function capture() {
-  if (!renderer) return;
+  if (!renderer || capturing) return;
+  capturing = true;
   closeDetail();
+  try {
   renderer.render(room.scene, camera);
-  const blob = await new Promise(resolve => renderer.domElement.toBlob(resolve, 'image/png'));
+  let output = renderer.domElement;
+  if (photoMode) {
+    const frame = $('#viewfinder-guide').getBoundingClientRect(), rect = canvas.getBoundingClientRect(), ratio = output.width / rect.width;
+    const crop = document.createElement('canvas'); crop.width = Math.round(frame.width * ratio); crop.height = Math.round(frame.height * ratio);
+    crop.getContext('2d').drawImage(output, (frame.left - rect.left) * ratio, (frame.top - rect.top) * ratio, frame.width * ratio, frame.height * ratio, 0, 0, crop.width, crop.height); output = crop;
+  }
+  const blob = await new Promise(resolve => output.toBlob(resolve, 'image/png'));
   if (!blob) { toast('Could not save the photo. Please try again.'); return; }
+  const thumbnail = document.createElement('canvas'); thumbnail.width = 480; thumbnail.height = Math.round(output.height / output.width * 480);
+  thumbnail.getContext('2d').drawImage(output, 0, 0, thumbnail.width, thumbnail.height); afternoon.recordPhoto(thumbnail.toDataURL('image/jpeg', .55));
   const url = URL.createObjectURL(blob), anchor = document.createElement('a');
   anchor.href = url; anchor.download = `Saturday-2pm-${Date.now()}.png`; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+  setPhotoMode(false);
   $('#flash').classList.remove('active'); void $('#flash').offsetWidth; $('#flash').classList.add('active'); toast('Click. A little piece of the afternoon, saved.');
+  } catch (error) { console.error('Photo capture failed:', error); toast('Could not save the photo. Please try again.'); }
+  finally { capturing = false; }
+}
+function setPhotoMode(enabled) {
+  if (enabled) { closeDetail(); enter(true); path = []; clearHover(); }
+  photoMode = enabled; $('#photo-mode').hidden = !enabled; canvas.focus({ preventScroll: true });
+  if (enabled) toast('Find your angle. Press Space or the shutter when you are ready.');
+}
+async function setListening(enabled, volume) {
+  if (enabled !== soundOn) await toggleSound();
+  if (ambience && audioCtx) ambience.gain.setTargetAtTime(enabled ? volume * .32 : 0, audioCtx.currentTime, .12);
 }
 async function toggleSound() {
   try {
@@ -118,6 +146,7 @@ async function toggleSound() {
 
 $('#enter').addEventListener('click', () => { enter(); canvas.focus({ preventScroll: true }); });
 $('#help').addEventListener('click', help); $('#capture').addEventListener('click', capture); $('#sound').addEventListener('click', toggleSound);
+$('#photo-shutter').addEventListener('click', capture); $('#cancel-photo').addEventListener('click', () => setPhotoMode(false));
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.view)));
 $('#close-detail').addEventListener('click', closeDetail);
 $('#modal-backdrop').addEventListener('click', event => { if (event.target === event.currentTarget) closeDetail(); });
@@ -131,7 +160,8 @@ $('#detail-content').addEventListener('click', event => {
 function toggleMap(value = $('#room-map').hidden) { $('#room-map').hidden = !value; $('#map-toggle').setAttribute('aria-expanded', String(value)); }
 $('#map-toggle').addEventListener('click', () => toggleMap()); $('#close-map').addEventListener('click', () => toggleMap(false));
 window.addEventListener('keydown', event => {
-  if (event.key === 'Escape') { closeDetail(); path = []; keys.clear(); if (room) room.destination.visible = false; }
+  if (event.key === 'Escape') { closeDetail(); if (photoMode) setPhotoMode(false); path = []; keys.clear(); if (room) room.destination.visible = false; }
+  if (photoMode && event.code === 'Space') { event.preventDefault(); capture(); return; }
   if (!$('#modal-backdrop').hidden) {
     if (event.key === 'Tab') {
       const focusable = [...$('#detail').querySelectorAll('button, a[href], input, [tabindex="0"]')];
@@ -151,8 +181,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) keys.
 function hitAt(clientX, clientY) {
   const rect = canvas.getBoundingClientRect(); mouse.set((clientX - rect.left) / rect.width * 2 - 1, -(clientY - rect.top) / rect.height * 2 + 1);
   raycaster.setFromCamera(mouse, camera);
-  return raycaster.intersectObjects(room.scene.children, true).find(hit => hit.object.visible && !hit.object.isPoints && hit.object !== room.destination);
+  return raycaster.intersectObjects(room.scene.children, true).find(hit => effectivelyVisible(hit.object) && !hit.object.isPoints && hit.object !== room.destination);
 }
+function effectivelyVisible(object) { for (let current = object; current; current = current.parent) if (!current.visible) return false; return true; }
 function interactionFor(object) { let p = object; while (p) { if (p.userData.interaction) return p.userData.interaction; p = p.parent; } return null; }
 function clearHover() { hover = null; $('#hover-label').hidden = true; canvas.style.cursor = 'grab'; }
 canvas.addEventListener('pointerdown', event => {
@@ -171,7 +202,7 @@ canvas.addEventListener('pointermove', event => {
   } else {
     const hit = hitAt(event.clientX, event.clientY); hover = hit ? interactionFor(hit.object) : null;
     const label = $('#hover-label'); label.hidden = !hover;
-    if (hover) { label.textContent = hover.label; label.style.left = `${Math.min(event.clientX + 17, innerWidth - 250)}px`; label.style.top = `${Math.min(event.clientY + 18, innerHeight - 75)}px`; canvas.style.cursor = 'pointer'; }
+    if (hover) { label.textContent = hover.label; label.style.left = `${Math.max(8, Math.min(event.clientX + 17, innerWidth - 300))}px`; label.style.top = `${Math.min(event.clientY + 18, innerHeight - 75)}px`; canvas.style.cursor = 'pointer'; }
     else canvas.style.cursor = hit?.object === room.floor ? 'crosshair' : 'grab';
   }
 });
@@ -212,6 +243,7 @@ async function boot() {
     const refs = await loadReferenceTextures(); room = createRoom(renderer, refs); room.refs = refs;
     camera = new T.PerspectiveCamera(66, innerWidth / innerHeight, .035, 60); camera.rotation.order = 'YXZ';
     camera.position.set(VIEWS.room.x, 1.65, VIEWS.room.z); lookAt(VIEWS.room.look, true); resize();
+    afternoon = new Afternoon({ show: showDetail, toast, onAudio: setListening, onCompose: () => setPhotoMode(true), onChange: state => room.afternoonProps.setPacking(state) });
     $('#loading').style.opacity = 0; setTimeout(() => $('#loading').hidden = true, 550);
     let lastTime = performance.now();
     renderer.setAnimationLoop(now => {
@@ -248,8 +280,8 @@ async function boot() {
     });
     // Read-only scene diagnostics for local QA; omitted from production builds.
     if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__roomDebug = {
-      snapshot: () => ({ ready: true, position: camera.position.toArray(), yaw, pitch, pathLength: path.length, canWalk: canWalk(camera.position.x, camera.position.z), blindsOpen, tvOn, entered, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
-      objects: () => [...room.interactives].map(([id, object]) => { const box = new T.Box3().setFromObject(object), anchor = id === 'camera' ? object.getWorldPosition(new T.Vector3()) : box.getCenter(new T.Vector3()), point = anchor.project(camera); return { id, x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight, visible: point.z < 1 }; }),
+      snapshot: () => ({ ready: true, position: camera.position.toArray(), yaw, pitch, pathLength: path.length, canWalk: canWalk(camera.position.x, camera.position.z), blindsOpen, tvOn, entered, photoMode, chairRotation: room.afternoonProps.chairRotation, tasks: { progress: progress(afternoon.state), song: afternoon.state.song, destination: afternoon.state.destination, packed: afternoon.state.packed, zipped: afternoon.state.zipped, photoCount: afternoon.state.photoCount, reply: afternoon.state.reply, route: afternoon.state.route, headphonesTried: afternoon.state.headphonesTried }, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
+      objects: () => [...room.interactives].map(([id, object]) => { const box = new T.Box3().setFromObject(object), anchor = object.userData.pickAnchor ? object.localToWorld(object.userData.pickAnchor.clone()) : object.userData.pickAtOrigin ? object.getWorldPosition(new T.Vector3()) : box.getCenter(new T.Vector3()), point = anchor.project(camera); return { id, x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight, visible: effectivelyVisible(object) && point.z > -1 && point.z < 1 }; }),
       floorPoint: (x, z) => { const point = new T.Vector3(x, .01, z).project(camera); return { x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight }; },
     };
   } catch (error) {
