@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createInteractiveProps } from './props.js';
 import { random, noiseTexture, woodFloorTextures, crochetRugTextures, duvetTexture, knitTexture, flowerTexture, labelTexture, outsideTexture } from './textures.js';
 
 const PI = Math.PI;
@@ -320,23 +321,10 @@ export function createRoom(renderer, refs) {
   const display = group(laptop); display.position.set(0, .015, -.21); display.rotation.x = -.18;
   box(.66, .43, .025, 0, .215, 0, silver, display, .018);
   picture(labelTexture('SATURDAY', 'you have one new message ♡', '#99bfbc'), .6, .355, 0, .22, .016, 0, display);
-  const player = interactive(group(desk), 'player', 'Music player · Afternoon playlist'); player.position.set(-.84, .93, .18); player.rotation.x = -PI / 2;
-  box(.19, .3, .025, 0, 0, 0, pink, player, .02);
-  box(.15, .13, .005, 0, .057, .015, mat('#6a999e'), player, .005);
-  const clickwheel = cylinder(.057, .057, .004, 0, -.075, .018, trim, player); clickwheel.rotation.x = PI / 2;
-  const wheelCenter = cylinder(.021, .021, .006, 0, -.075, .021, mat('#d8bbb9'), player); wheelCenter.rotation.x = PI / 2;
-  tube([[-.82, .94, .04], [-.98, .94, -.1], [-.72, .94, -.28], [-.48, .94, -.15]], .005, mat('#f2eee3'), desk);
-  const cameraProp = interactive(group(desk), 'camera', 'Camera · Capture the afternoon'); cameraProp.position.set(.75, 1.0, .12); cameraProp.rotation.y = -.2;
-  box(.26, .15, .075, 0, 0, 0, silver, cameraProp, .025);
-  for (const [r, depth, z, m] of [[.055, .04, .055, silver], [.045, .008, .08, dark], [.029, .009, .086, mat('#587886', { metalness: .5, roughness: .1 })]]) { const lens = cylinder(r, r, depth, -.035, 0, z, m, cameraProp); lens.rotation.x = PI / 2; }
-  box(.035, .018, .003, .082, .04, .039, trim, cameraProp);
-  cylinder(.017, .017, .012, .08, .08, 0, dark, cameraProp);
-  tube([[.13, 0, 0], [.25, -.03, .1], [.26, -.06, .24], [.15, -.06, .23], [.13, 0, 0]], .004, dark, cameraProp);
-  const notebook = box(.34, .025, .43, .41, .929, -.1, mat('#b5b8da'), desk, .008); notebook.rotation.y = -.15;
-  const pencil = cylinder(.005, .005, .24, .43, .95, -.1, mat('#f2b946'), desk, 6); pencil.rotation.z = PI / 2; pencil.rotation.y = -.25;
   cylinder(.075, .055, .13, -1, .99, -.23, mat('#b2b58a'), desk);
   for (let i = 0; i < 6; i++) { const a = i * PI / 3; const leaf = sphere(.07, -1 + Math.cos(a) * .05, 1.13, -.23 + Math.sin(a) * .05, mat('#73956b'), desk, [.5, 1.8, .35]); leaf.rotation.z = Math.cos(a) * .5; }
   contactShadow(2.6, 1.3, -2.28, 3.13, .17);
+  const afternoonProps = createInteractiveProps({ scene, bed, desk, group, box, sphere, cylinder, plane, tube, interactive, mat, trim, silver, dark, pink, barbie });
 
   // The door and a pinboard keep the reverse view as complete as the starting view.
   const door = interactive(group(), 'door', 'Door · Stay a little longer'); door.position.set(.96, 0, 3.57); door.rotation.y = PI;
@@ -360,9 +348,10 @@ export function createRoom(renderer, refs) {
   const destination = mesh(new T.RingGeometry(.12, .14, 40), new T.MeshBasicMaterial({ color: '#fff3dc', transparent: true, opacity: .7, side: T.DoubleSide, depthWrite: false }), 0, .018, 0, scene, false);
   destination.rotation.x = -PI / 2; destination.visible = false;
 
-  return { scene, floor, interactives, destination, screenMaterial, tvTexture, blinds, sun, flowerLight, glowMat, envTarget,
+  return { scene, floor, interactives, destination, screenMaterial, tvTexture, blinds, sun, flowerLight, glowMat, envTarget, afternoonProps,
     animate(time, blindsOpen) {
       dust.rotation.y = Math.sin(time * .025) * .03;
+      afternoonProps.animate();
       blinds.children.forEach((slat, i) => { const goal = blindsOpen ? 3.13 - (27 - i) * .019 : slat.userData.originalY; slat.position.y = T.MathUtils.lerp(slat.position.y, goal, .065); });
     },
   };

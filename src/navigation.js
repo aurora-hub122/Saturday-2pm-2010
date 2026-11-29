@@ -9,6 +9,8 @@ export const OBSTACLES = [
   { minX: -3.5, maxX: -1.15, minZ: 2.53, maxZ: 3.5 }, // desk
   { minX: -.73, maxX: .57, minZ: -.25, maxZ: 1.13 }, // inflatable chair
   { minX: -3.5, maxX: -2.55, minZ: .65, maxZ: 1.5 }, // bedside table
+  { minX: -1.67, maxX: -1.02, minZ: .32, maxZ: .78 }, // day bag leaning against bed
+  { minX: -2.71, maxX: -1.75, minZ: 1.46, maxZ: 2.42 }, // swivel chair and caster base
 ];
 
 export function canWalk(x, z, radius = RADIUS) {

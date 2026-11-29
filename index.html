@@ -8,6 +8,7 @@
     <title>Saturday, 2 p.m. — Your Saturday</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/afternoon.css" />
     <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
   </head>
   <body>
@@ -29,6 +30,11 @@
       <div id="loading" class="loading" role="status"><span class="loading-flower">✳</span> Letting the sunshine in…</div>
       <div id="hover-label" class="hover-label" hidden></div>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <button id="plan-toggle" class="plan-toggle" hidden aria-label="Open your afternoon plan"><span class="plan-flower">✳</span><span><small>TODAY’S LITTLE PLAN</small><strong id="plan-label">A few things before you go</strong></span><b id="plan-progress">0 / 7</b></button>
+      <div id="photo-mode" class="photo-mode" hidden>
+        <div id="viewfinder-guide" class="viewfinder-guide"><span>SEPTEMBER 2016</span><span>BATTERY 100%</span><i></i></div>
+        <div class="shutter-controls"><button id="cancel-photo">Put camera down</button><button id="photo-shutter">Take photo</button><small>Drag to frame · Space to shoot</small></div>
+      </div>
       <aside id="room-map" class="room-map" aria-label="Room map" hidden>
         <div class="map-heading">YOUR LITTLE WORLD <button id="close-map" aria-label="Close map">×</button></div>
         <svg viewBox="0 0 180 180" aria-label="Your location"><rect x="10" y="10" width="160" height="160" rx="3" class="map-outline"/><rect x="17" y="16" width="45" height="87" rx="4" class="map-bed"/><path d="M66 10h55" class="map-window"/><rect x="130" y="15" width="32" height="30" class="map-furniture"/><rect x="145" y="58" width="18" height="56" class="map-furniture"/><rect x="18" y="140" width="60" height="22" class="map-furniture"/><circle id="map-player" cx="125" cy="145" r="5" class="map-player"/><path id="map-heading" d="M125 145l0 -13" class="map-direction"/></svg>
