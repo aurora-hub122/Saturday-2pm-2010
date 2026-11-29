@@ -46,13 +46,17 @@ Explore at your own pace. Each object has a small task, and your choices are sav
 | --- | --- | --- |
 | Music player | On the bed | Choose one of four songs and optionally open its official video |
 | Headphones | On the bed | Try them on, hear the original ambient sound, and adjust the volume |
-| Opening flyer | On the desk | Unfold the flyer and choose a meeting place at Sunny Plaza |
-| Folded map | On the desk | Compare today's bus route with next year's metro and save today's route |
+| Opening flyer | On the desk | Open the illustrated mall guide, explore five floor plans and ten shops, and choose a meeting place at Sunny Plaza |
+| Folded map | On the desk | Explore the red, blue, gold, and green transit lines, preview new connections next year, and save today's bus route |
 | Phone | On the desk | Read messages that respond to your meeting-place choice and reply to Xia |
 | Camera | On the desk | Compose a shot in the viewfinder and download a real photo of the virtual room |
 | Day bag | On the floor beside the bed | Drag or click to pack six prepared items, zip the bag, and export an afternoon card |
 
 Packed objects leave their original positions and appear inside the bag. Unpacking restores them. Editing a packed choice reopens the bag and returns that object. Use the afternoon plan to revisit an item or explicitly start fresh. Only the latest photo thumbnail is kept in browser storage; sound waits for a new user gesture after reloading.
+
+Sunny Plaza has its own sun logo and illustrated pink mall facade, used both on the physical desk flyer and in its guide. Choose a floor and click a shop on its plan to preview it, then select **Meet here** to save it. Browsing never replaces a saved meeting spot. Shops, opening-week events, a future bookshop, and a community studio tell the story of a neighbourhood gradually finding more places to gather. Your confirmed choice appears in Xia's chat, the route ticket, and the exported afternoon card.
+
+The city map uses colored lines, station markers, and interchange rings. Solid routes are open today; dashed green and blue extensions are under construction. **Next year** previews the completed extensions, including four metro stops from Home to Sunny Plaza. Selecting a line reveals a small neighbourhood story. Today's saved journey still uses Bus 12 and the walk from South Gate. On narrow screens, swipe inside the map to read every station without shrinking the labels.
 
 ## Features and scope
 
@@ -81,9 +85,10 @@ For browser checks, start `npm run dev` first. Use an installed Chromium browser
 ```sh
 npm run test:browser
 npm run test:tasks
+npm run test:maps
 ```
 
-The browser checks cover walking on the rug and floor, all four views, object interactions, TV controls, keyboard movement, mouse look, help, the minimap, audio controls, PNG downloads, and mobile layout. The task checks click the real 3D props, complete the afternoon, drag items into the bag, export the card, reload progress, reset it, and check mobile dialogs. Temporary screenshots are written to the ignored `artifacts/` directory.
+The browser checks cover walking on the rug and floor, all four views, object interactions, TV controls, keyboard movement, mouse look, help, the minimap, audio controls, PNG downloads, and mobile layout. The task checks click the real 3D props, complete the afternoon, drag items into the bag, export the card, reload progress, reset it, and check mobile dialogs. The map checks cover all ten shops, browsing versus confirming a destination, contextual messages, transit-line stories, future extensions, keyboard selection, saved progress, and map panning at 320px and 390px widths. Temporary screenshots are written to the ignored `artifacts/` directory.
 
 ## GitHub Pages deployment
 
@@ -98,7 +103,10 @@ Set **Settings > Pages > Source** to **GitHub Actions**. The workflow in `.githu
 - `src/props.js`: the seven distributed props, physical packing, and the swivel chair.
 - `src/afternoon.js`: task panels, conversation, route, packing interactions, and card export.
 - `src/afternoon-state.js`: task prerequisites, progress, persistence validation, and packing state.
+- `src/plaza.js`: interactive mall floor plans, shop previews, and city transit artwork.
+- `public/illustrations/sunny-plaza.svg`: original illustrated grand-opening flyer, shared by the room prop and its panel.
 - `src/style.css`: pixel typography and interface layout.
+- `src/afternoon.css`: task panels, mall directory styling, and responsive map controls.
 - `scripts/`: the static build, local server, and browser checks.
 
 ## Asset credits
