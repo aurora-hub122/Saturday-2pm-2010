@@ -48,6 +48,12 @@ npm run dev
 
 ## 构建与检查
 
+## GitHub Pages 在线预览
+
+仓库的 Settings → Pages → Source 使用 **GitHub Actions**。`.github/workflows/pages.yml` 会在 `codex/room-prototype` 或 `main` 更新时安装依赖、运行检查、构建 `dist/` 并部署。在线地址为 https://aurora-hub122.github.io/Saturday-2pm-2010/ 。部署状态可在仓库的 Actions 标签查看。
+
+## 本地构建与检查
+
 ```sh
 npm test
 npm run build
