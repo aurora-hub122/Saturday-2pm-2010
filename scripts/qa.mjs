@@ -31,6 +31,14 @@ try {
   await page.locator('#enter').click(); await page.waitForTimeout(650);
   await page.screenshot({ path: 'artifacts/room-entered.png' });
   await page.waitForTimeout(3300);
+  const rugPoint = await page.evaluate(() => window.__roomDebug.floorPoint(-1.2, 1.2));
+  await page.mouse.click(rugPoint.x, rugPoint.y);
+  await page.waitForFunction(() => { const s = window.__roomDebug.snapshot(); return s.pathLength === 0 && Math.hypot(s.position[0] + 1.2, s.position[2] - 1.2) < .15; }, { timeout: 10000 });
+  assert.ok(await page.evaluate(() => window.__roomDebug.snapshot().canWalk));
+  console.log('Click-to-walk across the crochet rug: passed');
+  await page.locator('[data-view="room"]').click();
+  await page.waitForFunction(() => { const s = window.__roomDebug.snapshot(); return s.pathLength === 0 && Math.hypot(s.position[0] - 1.56, s.position[2] - 3.03) < .05; }, { timeout: 10000 });
+  await page.waitForTimeout(1400);
   const floorPoint = await page.evaluate(() => window.__roomDebug.floorPoint(1.15, -1.15));
   console.log('Floor click screen point:', floorPoint);
   await page.mouse.click(floorPoint.x, floorPoint.y);

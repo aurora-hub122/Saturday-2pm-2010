@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { random, noiseTexture, duvetTexture, knitTexture, flowerTexture, labelTexture, outsideTexture } from './textures.js';
+import { random, noiseTexture, woodFloorTextures, crochetRugTextures, duvetTexture, knitTexture, flowerTexture, labelTexture, outsideTexture } from './textures.js';
 
 const PI = Math.PI;
 const palette = ['#c85c8d', '#f1b548', '#7dbdbd', '#a4b260', '#9e70ae'];
@@ -47,14 +47,14 @@ export function createRoom(renderer, refs) {
     plane(w, h, 0, 0, .003, paper, p);
     return p;
   }
-  function contactShadow(w, d, x, z, opacity = .18) {
+  function contactShadow(w, d, x, z, opacity = .18, height = .008) {
     const data = new Uint8Array(64 * 64 * 4);
     for (let y = 0; y < 64; y++) for (let xx = 0; xx < 64; xx++) {
       const i = (y * 64 + xx) * 4, r = Math.max(Math.abs(xx - 31.5), Math.abs(y - 31.5)) / 32;
       data[i] = 50; data[i + 1] = 30; data[i + 2] = 25; data[i + 3] = Math.max(0, (1 - r ** 3)) * 255 * opacity;
     }
     const tex = new T.DataTexture(data, 64, 64); tex.needsUpdate = true;
-    const p = plane(w, d, x, .008, z, new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); p.rotation.x = -PI / 2;
+    const p = plane(w, d, x, height, z, new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })); p.rotation.x = -PI / 2;
     p.raycast = () => {}; // Decorative contact shadows must never intercept a floor click.
   }
 
@@ -64,9 +64,25 @@ export function createRoom(renderer, refs) {
   const fill = new T.PointLight('#b9e5fa', 5, 9, 2); fill.position.set(-.2, 2.3, -3.05); scene.add(fill);
 
   // Architecture: actual opening in the back wall admits the afternoon light.
-  const carpet = noiseTexture('#b7aa98', 512, 40); carpet.wrapS = carpet.wrapT = T.RepeatWrapping; carpet.repeat.set(9, 9);
-  const floorMat = mat('#ffffff', { map: carpet, bumpMap: carpet, bumpScale: .018, roughness: 1 });
+  const oak = woodFloorTextures();
+  const floorMat = mat('#ffffff', { map: oak.color, bumpMap: oak.bump, bumpScale: .009, roughness: .58 });
   const floor = box(7.6, .16, 7.4, 0, -.09, 0, floorMat); floor.name = 'walkable-floor'; floor.castShadow = false;
+  // A soft crochet rug extends past the bed on the open side and at its foot.
+  const crochet = crochetRugTextures();
+  const rug = box(3.1, .025, 4.9, -2.05, .003, -1.05, mat('#fff', { map: crochet.color, bumpMap: crochet.bump, bumpScale: .012, roughness: 1 }), scene, .01);
+  rug.name = 'crochet-bedside-rug'; rug.castShadow = false;
+  rug.raycast = () => {}; // A walkable textile, not an obstacle or an invisible click target.
+  const edging = mat('#e7c9c1', { roughness: 1 });
+  for (const x of [-3.59, -.51]) {
+    const points = [];
+    for (let i = 0; i <= 140; i++) points.push([x + Math.sin(i * Math.PI / 2) * .012, .02, -3.49 + i * 4.88 / 140]);
+    const edge = tube(points, .007, edging); edge.raycast = () => {};
+  }
+  for (const z of [-3.49, 1.39]) {
+    const points = [];
+    for (let i = 0; i <= 90; i++) points.push([-3.59 + i * 3.08 / 90, .02, z + Math.sin(i * Math.PI / 2) * .012]);
+    const edge = tube(points, .007, edging); edge.raycast = () => {};
+  }
   const wallNoise = noiseTexture('#f3cfdc', 256, 5); wallNoise.wrapS = wallNoise.wrapT = T.RepeatWrapping; wallNoise.repeat.set(4, 3);
   const wall = mat('#ffffff', { map: wallNoise, roughness: .98 });
   box(.16, 3.65, 7.5, -3.8, 1.82, 0, wall);
@@ -122,7 +138,7 @@ export function createRoom(renderer, refs) {
   const pillow3 = box(.39, .15, .35, -.66, .78, -.68, mat('#b9bc78'), bed, .07); pillow3.rotation.y = -.4;
   const magazine = group(bed); magazine.position.set(-.3, .76, .95); magazine.rotation.set(-PI / 2, 0, -.18);
   picture(labelTexture('SUMMER\nPLAYLIST', 'THE BEST DAYS ARE STILL AHEAD', '#9c6889'), .48, .64, 0, 0, 0, 0, magazine);
-  contactShadow(2.4, 4.1, -2.5, -1.52, .25);
+  contactShadow(2.4, 4.1, -2.5, -1.52, .25, .025);
 
   // Dense, slightly irregular poster wall, borrowed from the supplied visual references.
   const posterWall = interactive(group(), 'posters', 'Poster wall · All my favorites');
