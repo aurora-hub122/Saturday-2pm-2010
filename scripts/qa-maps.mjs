@@ -6,9 +6,10 @@ import { FLOORS } from '../src/plaza.js';
 
 await mkdir('artifacts/maps', { recursive: true });
 const browser = await launchBrowser();
-const page = await browser.newPage({ viewport: { width: 1440, height: 1080 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1080 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
+page.on('console', message => { if (/WebGL.*INVALID_|GL_INVALID_OPERATION|bad image data/.test(message.text())) errors.push(message.text()); });
 page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
 const task = (name, id) => page.locator(`[data-task="${name}"]${id ? `[data-id="${id}"]` : ''}`);
 const state = () => page.evaluate(() => window.__roomDebug.snapshot().tasks);
@@ -18,9 +19,23 @@ async function ready() { await page.waitForFunction(() => window.__roomDebug?.sn
 
 try {
   await page.goto(process.env.QA_URL || 'http://127.0.0.1:5173/', { waitUntil: 'domcontentloaded' }); await ready();
-  await open('flyer');
+  await page.locator('[data-view="desk"]').click();
+  const flyer = await page.evaluate(() => window.__roomDebug.objects().find(object => object.id === 'flyer'));
+  await page.waitForFunction(async () => { const image = new Image(); image.src = 'illustrations/sunny-plaza.svg'; await image.decode(); return image.naturalWidth === 600 && image.naturalHeight === 720; });
+  const brightness = await page.evaluate(async ({ x, y }) => {
+    await new Promise(requestAnimationFrame);
+    const canvas = document.createElement('canvas'); canvas.width = innerWidth; canvas.height = innerHeight;
+    const context = canvas.getContext('2d'); context.drawImage(document.querySelector('#room'), 0, 0, innerWidth, innerHeight);
+    const pixels = context.getImageData(Math.round(x) - 6, Math.round(y) - 6, 13, 13).data;
+    let total = 0; for (let i = 0; i < pixels.length; i += 4) total += (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
+    return total / (pixels.length / 4);
+  }, flyer);
+  assert.ok(brightness > 80, `the physical flyer renders its cover rather than black (brightness ${brightness})`);
+  await page.screenshot({ path: 'artifacts/maps/physical-flyer.png' });
+  await page.mouse.click(flyer.x, flyer.y);
   const cover = page.locator('.flyer-cover img'); await cover.evaluate(image => image.decode());
   assert.equal(await cover.evaluate(image => image.naturalWidth > 0), true);
+  assert.equal(await cover.getAttribute('src'), 'illustrations/sunny-plaza.svg', 'the prop and panel use the same illustration');
   await page.screenshot({ path: 'artifacts/maps/opening-flyer.png' });
   await task('unfoldFlyer').click();
   assert.equal(await page.locator('.mall-floor-tabs button').count(), 5);
