@@ -2,7 +2,7 @@ name: Deploy room to GitHub Pages
 
 on:
   push:
-    branches: [codex/room-prototype, main]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

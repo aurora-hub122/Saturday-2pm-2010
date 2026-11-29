@@ -46,11 +46,9 @@ npm run dev
 
 本阶段聚焦房间原型。MediaPipe、完整聊天分支、商场出行和歌曲音源尚未接入；随身听中的歌单是后续内容入口。当前日期采用 2016 年，对应前期讨论的音乐与故事设定。
 
-## 构建与检查
-
 ## GitHub Pages 在线预览
 
-仓库的 Settings → Pages → Source 使用 **GitHub Actions**。`.github/workflows/pages.yml` 会在 `codex/room-prototype` 或 `main` 更新时安装依赖、运行检查、构建 `dist/` 并部署。在线地址为 https://aurora-hub122.github.io/Saturday-2pm-2010/ 。部署状态可在仓库的 Actions 标签查看。
+仓库的 Settings → Pages → Source 使用 **GitHub Actions**。`.github/workflows/pages.yml` 会在 `main` 更新时安装依赖、运行检查、构建 `dist/` 并部署。开发分支 `codex/room-prototype` 的修改同步到 `main` 后才会发布。在线地址为 https://aurora-hub122.github.io/Saturday-2pm-2010/ 。部署状态可在仓库的 Actions 标签查看。
 
 ## 本地构建与检查
 
