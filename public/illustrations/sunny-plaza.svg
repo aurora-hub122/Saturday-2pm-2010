@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <title>Sunny Plaza grand opening illustrated flyer</title>
+  <defs>
+    <pattern id="tiles" width="22" height="26" patternUnits="userSpaceOnUse"><path d="M0 26V0H22" stroke="#fff8ed" stroke-opacity=".32"/></pattern>
+    <pattern id="windows" width="56" height="56" patternUnits="userSpaceOnUse"><rect x="5" y="6" width="44" height="42" rx="18" fill="#9ebbb5"/><path d="M27 7v40M6 28h42" stroke="#f8e6ce" stroke-width="3"/></pattern>
+  </defs>
+  <path fill="#f2cfda" d="M0 0h600v720H0z"/>
+  <path stroke="#ae5979" stroke-width="2" d="M19 19h562v682H19z"/>
+  <text x="300" y="61" text-anchor="middle" font-family="monospace" font-size="17" letter-spacing="3" fill="#86465f">YOU'RE INVITED</text>
+  <g stroke="#ad5377" stroke-width="3" transform="translate(300 116)">
+    <circle r="24" fill="#f6d59c"/>
+    <path d="M0-43v10M0 33v10M-43 0h10M33 0h10M-30-30l7 7M23 23l7 7M-30 30l7-7M23-23l7-7"/>
+    <path d="M-10 4q10 11 20 0" stroke-linecap="round"/>
+  </g>
+  <text x="300" y="205" text-anchor="middle" font-family="Georgia,serif" font-size="57" letter-spacing="1" fill="#8f3e63">Sunny Plaza</text>
+  <text x="300" y="240" text-anchor="middle" font-family="monospace" font-size="18" letter-spacing="3" fill="#86465f">GRAND OPENING</text>
+  <path d="M37 315q263 45 526 0" stroke="#a26079" stroke-width="2"/>
+  <path d="m67 320 16 27 17-23m51 7 16 27 17-24m50 10 16 27 17-26m50 0 17 26 16-27m50-8 17 24 16-27m51-7 17 23 16-27" fill="#b36a88"/>
+  <ellipse cx="303" cy="575" rx="244" ry="24" fill="#dab6c2"/>
+  <path d="M103 388h394v178H103z" fill="#cb8eaa"/>
+  <path d="M103 388h394v178H103z" fill="url(#tiles)"/>
+  <path d="M133 370h334v-24H133z" fill="#ad6286"/>
+  <path d="M144 348v-26m39 26v-33m39 33v-27m156 27v-27m39 27v-33m39 33v-26" stroke="#688e7b" stroke-width="10" stroke-linecap="round"/>
+  <path d="M91 382h418v19H91z" fill="#f7e4cc"/>
+  <path d="M122 414h354v95H122z" fill="url(#windows)"/>
+  <rect x="246" y="362" width="108" height="60" rx="7" fill="#f6dbb0" stroke="#aa6582" stroke-width="3"/>
+  <text x="300" y="388" font-size="16" font-family="Georgia,serif" text-anchor="middle" fill="#914666">SUNNY</text>
+  <text x="300" y="407" font-size="15" font-family="Georgia,serif" text-anchor="middle" fill="#914666">PLAZA</text>
+  <path d="M97 508h406v14H97z" fill="#f9e9d1"/>
+  <path d="M144 566v-40h62v40m187 0v-40h62v40" fill="#a3bdb4" stroke="#f7e4cc" stroke-width="4"/>
+  <path d="M251 566v-29a49 49 0 0 1 98 0v29" fill="#744d66" stroke="#f7e4cc" stroke-width="5"/>
+  <path d="M300 500v65" stroke="#f7e4cc" stroke-width="3"/>
+  <path d="M263 566h74l24 28H239z" fill="#f7e4cc"/>
+  <path d="M68 562v-62m460 62v-62" stroke="#7f947b" stroke-width="7"/>
+  <circle cx="68" cy="492" r="26" fill="#93ad8e"/><circle cx="528" cy="492" r="26" fill="#93ad8e"/>
+  <path d="M44 561h49l-7 20H51m453-20h49l-7 20h-35" fill="#af6584"/>
+  <text x="300" y="631" text-anchor="middle" font-family="monospace" font-size="19" fill="#86465f">FIVE FLOORS. NEW LITTLE RITUALS.</text>
+  <text x="300" y="667" text-anchor="middle" font-family="monospace" font-size="16" letter-spacing="1" fill="#86465f">OPENING WEEKEND / SEPTEMBER 2016</text>
+</svg>

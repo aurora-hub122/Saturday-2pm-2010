@@ -26,13 +26,8 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
   }
   tube([[.23, -.1, 0], [.35, -.19, -.015], [.13, -.3, -.015], [-.03, -.3, -.015]], .004, mat('#e9dce2'), headphones);
 
-  const flyerTexture = canvasTexture(512, 700, (c, w, h) => {
-    c.fillStyle = '#eab6c7'; c.fillRect(0, 0, w, h); c.fillStyle = '#b94c77'; c.fillRect(24, 24, w - 48, h - 48);
-    c.fillStyle = '#fff1db'; c.textAlign = 'center'; c.font = '18px monospace'; c.fillText('OPENING WEEKEND', w / 2, 90);
-    c.font = 'bold 80px Georgia'; c.fillText('SUNNY', w / 2, 220); c.fillText('PLAZA', w / 2, 315);
-    c.lineWidth = 2; c.strokeStyle = '#edc3be'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(w / 2, 450, 40 + i * 16, 0, Math.PI * 2); c.stroke(); }
-    c.font = '21px monospace'; c.fillText('A NEW PLACE TO MEET', w / 2, 590); c.font = '17px monospace'; c.fillText('SATURDAY / SEPTEMBER 2016', w / 2, 635);
-  });
+  const flyerTexture = new T.TextureLoader().load('illustrations/sunny-plaza.svg');
+  flyerTexture.colorSpace = T.SRGBColorSpace; flyerTexture.anisotropy = 4;
   const flyer = register(desk, 'flyer', 'Opening flyer · Find somewhere new', [-.68, .924, .015]); flyer.rotation.set(-Math.PI / 2, 0, -.11);
   box(.43, .59, .009, 0, 0, 0, mat('#e0a0b5'), flyer, .003); surface(flyerTexture, .42, .58, flyer, .006);
   box(.002, .58, .002, .066, 0, .008, mat('#9f4160'), flyer);
@@ -44,7 +39,17 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
     c.strokeStyle = '#9dc9ce'; c.lineWidth = 40; c.beginPath(); c.moveTo(0, 400); c.bezierCurveTo(100, 350, 300, 500, w, 420); c.stroke();
     c.fillStyle = '#517665'; c.fillRect(25, 25, w - 50, 150); c.fillStyle = '#fff7df'; c.font = 'bold 54px Georgia'; c.fillText('YOUR CITY', 46, 112);
     c.font = '20px monospace'; c.fillText('A LITTLE FURTHER TODAY', 40, h - 40);
-    c.strokeStyle = '#bd6284'; c.lineWidth = 6; c.setLineDash([10, 7]); c.beginPath(); c.moveTo(70, 280); c.lineTo(280, 280); c.lineTo(280, 500); c.stroke();
+    const lines = [
+      ['#bd6579', [[50, 510], [465, 510]], false],
+      ['#648eaf', [[330, 205], [330, 560]], false],
+      ['#ae853e', [[115, 560], [115, 370], [220, 370], [220, 210]], false],
+      ['#578d75', [[45, 285], [465, 285]], true],
+    ];
+    for (const [color, points, future] of lines) {
+      c.strokeStyle = color; c.lineWidth = 8; c.setLineDash(future ? [12, 9] : []); c.beginPath();
+      points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.setLineDash([]);
+      for (const [x, y] of points) { c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2); c.fillStyle = '#fff5df'; c.fill(); c.lineWidth = 3; c.stroke(); }
+    }
   });
   const foldedMap = register(desk, 'foldedMap', 'Folded map · Plan your way there', [.61, .93, -.15]); foldedMap.rotation.set(-Math.PI / 2, 0, .1);
   for (let i = 0; i < 3; i++) {

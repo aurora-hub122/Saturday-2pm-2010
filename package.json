@@ -1,7 +1,7 @@
 {
   "name": "saturday-2pm-room",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
@@ -9,7 +9,8 @@
     "preview": "node scripts/dev.mjs --preview",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node scripts/qa.mjs",
-    "test:tasks": "node scripts/qa-tasks.mjs"
+    "test:tasks": "node scripts/qa-tasks.mjs",
+    "test:maps": "node scripts/qa-maps.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.2.8",

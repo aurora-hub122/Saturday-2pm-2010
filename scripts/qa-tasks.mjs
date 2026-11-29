@@ -37,7 +37,7 @@ try {
   await page.screenshot({ path: 'artifacts/tasks/headphones.png' }); await close();
   console.log('Physical bed props, song choice, headphones and volume: passed');
   await view('desk'); await page.screenshot({ path: 'artifacts/tasks/desk.png' });
-  await object('flyer'); await task('unfoldFlyer').click(); await task('destination', 'roof').click();
+  await object('flyer'); await task('unfoldFlyer').click(); await task('mallFloor', '5F').click(); await task('destination', 'roof').click();
   assert.equal((await state()).tasks.destination, 'roof'); await page.screenshot({ path: 'artifacts/tasks/flyer.png' }); await close();
   await object('foldedMap'); await task('unfoldMap').click(); await task('future').click();
   assert.match(await page.locator('.route-ticket').innerText(), /Four stops/);
