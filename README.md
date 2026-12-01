@@ -38,6 +38,12 @@ Open the local URL printed in the terminal, usually [http://127.0.0.1:5173/](htt
 
 Raise or lower the blinds, switch the TV and flower lamp on or off, or click the swivel chair to spin it. The bottom-left button opens a map of the room. The small afternoon-plan button lists the seven interactive objects and your progress.
 
+## Follow the little glows
+
+Every interactive object has a soft rose-and-cream light ring and an accessible flower label. Click either the real object or its label to use it. Visible labels name the object and explain its action; compact flowers expand when hovered or focused. Fine connecting lines show exactly which object a label belongs to. Labels avoid the main controls and each other, and hidden or packed objects do not leave floating hints behind.
+
+The guide note suggests the next unfinished afternoon task. Its **Find** button walks to the relevant corner and turns the view toward the actual object, including on narrow phones. Complete a task to see the next suggestion. Dismiss the note to keep exploring freely, or use **Hints on / off** to hide or restore the light rings and labels. Hints are hidden during dialogs and photo composition and are never included in downloaded room photos. Reduced-motion mode keeps the rings steady and frames objects without a walking animation.
+
 ## Get ready for the afternoon
 
 Explore at your own pace. Each object has a small task, and your choices are saved in this browser.
@@ -86,6 +92,7 @@ For browser checks, start `npm run dev` first. Use an installed Chromium browser
 npm run test:browser
 npm run test:tasks
 npm run test:maps
+npm run test:guides
 ```
 
 The browser checks cover walking on the rug and floor, all four views, object interactions, TV controls, keyboard movement, mouse look, help, the minimap, audio controls, PNG downloads, and mobile layout. The task checks click the real 3D props, complete the afternoon, drag items into the bag, export the card, reload progress, reset it, and check mobile dialogs. The map checks cover all ten shops, browsing versus confirming a destination, contextual messages, transit-line stories, future extensions, keyboard selection, saved progress, and map panning at 320px and 390px widths. Temporary screenshots are written to the ignored `artifacts/` directory.
@@ -109,6 +116,7 @@ Each workflow attempt uses a unique Pages artifact name and waits for the upload
 - `public/illustrations/sunny-plaza.svg`: original illustrated grand-opening flyer, shared by the room prop and its panel.
 - `src/style.css`: pixel typography and interface layout.
 - `src/afternoon.css`: task panels, mall directory styling, and responsive map controls.
+- `src/interaction-guides.js` and `src/interaction-guides.css`: object light rings, occlusion-aware labels, next-task suggestions, guided framing, and mobile hint placement.
 - `scripts/`: the static build, local server, and browser checks.
 
 ## Asset credits

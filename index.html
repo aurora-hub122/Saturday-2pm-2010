@@ -9,11 +9,13 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/afternoon.css" />
+    <link rel="stylesheet" href="./src/interaction-guides.css" />
     <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
   </head>
   <body>
     <main id="app">
       <canvas id="room" tabindex="0" aria-label="An explorable 3D bedroom. Drag to look around, click the floor to walk, or use WASD and the arrow keys."></canvas>
+      <div id="interaction-guides" class="interaction-guides" role="group" aria-label="Interactive objects in view" hidden><svg aria-hidden="true"></svg></div>
       <div class="vignette" aria-hidden="true"></div>
       <header class="topbar">
         <a class="brand" href="./" aria-label="Return to the starting view"><span class="brand-flower">✳</span><span>Saturday<span class="brand-sub">a little room, a whole afternoon.</span></span></a>
@@ -25,12 +27,14 @@
         <h1>Two p.m.<br>A world ahead.</h1>
         <p>The sun is out. Your friends can wait.<br>Make yourself at home for a little while.</p>
         <button id="enter" class="enter-button">Step inside <span>↵</span></button>
-        <span class="welcome-note">Explore with your mouse · Headphones welcome</span>
+        <span class="welcome-note">Follow the soft glows. Click a glowing object or its little label to try it.</span>
       </section>
       <div id="loading" class="loading" role="status"><span class="loading-flower">✳</span> Letting the sunshine in…</div>
       <div id="hover-label" class="hover-label" hidden></div>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
       <button id="plan-toggle" class="plan-toggle" hidden aria-label="Open your afternoon plan"><span class="plan-flower">✳</span><span><small>TODAY’S LITTLE PLAN</small><strong id="plan-label">A few things before you go</strong></span><b id="plan-progress">0 / 7</b></button>
+      <button id="guides-toggle" class="guides-toggle" aria-label="Hide object hints" aria-pressed="true" hidden><b aria-hidden="true">✳</b><span>Hints on</span></button>
+      <aside id="guide-note" class="guide-note" aria-label="A little room guidance" hidden><button id="guide-dismiss" aria-label="Dismiss the guide note">×</button><small>FOLLOW THE LITTLE GLOWS</small><h2 id="guide-next-title">Try the music player.</h2><p id="guide-next-description">Choose a song for your afternoon. Click a glowing object or its little label to try it.</p><button id="guide-find">Find music player</button></aside>
       <div id="photo-mode" class="photo-mode" hidden>
         <div id="viewfinder-guide" class="viewfinder-guide"><span>SEPTEMBER 2016</span><span>BATTERY 100%</span><i></i></div>
         <div class="shutter-controls"><button id="cancel-photo">Put camera down</button><button id="photo-shutter">Take photo</button><small>Drag to frame · Space to shoot</small></div>

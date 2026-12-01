@@ -54,7 +54,8 @@ try {
   assert.equal((await state()).tasks.progress, 6);
   console.log('Physical desk props, venue, route, contextual chat, and real photo: passed');
   const rotationBefore = (await state()).chairRotation;
-  await page.mouse.move(800, 400); await page.mouse.down(); await page.mouse.move(1030, 530, { steps: 10 }); await page.mouse.up();
+  // Start the look gesture on the bare wall, away from the new clickable object labels.
+  await page.mouse.move(800, 260); await page.mouse.down(); await page.mouse.move(1030, 390, { steps: 10 }); await page.mouse.up();
   const chair = await page.evaluate(() => window.__roomDebug.objects().find(object => object.id === 'swivelChair'));
   await page.mouse.click(chair.x, chair.y); await page.waitForTimeout(450);
   assert.ok((await state()).chairRotation > rotationBefore + .2);
