@@ -96,7 +96,7 @@ function openObject(id) {
   content[id]?.();
 }
 function toggleBlinds() { blindsOpen = !blindsOpen; toast(blindsOpen ? 'Blinds up. What a lovely day.' : 'A little softer light.'); }
-function help() { showDetail('MAKE YOURSELF AT HOME', 'Make yourself at home.', '<ul><li>Soft light rings show every interactive object in view</li><li>Click a glowing object or its label to see what you can do</li><li>Hover or focus a little flower label to read its action</li><li>Use the guide note to find your next little task</li><li>Use Hints on / off for a quieter room</li><li>Click and drag to look around</li><li>Click the floor to walk there</li><li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>: move forward, left, back, and right</li><li>Arrow keys: walk forward / back, turn left / right</li><li>Mouse wheel: move forward / back</li><li>The four buttons below take you to different corners</li><li><kbd>Esc</kbd>: close a window or stop walking</li></ul><p class="detail-note">On a touchscreen, drag to look and tap a glowing object or label. There is no countdown to this afternoon.</p>'); }
+function help() { showDetail('MAKE YOURSELF AT HOME', 'Make yourself at home.', '<ul><li>Soft light follows the real edges of interactive objects</li><li>Point at an outlined object to see its action, then click to try</li><li>Use Tab to focus an object and read its action</li><li>Use the guide note to find your next little task</li><li>Use Hints on / off for a quieter room</li><li>Click and drag to look around</li><li>Click the floor to walk there</li><li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>: move forward, left, back, and right</li><li>Arrow keys: walk forward / back, turn left / right</li><li>Mouse wheel: move forward / back</li><li>The four buttons below take you to different corners</li><li><kbd>Esc</kbd>: close a window or stop walking</li></ul><p class="detail-note">On a touchscreen, drag to look and tap a glowing object or label. There is no countdown to this afternoon.</p>'); }
 async function capture() {
   if (!renderer || capturing) return;
   capturing = true;
@@ -208,7 +208,7 @@ canvas.addEventListener('pointermove', event => {
     const hit = hitAt(event.clientX, event.clientY); hover = hit ? interactionFor(hit.object) : null;
     const label = $('#hover-label'); label.hidden = !hover;
     guides?.setHover(hover?.id || null);
-    if (hover) { label.textContent = guides?.describe(hover.id) || hover.label; label.style.left = `${Math.max(8, Math.min(event.clientX + 17, innerWidth - 300))}px`; label.style.top = `${Math.min(event.clientY + 18, innerHeight - 75)}px`; canvas.style.cursor = 'pointer'; }
+    if (hover) { label.hidden = !!guides?.enabled; label.textContent = guides?.describe(hover.id) || hover.label; label.style.left = `${Math.max(8, Math.min(event.clientX + 17, innerWidth - 300))}px`; label.style.top = `${Math.min(event.clientY + 18, innerHeight - 75)}px`; canvas.style.cursor = 'pointer'; }
     else canvas.style.cursor = hit?.object === room.floor ? 'crosshair' : 'grab';
   }
 });
@@ -285,12 +285,14 @@ async function boot() {
       $('#map-player').setAttribute('cx', mapX); $('#map-player').setAttribute('cy', mapY); $('#map-heading').setAttribute('d', `M${mapX} ${mapY}l${-Math.sin(yaw) * 14} ${-Math.cos(yaw) * 14}`);
       renderer.render(room.scene, camera);
       guides.update(now, entered && $('#modal-backdrop').hidden && !photoMode);
+      guides.render(renderer);
     });
     // Read-only scene diagnostics for local QA; omitted from production builds.
     if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__roomDebug = {
       snapshot: () => ({ ready: true, position: camera.position.toArray(), yaw, pitch, pathLength: path.length, canWalk: canWalk(camera.position.x, camera.position.z), blindsOpen, tvOn, entered, photoMode, chairRotation: room.afternoonProps.chairRotation, tasks: { progress: progress(afternoon.state), song: afternoon.state.song, destination: afternoon.state.destination, packed: afternoon.state.packed, zipped: afternoon.state.zipped, photoCount: afternoon.state.photoCount, reply: afternoon.state.reply, route: afternoon.state.route, headphonesTried: afternoon.state.headphonesTried }, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
       objects: () => [...room.interactives].map(([id, object]) => { const box = new T.Box3().setFromObject(object), anchor = object.userData.pickAnchor ? object.localToWorld(object.userData.pickAnchor.clone()) : object.userData.pickAtOrigin ? object.getWorldPosition(new T.Vector3()) : box.getCenter(new T.Vector3()), point = anchor.project(camera); return { id, x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight, visible: effectivelyVisible(object) && point.z > -1 && point.z < 1 }; }),
       floorPoint: (x, z) => { const point = new T.Vector3(x, .01, z).project(camera); return { x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight }; },
+      contours: () => guides.outlines.diagnostics(),
     };
   } catch (error) {
     console.error('Room initialization failed:', error);

@@ -40,9 +40,9 @@ Raise or lower the blinds, switch the TV and flower lamp on or off, or click the
 
 ## Follow the little glows
 
-Every interactive object has a soft rose-and-cream light ring and an accessible flower label. Click either the real object or its label to use it. Visible labels name the object and explain its action; compact flowers expand when hovered or focused. Fine connecting lines show exactly which object a label belongs to. Labels avoid the main controls and each other, and hidden or packed objects do not leave floating hints behind.
+Interactive objects have a thin rose-and-cream glow that follows their actual visible mesh silhouettes. The renderer uses object-ID masks and room depth to keep the light against each real shape, including curved headphones, camera bodies, furniture, and openings between parts. Objects behind walls or furniture do not glow through them. There are no floating circles, ellipses, flower markers, or connecting lines.
 
-The guide note suggests the next unfinished afternoon task. Its **Find** button walks to the relevant corner and turns the view toward the actual object, including on narrow phones. Complete a task to see the next suggestion. Dismiss the note to keep exploring freely, or use **Hints on / off** to hide or restore the light rings and labels. Hints are hidden during dialogs and photo composition and are never included in downloaded room photos. Reduced-motion mode keeps the rings steady and frames objects without a walking animation.
+The room stays quiet by default: action labels appear only when pointing at an object, focusing it with the keyboard, or using **Find**. Click the real object or the revealed label to use it. The guide note still suggests the next unfinished afternoon task; **Find** walks to the relevant corner and frames that object, including on narrow phones. Dismiss the note to explore freely, or use **Hints on / off** to switch contour lighting. Packed objects lose their outlines. Dialogs and photo composition hide the effect, and downloaded room photos remain clean.
 
 ## Get ready for the afternoon
 
@@ -117,7 +117,8 @@ The availability check uses the workflow's automatically issued token with read-
 - `public/illustrations/sunny-plaza.svg`: original illustrated grand-opening flyer, shared by the room prop and its panel.
 - `src/style.css`: pixel typography and interface layout.
 - `src/afternoon.css`: task panels, mall directory styling, and responsive map controls.
-- `src/interaction-guides.js` and `src/interaction-guides.css`: object light rings, occlusion-aware labels, next-task suggestions, guided framing, and mobile hint placement.
+- `src/object-contours.js`: depth-aware rendering of soft light along actual object silhouettes.
+- `src/interaction-guides.js` and `src/interaction-guides.css`: quiet hover/focus labels, next-task suggestions, and guided framing.
 - `scripts/`: the static build, local server, and browser checks.
 
 ## Asset credits

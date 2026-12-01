@@ -28,15 +28,28 @@ try {
   assert.equal(await page.locator('#interaction-guides').isVisible(), false);
   await page.locator('#enter').click(); await page.locator('#guide-note').waitFor({ state: 'visible' });
   const ids = await page.evaluate(() => window.__roomDebug.objects().map(item => item.id).sort());
-  assert.deepEqual((await page.locator('[data-halo]').evaluateAll(nodes => nodes.map(node => node.dataset.halo))).sort(), ids, 'every interactive object has a halo');
-  assert.deepEqual((await page.locator('[data-guide]').evaluateAll(nodes => nodes.map(node => node.dataset.guide))).sort(), ids, 'every interactive object has an accessible cue');
-  assert.equal(await cue('door').isVisible(), false, 'hints do not reveal objects behind the camera');
-  const compact = page.locator('.object-cue.is-compact:visible').first();
-  const compactBefore = await compact.boundingBox(); await compact.hover(); await page.waitForTimeout(300);
-  const compactAfter = await compact.boundingBox();
-  assert.ok(Math.abs(compactBefore.x - compactAfter.x) < 1 && Math.abs(compactBefore.y - compactAfter.y) < 1, 'a compact marker stays still while its action is revealed');
-  assert.equal(await compact.locator('.cue-copy').isVisible(), true);
-  await page.mouse.move(1300, 750);
+  const contours = await page.evaluate(() => window.__roomDebug.contours());
+  assert.deepEqual([...contours.ids].sort(), ids, 'all interactive objects are included in the mesh mask');
+  assert.equal(contours.source, 'visible-mesh-silhouettes');
+  assert.equal(await page.locator('#interaction-guides svg').count(), 0, 'no floating circle or ellipse overlays remain');
+  assert.deepEqual((await page.locator('[data-guide]').evaluateAll(nodes => nodes.map(node => node.dataset.guide))).sort(), ids);
+  assert.equal(await cue('door').isVisible(), false);
+  assert.equal(await page.locator('.object-cue').evaluateAll(nodes => nodes.some(n => !n.hidden && getComputedStyle(n).opacity !== '0')), false, 'the resting room has no visible label clutter');
+  await page.locator('#guide-dismiss').click();
+  await page.evaluate(() => {
+    const c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight; const context = c.getContext('2d');
+    context.drawImage(document.querySelector('#room'), 0, 0); window.outlinedPixels = context.getImageData(0, 0, c.width, c.height).data;
+  });
+  await page.locator('#guides-toggle').click(); await page.waitForTimeout(100);
+  const changed = await page.evaluate(() => {
+    const c = document.createElement('canvas'); c.width = innerWidth; c.height = innerHeight; const context = c.getContext('2d');
+    context.drawImage(document.querySelector('#room'), 0, 0); const a = window.outlinedPixels, b = context.getImageData(0, 0, c.width, c.height).data;
+    let changed = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]) > 6) changed++;
+    return changed;
+  });
+  assert.ok(changed > 1000 && changed < 1440 * 1000 * .08, `contours affect a thin band of real canvas pixels, not filled objects (${changed} pixels)`);
+  await page.locator('#guides-toggle').click();
+  await page.reload(); await page.waitForFunction(() => window.__roomDebug?.snapshot().ready); await page.locator('#enter').click();
   await cue('window').focus(); await page.keyboard.press('Enter'); assert.equal((await state()).blindsOpen, true);
   await findNext('player'); await task('song', 'closer').click(); await close();
   assert.match(await page.locator('#guide-next-title').textContent(), /headphones/);
@@ -52,7 +65,7 @@ try {
   assert.equal((await state()).tasks.progress, 6);
   await findNext('bag'); await task('pack', 'player').click(); await close();
   await page.locator('[data-view="bed"]').click();
-  await page.waitForFunction(() => document.querySelector('[data-halo="player"]').style.display === 'none');
+  await page.waitForFunction(() => !window.__roomDebug.objects().find(item => item.id === 'player').visible);
   assert.equal(await cue('player').isVisible(), false, 'packed props lose their halos and labels');
   await page.locator('#plan-toggle').click(); await task('open', 'bag').click(); await task('unpack', 'player').click(); await close();
   await cue('player').waitFor({ state: 'visible' });
@@ -64,14 +77,14 @@ try {
   assert.equal(await page.locator('#interaction-guides').isVisible(), true, 'dismissing the coach retains object hints');
   for (const view of ['room', 'bed', 'collection', 'desk']) {
     await page.locator(`[data-view="${view}"]`).click(); await page.waitForTimeout(250);
-    const boxes = await page.locator('.object-cue:visible').evaluateAll(nodes => nodes.map(node => { const r = node.getBoundingClientRect(); return { id: node.dataset.guide, x: r.x, y: r.y, w: r.width, h: r.height }; }));
+    const boxes = await page.locator('.object-cue.is-active:visible').evaluateAll(nodes => nodes.map(node => { const r = node.getBoundingClientRect(); return { id: node.dataset.guide, x: r.x, y: r.y, w: r.width, h: r.height }; }));
     for (let i = 0; i < boxes.length; i++) for (const other of boxes.slice(i + 1)) {
       const a = boxes[i]; assert.equal(a.x < other.x + other.w && a.x + a.w > other.x && a.y < other.y + other.h && a.y + a.h > other.y, false, `${a.id} / ${other.id} callouts do not overlap`);
     }
     await page.screenshot({ path: `artifacts/guides/verified-${view}.png` });
   }
   await cue('camera').focus(); await page.keyboard.press('Enter'); assert.match(await page.locator('#detail-title').textContent(), /New camera/); await close();
-  console.log('All interactive objects covered, occlusion, real guide actions, next-task guidance, keyboard, packing visibility, hints toggle, clean viewfinder and label spacing: passed');
+  console.log('Actual mesh silhouettes, thin contour pixels, quiet resting labels, all object actions, guidance, keyboard, packing and clean photos: passed');
 
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
@@ -84,9 +97,9 @@ try {
     assert.ok(await cue('flyer').isVisible(), 'Find centers the mall guide even on narrow phones');
     const coach = await page.locator('#guide-note').boundingBox(), map = await page.locator('#map-toggle').boundingBox();
     assert.ok(coach.y + coach.height <= map.y, 'the guide note does not cover the room map button');
-    for (const rect of await page.locator('.object-cue:visible').evaluateAll(nodes => nodes.map(n => { const r = n.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; }))) {
+    for (const rect of await page.locator('.object-cue.is-active:visible').evaluateAll(nodes => nodes.map(n => { const r = n.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; }))) {
       assert.ok(rect.x >= 0 && rect.x + rect.w <= width && rect.y >= 0 && rect.y + rect.h <= 844, `cue fits ${width}px: ${JSON.stringify(rect)}`);
-      assert.ok(rect.w >= 44 && rect.h >= 44, 'markers remain touch-sized');
+      assert.ok(rect.w >= 44 && rect.h >= 44, 'focused actions remain touch-sized');
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.screenshot({ path: `artifacts/guides/mobile-find-flyer-${width}.png` });
