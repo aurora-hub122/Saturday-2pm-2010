@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/afternoon.css" />
     <link rel="stylesheet" href="./src/interaction-guides.css" />
+    <link rel="stylesheet" href="./src/story.css" />
     <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
   </head>
   <body>
@@ -19,15 +20,22 @@
       <div class="vignette" aria-hidden="true"></div>
       <header class="topbar">
         <a class="brand" href="./" aria-label="Return to the starting view"><span class="brand-flower">✳</span><span>Saturday<span class="brand-sub">a little room, a whole afternoon.</span></span></a>
-        <div class="day-label"><span class="sun-icon">☼</span> SAT, SEP 2016 <span class="divider">/</span> <b>14:00</b></div>
+        <div class="day-label"><span class="sun-icon">☼</span> SAT, SUMMER 2016 <span class="divider">/</span> <b>14:00</b></div>
         <div class="top-actions"><button id="sound" class="icon-button" aria-label="Turn ambient sound on" aria-pressed="false" title="Ambient sound"><span data-icon="sound"></span></button><button id="capture" class="icon-button" aria-label="Save a photo of the room" title="Take a photo"><span data-icon="camera"></span></button><button id="help" class="icon-button" aria-label="View controls" title="Controls"><span data-icon="help"></span></button></div>
       </header>
-      <section id="welcome" class="welcome">
-        <div class="eyebrow"><span class="tiny-star">✦</span> SOMEWHERE IN THE 2010s</div>
-        <h1>Two p.m.<br>A world ahead.</h1>
-        <p>The sun is out. Your friends can wait.<br>Make yourself at home for a little while.</p>
-        <button id="enter" class="enter-button">Step inside <span>↵</span></button>
-        <span class="welcome-note">Softly lit edges mark the things you can try. Point at an object to see what it does.</span>
+      <section id="welcome" class="welcome" role="dialog" aria-modal="true" aria-labelledby="story-title" tabindex="-1">
+        <div class="story-panel">
+          <div class="story-copy"><div class="eyebrow"><span class="tiny-star">☼</span> SATURDAY / SUMMER 2016 / 14:00</div>
+            <h1 id="story-title">A whole summer<br>afternoon ahead.</h1>
+            <p class="story-lead">It’s two o’clock on a summer Saturday in 2016. You’re in your room, getting ready to meet your friend Xia at Sunny Plaza at three.</p>
+            <p class="story-setting">The new mall has just opened. There’s a song to choose, a route to plan, and a new camera waiting on the desk.</p>
+            <ol class="story-reminders"><li><span>01</span><div><strong>Check your messages.</strong><small>Xia is waiting for your reply.</small></div></li><li><span>02</span><div><strong>Make the afternoon yours.</strong><small>Choose a song, a meeting spot, and your way there.</small></div></li><li><span>03</span><div><strong>Don’t leave anything behind.</strong><small>Pack your essentials and generate your own Saturday bag.</small></div></li></ol>
+            <p id="intro-progress" class="intro-progress" hidden></p>
+            <div class="story-actions"><button id="enter" class="enter-button">Start getting ready</button><button id="start-message" class="story-message-button">Read Xia’s message</button></div>
+            <span class="welcome-note">Take your time. Softly lit edges show the things you can try.</span>
+          </div>
+          <aside class="story-invitation" aria-label="An invitation from Xia"><div class="story-sun" aria-hidden="true">☼</div><small>A LITTLE PLAN FOR TODAY</small><div class="story-new-message"><span>XIA / 13:59</span><p>“Meet at Sunny Plaza at three? Let’s try somewhere new. Bring your camera!”</p><b>One new message</b></div><div class="story-ticket"><span>YOUR AFTERNOON</span><strong>Sunny Plaza</strong><div><span>WITH XIA</span><b>15:00</b></div></div><p class="story-keepsake">A few things from your room.<br>A whole afternoon waiting outside.</p><span class="story-stamp">SUMMER ’16</span></aside>
+        </div>
       </section>
       <div id="loading" class="loading" role="status"><span class="loading-flower">✳</span> Letting the sunshine in…</div>
       <div id="hover-label" class="hover-label" hidden></div>
@@ -36,7 +44,7 @@
       <button id="guides-toggle" class="guides-toggle" aria-label="Hide object hints" aria-pressed="true" hidden><b aria-hidden="true">✳</b><span>Hints on</span></button>
       <aside id="guide-note" class="guide-note" aria-label="A little room guidance" hidden><button id="guide-dismiss" aria-label="Dismiss the guide note">×</button><small>FOLLOW THE LITTLE GLOWS</small><h2 id="guide-next-title">Try the music player.</h2><p id="guide-next-description">Choose a song for your afternoon. Click a glowing object or its little label to try it.</p><button id="guide-find">Find music player</button></aside>
       <div id="photo-mode" class="photo-mode" hidden>
-        <div id="viewfinder-guide" class="viewfinder-guide"><span>SEPTEMBER 2016</span><span>BATTERY 100%</span><i></i></div>
+        <div id="viewfinder-guide" class="viewfinder-guide"><span>SUMMER 2016</span><span>BATTERY 100%</span><i></i></div>
         <div class="shutter-controls"><button id="cancel-photo">Put camera down</button><button id="photo-shutter">Take photo</button><small>Drag to frame · Space to shoot</small></div>
       </div>
       <aside id="room-map" class="room-map" aria-label="Room map" hidden>

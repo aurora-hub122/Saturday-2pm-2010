@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { ITEMS, isReady } from './afternoon-state.js';
+import { PREPARATION_ORDER, isReady } from './afternoon-state.js';
 import { ObjectContours } from './object-contours.js';
 
 const CONTENT = {
@@ -28,7 +28,7 @@ function owner(object) { for (let current = object; current; current = current.p
 export class InteractionGuides {
   constructor({ room, camera, onOpen, onFind }) {
     this.room = room; this.camera = camera; this.onOpen = onOpen; this.onFind = onFind;
-    this.enabled = true; this.active = null; this.suggested = 'player'; this.noteDismissed = false; this.shown = false;
+    this.enabled = true; this.active = null; this.suggested = 'phone'; this.noteDismissed = false; this.shown = false;
     this.layer = document.querySelector('#interaction-guides'); this.note = document.querySelector('#guide-note'); this.toggle = document.querySelector('#guides-toggle');
     this.outlines = new ObjectContours(room.scene, room.interactives);
     this.ray = new T.Raycaster(); this.point = new T.Vector3(); this.direction = new T.Vector3(); this.records = []; this.lastVisibility = -Infinity;
@@ -62,7 +62,7 @@ export class InteractionGuides {
   describe(id) { const content = CONTENT[id]; return content ? `${content[0]} · ${content[1]} · Click to try` : ''; }
   target(id) { return this.records.find(record => record.id === id).anchor.toArray(); }
   setState(state) {
-    this.suggested = ITEMS.find(item => !isReady(state, item.id))?.id || 'bag';
+    this.suggested = PREPARATION_ORDER.find(id => !isReady(state, id)) || 'bag';
     const [name, action] = CONTENT[this.suggested];
     const prompts = { player: 'Start with a song.', headphones: 'Try your headphones.', flyer: 'Find somewhere new.', foldedMap: 'Plan your way there.', phone: 'Xia is waiting.', camera: 'Save a little of today.', bag: 'Pack for the afternoon.' };
     document.querySelector('#guide-next-title').textContent = state.zipped ? 'Your afternoon is ready.' : prompts[this.suggested];
