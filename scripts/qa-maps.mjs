@@ -20,8 +20,9 @@ async function ready() { await page.waitForFunction(() => window.__roomDebug?.sn
 try {
   await page.goto(process.env.QA_URL || 'http://127.0.0.1:5173/', { waitUntil: 'domcontentloaded' }); await ready();
   await page.locator('[data-view="desk"]').click();
-  const flyer = await page.evaluate(() => window.__roomDebug.objects().find(object => object.id === 'flyer'));
   await page.waitForFunction(async () => { const image = new Image(); image.src = 'illustrations/sunny-plaza.svg'; await image.decode(); return image.naturalWidth === 600 && image.naturalHeight === 720; });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const flyer = await page.evaluate(() => window.__roomDebug.objects().find(object => object.id === 'flyer'));
   const brightness = await page.evaluate(async ({ x, y }) => {
     await new Promise(requestAnimationFrame);
     const canvas = document.createElement('canvas'); canvas.width = innerWidth; canvas.height = innerHeight;

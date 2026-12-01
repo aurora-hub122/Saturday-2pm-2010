@@ -4,6 +4,7 @@ import { createRoom } from './room.js';
 import { canWalk, moveWithCollision, findPath } from './navigation.js';
 import { Afternoon } from './afternoon.js';
 import { progress } from './afternoon-state.js';
+import { InteractionGuides } from './interaction-guides.js';
 
 const $ = selector => document.querySelector(selector);
 const canvas = $('#room');
@@ -25,10 +26,10 @@ const VIEWS = {
   collection: { x: .85, z: .4, look: [3.05, 1.48, -1.4], title: 'Collection' },
   desk: { x: -1.19, z: 1.97, look: [-2.32, 1.16, 3.1], title: 'The desk' },
 };
-let renderer, room, camera, afternoon;
+let renderer, room, camera, afternoon, guides;
 let photoMode = false, capturing = false;
 let entered = false, yaw = 0, pitch = -.03, destinationYaw, destinationPitch;
-let path = [], activeView = 'room', walking = false, blindsOpen = false, tvOn = true, lampOn = true;
+let path = [], activeView = 'room', guidedTarget = null, walking = false, blindsOpen = false, tvOn = true, lampOn = true;
 let pointer = null, hover = null, lastPointer = null, modalPreviousFocus;
 const keys = new Set(), raycaster = new T.Raycaster(), mouse = new T.Vector2();
 const motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,25 +39,26 @@ function enter(silent = false) {
   if (entered) return;
   entered = true; $('#welcome').classList.add('leaving');
   $('#plan-toggle').hidden = false;
+  $('#guides-toggle').hidden = false;
   setTimeout(() => $('#welcome').hidden = true, 500);
-  if (!silent) toast('Drag to look around. Click the floor to walk, or an object to explore.');
+  if (!silent && !guides?.enabled) toast('Click an object to try it, or turn on Hints to see the soft glows.');
 }
 function lookAt(point, immediate = false) {
   const dx = point[0] - camera.position.x, dz = point[2] - camera.position.z;
   destinationYaw = Math.atan2(-dx, -dz); destinationPitch = Math.atan2(point[1] - 1.65, Math.hypot(dx, dz));
   if (immediate) { yaw = destinationYaw; pitch = destinationPitch; destinationYaw = destinationPitch = undefined; }
 }
-function navigate(id) {
+function navigate(id, focusId = null) {
   if (!camera) return;
   enter(true); closeDetail(); clearHover();
   const view = VIEWS[id];
   const route = findPath(camera.position, { x: view.x, z: view.z });
   if (!route) { toast('There is furniture in the way. Try another spot.'); return; }
-  path = route; activeView = id; destinationYaw = destinationPitch = undefined;
+  path = route; activeView = id; guidedTarget = focusId; destinationYaw = destinationPitch = undefined;
   room.destination.visible = false;
   canvas.focus({ preventScroll: true });
   document.querySelectorAll('[data-view]').forEach(button => { const selected = button.dataset.view === id; button.classList.toggle('active', selected); button.setAttribute('aria-pressed', String(selected)); });
-  if (motionReduced) { camera.position.x = view.x; camera.position.z = view.z; path = []; lookAt(view.look, true); }
+  if (motionReduced) { camera.position.x = view.x; camera.position.z = view.z; path = []; lookAt(focusId ? guides.target(focusId) : view.look, true); }
   else toast(`On your way to ${view.title.toLowerCase()}. Take your time.`);
 }
 function showDetail(tag, title, content) {
@@ -65,11 +67,13 @@ function showDetail(tag, title, content) {
   if ($('#modal-backdrop').hidden) modalPreviousFocus = document.activeElement;
   $('#detail-tag').textContent = tag; $('#detail-title').textContent = title; $('#detail-content').innerHTML = content;
   $('#modal-backdrop').hidden = false; $('#close-detail').focus();
+  guides?.hide();
 }
 function closeDetail() {
   if ($('#modal-backdrop').hidden) return;
   $('#modal-backdrop').hidden = true;
   if (afternoon) afternoon.active = null;
+  guides?.update(performance.now(), entered && !photoMode);
   (modalPreviousFocus?.isConnected && modalPreviousFocus.offsetParent !== null ? modalPreviousFocus : canvas).focus({ preventScroll: true });
 }
 function textureImage(texture, alt) { return `<img class="detail-image" alt="${alt}" src="${texture.image.toDataURL('image/jpeg', .9)}">`; }
@@ -92,7 +96,7 @@ function openObject(id) {
   content[id]?.();
 }
 function toggleBlinds() { blindsOpen = !blindsOpen; toast(blindsOpen ? 'Blinds up. What a lovely day.' : 'A little softer light.'); }
-function help() { showDetail('MAKE YOURSELF AT HOME', 'Make yourself at home.', '<ul><li>Click and drag to look around</li><li>Click the floor to walk there</li><li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>: move forward, left, back, and right</li><li>Arrow keys: walk forward / back, turn left / right</li><li>Mouse wheel: move forward / back</li><li>Click an object to explore, switch it on, or take a photo</li><li>The four buttons below take you to different corners</li><li><kbd>Esc</kbd>: close a window or stop walking</li></ul><p class="detail-note">On a touchscreen, drag to look and tap the floor to walk. There is no countdown to this afternoon.</p>'); }
+function help() { showDetail('MAKE YOURSELF AT HOME', 'Make yourself at home.', '<ul><li>Soft light rings show every interactive object in view</li><li>Click a glowing object or its label to see what you can do</li><li>Hover or focus a little flower label to read its action</li><li>Use the guide note to find your next little task</li><li>Use Hints on / off for a quieter room</li><li>Click and drag to look around</li><li>Click the floor to walk there</li><li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>: move forward, left, back, and right</li><li>Arrow keys: walk forward / back, turn left / right</li><li>Mouse wheel: move forward / back</li><li>The four buttons below take you to different corners</li><li><kbd>Esc</kbd>: close a window or stop walking</li></ul><p class="detail-note">On a touchscreen, drag to look and tap a glowing object or label. There is no countdown to this afternoon.</p>'); }
 async function capture() {
   if (!renderer || capturing) return;
   capturing = true;
@@ -119,6 +123,7 @@ async function capture() {
 function setPhotoMode(enabled) {
   if (enabled) { closeDetail(); enter(true); path = []; clearHover(); }
   photoMode = enabled; $('#photo-mode').hidden = !enabled; canvas.focus({ preventScroll: true });
+  if (enabled) guides?.hide();
   if (enabled) toast('Find your angle. Press Space or the shutter when you are ready.');
 }
 async function setListening(enabled, volume) {
@@ -185,7 +190,7 @@ function hitAt(clientX, clientY) {
 }
 function effectivelyVisible(object) { for (let current = object; current; current = current.parent) if (!current.visible) return false; return true; }
 function interactionFor(object) { let p = object; while (p) { if (p.userData.interaction) return p.userData.interaction; p = p.parent; } return null; }
-function clearHover() { hover = null; $('#hover-label').hidden = true; canvas.style.cursor = 'grab'; }
+function clearHover() { hover = null; guides?.setHover(null); $('#hover-label').hidden = true; canvas.style.cursor = 'grab'; }
 canvas.addEventListener('pointerdown', event => {
   if (!room || !$('#modal-backdrop').hidden || event.button !== 0) return;
   canvas.focus({ preventScroll: true }); canvas.setPointerCapture(event.pointerId);
@@ -202,7 +207,8 @@ canvas.addEventListener('pointermove', event => {
   } else {
     const hit = hitAt(event.clientX, event.clientY); hover = hit ? interactionFor(hit.object) : null;
     const label = $('#hover-label'); label.hidden = !hover;
-    if (hover) { label.textContent = hover.label; label.style.left = `${Math.max(8, Math.min(event.clientX + 17, innerWidth - 300))}px`; label.style.top = `${Math.min(event.clientY + 18, innerHeight - 75)}px`; canvas.style.cursor = 'pointer'; }
+    guides?.setHover(hover?.id || null);
+    if (hover) { label.textContent = guides?.describe(hover.id) || hover.label; label.style.left = `${Math.max(8, Math.min(event.clientX + 17, innerWidth - 300))}px`; label.style.top = `${Math.min(event.clientY + 18, innerHeight - 75)}px`; canvas.style.cursor = 'pointer'; }
     else canvas.style.cursor = hit?.object === room.floor ? 'crosshair' : 'grab';
   }
 });
@@ -243,7 +249,8 @@ async function boot() {
     const refs = await loadReferenceTextures(); room = createRoom(renderer, refs); room.refs = refs;
     camera = new T.PerspectiveCamera(66, innerWidth / innerHeight, .035, 60); camera.rotation.order = 'YXZ';
     camera.position.set(VIEWS.room.x, 1.65, VIEWS.room.z); lookAt(VIEWS.room.look, true); resize();
-    afternoon = new Afternoon({ show: showDetail, toast, onAudio: setListening, onCompose: () => setPhotoMode(true), onChange: state => room.afternoonProps.setPacking(state) });
+    guides = new InteractionGuides({ room, camera, onOpen: openObject, onFind: (id, view) => { navigate(view, id); guides.setHover(id); }, reducedMotion: motionReduced });
+    afternoon = new Afternoon({ show: showDetail, toast, onAudio: setListening, onCompose: () => setPhotoMode(true), onChange: state => { room.afternoonProps.setPacking(state); guides.setState(state); } });
     $('#loading').style.opacity = 0; setTimeout(() => $('#loading').hidden = true, 550);
     let lastTime = performance.now();
     renderer.setAnimationLoop(now => {
@@ -262,7 +269,7 @@ async function boot() {
         }
         if (path.length) {
           const next = path[0], dx = next.x - camera.position.x, dz = next.z - camera.position.z, dist = Math.hypot(dx, dz), travel = dt * 2.1;
-          if (dist < travel) { camera.position.x = next.x; camera.position.z = next.z; path.shift(); if (!path.length) { room.destination.visible = false; if (activeView) lookAt(VIEWS[activeView].look); } }
+          if (dist < travel) { camera.position.x = next.x; camera.position.z = next.z; path.shift(); if (!path.length) { room.destination.visible = false; if (activeView) lookAt(guidedTarget ? guides.target(guidedTarget) : VIEWS[activeView].look); } }
           else { const result = moveWithCollision(camera.position, dx / dist * travel, dz / dist * travel); camera.position.x = result.x; camera.position.z = result.z; }
           walking = true;
         }
@@ -277,6 +284,7 @@ async function boot() {
       const mapX = 10 + (camera.position.x + 3.8) / 7.6 * 160, mapY = 10 + (camera.position.z + 3.7) / 7.4 * 160;
       $('#map-player').setAttribute('cx', mapX); $('#map-player').setAttribute('cy', mapY); $('#map-heading').setAttribute('d', `M${mapX} ${mapY}l${-Math.sin(yaw) * 14} ${-Math.cos(yaw) * 14}`);
       renderer.render(room.scene, camera);
+      guides.update(now, entered && $('#modal-backdrop').hidden && !photoMode);
     });
     // Read-only scene diagnostics for local QA; omitted from production builds.
     if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__roomDebug = {
