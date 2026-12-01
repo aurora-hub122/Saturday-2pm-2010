@@ -1,11 +1,12 @@
-import { STORAGE_KEY, SONGS, PLACES, ITEMS, freshAfternoon, normalizeAfternoon, updateAfternoon, isReady, progress } from './afternoon-state.js';
+import { STORAGE_KEY, SONGS, PLACES, ITEMS, ROUTES, freshAfternoon, normalizeAfternoon, updateAfternoon, isReady, progress } from './afternoon-state.js';
 import { FLOORS, TRANSIT_LINES, mallDirectory, transitMapSVG } from './plaza.js';
+import { itemChoice, bagPreviewSVG, resultHTML, renderBagPNG } from './saturday-bag.js';
 
 const esc = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const check = yes => yes ? '<span class="task-check">✓ Saved</span>' : '';
 export class Afternoon {
   constructor({ show, toast, onChange, onAudio, onCompose }) {
-    this.show = show; this.toast = toast; this.onChange = onChange; this.onAudio = onAudio; this.onCompose = onCompose; this.active = null; this.futureMap = false; this.mallFloor = '1F'; this.mallPreview = 'soda'; this.transitLine = 'green';
+    this.show = show; this.toast = toast; this.onChange = onChange; this.onAudio = onAudio; this.onCompose = onCompose; this.active = null; this.futureMap = false; this.mallFloor = '1F'; this.mallPreview = 'soda'; this.transitLine = 'green'; this.routePreview = 'bus12';
     try { this.state = normalizeAfternoon(JSON.parse(localStorage.getItem(STORAGE_KEY))); } catch { this.state = freshAfternoon(); }
     this.detail = document.querySelector('#detail-content');
     this.detail.addEventListener('click', event => this.click(event));
@@ -43,6 +44,7 @@ export class Afternoon {
   }
   open(id) {
     if (![...ITEMS.map(item => item.id), 'bag', 'journal'].includes(id)) return false;
+    if (id === 'foldedMap') this.routePreview = this.state.route || 'bus12';
     if (id === 'flyer') { this.mallFloor = this.place?.floor || '1F'; this.mallPreview = this.place?.id || 'soda'; }
     this.active = id; this.render(true); return true;
   }
@@ -61,19 +63,24 @@ export class Afternoon {
     } else if (this.active === 'foldedMap') {
       title = 'The city is getting bigger.';
       const line = TRANSIT_LINES.find(item => item.id === this.transitLine);
-      html = !s.mapOpen ? `<div class="folded-map-art" aria-hidden="true"><svg viewBox="0 0 400 230"><path d="M0 180h400" stroke="#bd6579"/><path d="M260 0v230" stroke="#648eaf"/><path d="M0 115h330" stroke="#578d75" stroke-dasharray="9 7"/><path d="M65 230V60h170" stroke="#ae853e"/></svg><span>YOUR<br>CITY</span><i></i><i></i></div><p>A new mall. A longer riverside walk. A few more ways to get there. Unfold the city and see what is opening up.</p>${action('unfoldMap', 'Unfold the map')}` : `<div class="map-tabs">${action('today', 'Today', `aria-pressed="${!this.futureMap}"`, true)}${action('future', 'Next year', `aria-pressed="${this.futureMap}"`, true)}</div>${this.mapSVG()}<div class="transit-status"><span><i></i>Open today</span><span><i></i>${this.futureMap ? 'Extensions now open' : 'Dashed: under construction'}</span><span class="bus-key">··· Bus 12 / walk</span></div><div class="line-selector" role="group" aria-label="Explore the transit lines">${TRANSIT_LINES.map(item => `<button data-task="transitLine" data-id="${item.id}" aria-pressed="${item.id === this.transitLine}" style="--line:${item.color}"><i></i>${item.name}</button>`).join('')}</div><div class="line-story" aria-live="polite" style="--line:${line.color}"><strong>${line.name}</strong><p>${line.story}</p></div><div class="route-ticket"><small>${this.futureMap ? 'A LITTLE LOOK AHEAD / NEXT YEAR' : 'TODAY’S ROUTE'}</small><strong>${this.futureMap ? 'Four stops from home.' : 'Bus 12 · South Gate · a short walk'}</strong><p>${this.futureMap ? 'Green 04 will connect Home, East Field, Library, Arts Lane and Sunny Plaza. Two new Blue 02 stops will bring the river a little closer, too.' : `Get off at South Gate, then follow the dotted walk to Sunny Plaza. Xia will meet you at ${this.place?.name || 'the south entrance'}.`}</p></div>${this.futureMap ? action('today', 'Back to today’s route', '', true) : action('route', s.route ? '✓ Route saved' : 'Save today’s route')}<p class="detail-note">A fictional city, slowly growing. Next year is a preview; today’s saved trip uses Bus 12.</p>`;
+      const route = ROUTES.find(item => item.id === this.routePreview);
+      html = !s.mapOpen ? `<div class="folded-map-art" aria-hidden="true"><svg viewBox="0 0 400 230"><path d="M0 180h400" stroke="#bd6579"/><path d="M260 0v230" stroke="#648eaf"/><path d="M0 115h330" stroke="#578d75" stroke-dasharray="9 7"/><path d="M65 230V60h170" stroke="#ae853e"/></svg><span>YOUR<br>CITY</span><i></i><i></i></div><p>A new mall. A longer riverside walk. A few more ways to get there. Unfold the city and see what is opening up.</p>${action('unfoldMap', 'Unfold the map')}` : `<div class="map-tabs">${action('today', 'Today', `aria-pressed="${!this.futureMap}"`, true)}${action('future', 'Next year', `aria-pressed="${this.futureMap}"`, true)}</div>${this.mapSVG()}${!this.futureMap ? `<div class="route-options" role="group" aria-label="Choose today's route">${ROUTES.map(item => `<button data-task="previewRoute" data-id="${item.id}" aria-pressed="${item.id === this.routePreview}"><strong>${item.name}</strong><span>${item.duration}</span></button>`).join('')}</div>` : ''}<div class="transit-status"><span><i></i>Open today</span><span><i></i>${this.futureMap ? 'Extensions now open' : 'Dashed: under construction'}</span><span class="bus-key">··· ${this.routePreview === 'riverside' ? 'Your riverside walk' : 'Bus 12 / walk'}</span></div><div class="line-selector" role="group" aria-label="Explore the transit lines">${TRANSIT_LINES.map(item => `<button data-task="transitLine" data-id="${item.id}" aria-pressed="${item.id === this.transitLine}" style="--line:${item.color}"><i></i>${item.name}</button>`).join('')}</div><div class="line-story" aria-live="polite" style="--line:${line.color}"><strong>${line.name}</strong><p>${line.story}</p></div><div class="route-ticket"><small>${this.futureMap ? 'A LITTLE LOOK AHEAD / NEXT YEAR' : 'TODAY’S ROUTE'}</small><strong>${this.futureMap ? 'Four stops from home.' : route.ticket}</strong><p>${this.futureMap ? 'Green 04 will connect Home, East Field, Library, Arts Lane and Sunny Plaza. Two new Blue 02 stops will bring the river a little closer, too.' : `${route.note} Xia will meet you at ${this.place?.name || 'the south entrance'}.`}</p></div>${this.futureMap ? action('today', 'Back to today’s route', '', true) : action('route', s.route === route.id ? '✓ Route saved' : 'Save today’s route', `data-id="${route.id}"`)}<p class="detail-note">A fictional city, slowly growing. Choose a route for today. Next year is a preview, not an open metro route.</p>`;
     } else if (this.active === 'phone') {
       title = 'Xia is already making plans.';
-      html = `<div class="phone-chat"><div class="chat-header"><span class="friend-avatar">X</span><div><strong>Xia</strong><small>Saturday plans</small></div><span>14:00</span></div><div class="chat-bubble">The new mall opens today!<time>13:58</time></div><div class="chat-bubble">Meet at three? I heard the rooftop is lovely.<time>13:59</time></div>${this.place ? `<div class="chat-update">Meeting at ${this.place.name} · ${this.place.floor}</div><div class="chat-bubble">${this.place.reply}<time>14:00</time></div>` : ''}${s.reply ? `<div class="chat-bubble mine">${s.reply === 'photo' ? 'I’m bringing my new camera. Photos today?' : 'Save me a soda. I’m on my way soon!'}<time>Sent</time></div><div class="chat-bubble">${s.reply === 'photo' ? 'Yes! I need a new profile picture :)' : 'Deal. There’s a window seat with our names on it.'}</div>` : ''}</div><p>Xia is waiting for your reply. How does today sound?</p><div class="reply-options">${action('reply', 'I’ll bring my new camera.', 'data-id="photo"', true)}${action('reply', 'Save me a soda!', 'data-id="soda"', true)}</div>${check(!!s.reply)}`;
+      html = `<div class="phone-chat"><div class="chat-header"><span class="friend-avatar">X</span><div><strong>Xia</strong><small>Saturday plans</small></div><span>14:00</span></div><div class="chat-bubble">It’s too sunny to stay in! The new mall opens today.<time>13:58</time></div><div class="chat-bubble">Meet at Sunny Plaza at three? Bring your new camera. We’ll find somewhere lovely.<time>13:59</time></div>${this.place ? `<div class="chat-update">Meeting at ${this.place.name} · ${this.place.floor}</div><div class="chat-bubble">${this.place.reply}<time>14:00</time></div>` : ''}${s.reply ? `<div class="chat-bubble mine">${s.reply === 'photo' ? 'I’m bringing my new camera. Photos today?' : 'Save me a soda. I’m on my way soon!'}<time>Sent</time></div><div class="chat-bubble">${s.reply === 'photo' ? 'Yes! I need a new profile picture :)' : 'Deal. There’s a window seat with our names on it.'}</div>` : ''}</div><p>Xia is waiting for your reply. How does today sound?</p><div class="reply-options">${action('reply', 'I’ll bring my new camera.', 'data-id="photo"', true)}${action('reply', 'Save me a soda!', 'data-id="soda"', true)}</div>${check(!!s.reply)}`;
     } else if (this.active === 'camera') {
       title = 'New camera. First afternoon.';
       html = `<div class="camera-preview">${s.photo ? `<img src="${s.photo}" alt="Your most recent photo of this room">` : '<span>▣<small>YOUR FIRST FRAME IS WAITING</small></span>'}<div class="camera-status"><span>BATTERY 100%</span><span>${String(s.photoCount).padStart(4, '0')} PHOTOS</span></div></div><p>${s.photo ? 'A little piece of today, saved. You can find another angle or pack your camera.' : 'Take a test photo before you head out. Look around the room, frame a little detail, and press the shutter.'}</p>${action('compose', s.photo ? 'Take another photo' : 'Look through the viewfinder')} ${check(!!s.photo)}<p class="detail-note">This photographs the virtual room. Your device camera stays off.</p>`;
     } else if (this.active === 'bag') {
       title = s.zipped ? 'A whole afternoon ahead.' : 'What are you taking with you?';
-      html = `<div id="bag-drop" class="bag-drop ${s.zipped ? 'zipped' : ''}"><span class="bag-drawing" aria-hidden="true">▱</span><strong>${s.zipped ? 'ALL SET, LET’S GO.' : 'DROP YOUR LITTLE ESSENTIALS HERE'}</strong><span>${s.packed.length} / ${ITEMS.length} packed</span></div><div class="packing-list">${ITEMS.map(item => { const ready = isReady(s, item.id), packed = s.packed.includes(item.id); return `<div class="packing-item ${packed ? 'packed' : ''}" data-pack-id="${item.id}" draggable="${ready && !packed}"><div><strong>${item.name}</strong><small>${packed ? 'In your bag' : ready ? 'Ready to pack · drag or click' : item.task}</small></div><button class="task-secondary" data-task="${packed ? 'unpack' : ready ? 'pack' : 'open'}" data-id="${item.id}">${packed ? 'Unpack' : ready ? 'Pack' : 'Set up'}</button></div>`; }).join('')}</div>${s.zipped ? `${this.summary()}${action('postcard', 'Save my afternoon card')} ${action('unzip', 'Open the bag', '', true)}` : `${action('zip', 'Zip up and get ready', s.packed.length !== ITEMS.length ? 'disabled' : '')}<p class="task-note">${s.packed.length === ITEMS.length ? 'Everything is here. Your friend is waiting.' : 'Finish each little task, then pack your six essentials.'}</p>`}`;
+      const packing = `<div class="packing-list">${ITEMS.map(item => { const ready = isReady(s, item.id), packed = s.packed.includes(item.id); return `<div class="packing-item ${packed ? 'packed' : ''}" data-pack-id="${item.id}" draggable="${ready && !packed}"><div><strong>${item.name}</strong><small>${ready ? esc(itemChoice(s, item.id)) : item.task}</small>${packed ? '<span class="packing-status">✓ In your bag</span>' : ''}</div><button class="task-secondary" data-task="${packed ? 'unpack' : ready ? 'pack' : 'open'}" data-id="${item.id}">${packed ? 'Unpack' : ready ? 'Pack' : 'Set up'}</button></div>`; }).join('')}</div>`;
+      const allReady = ITEMS.every(item => isReady(s, item.id));
+      html = s.zipped
+        ? `<div class="bag-result-actions">${action('postcard', 'Save my Saturday bag')} ${action('unzip', 'Edit my bag', '', true)}</div>${resultHTML(s)}<p class="task-note">Your bag is saved in this browser. Change a choice, then pack and generate it again.</p>`
+        : `<div id="bag-drop" class="bag-drop"><div class="bag-preview">${bagPreviewSVG(s)}</div><div><small>BEFORE YOU MEET XIA / 15:00</small><strong>Don’t leave your little essentials behind.</strong><span>${s.packed.length} / ${ITEMS.length} packed</span><p>${allReady ? 'Your choices are ready. Pack each item, or pack them all together.' : 'Check your messages, choose your song and meeting spot, plan your route, and take a test photo.'}</p></div></div>${packing}${allReady && s.packed.length < ITEMS.length ? action('packAll', 'Pack all my essentials', '', true) : ''}<div class="bag-generate">${action('zip', 'Generate my Saturday bag', s.packed.length !== ITEMS.length ? 'disabled' : '')}<p class="task-note">${s.packed.length === ITEMS.length ? 'Everything is here. Your own backpack, route, meeting spot and soundtrack are ready to become a keepsake.' : 'Finish and pack all six essentials to generate your personal Saturday bag.'}</p></div>`;
     } else {
       title = 'A few things before you go.';
-      html = `<p>No timer. No rush. Explore the room and get ready for your afternoon with Xia.</p><div class="journal-list">${ITEMS.map(item => `<button data-task="open" data-id="${item.id}"><span class="journal-tick">${isReady(s, item.id) ? '✓' : '○'}</span><span><strong>${item.name}</strong><small>${item.location} · ${item.task}</small></span></button>`).join('')}<button data-task="open" data-id="bag"><span class="journal-tick">${s.zipped ? '✓' : '○'}</span><span><strong>Your day bag</strong><small>On the floor beside the bed · Pack and zip up</small></span></button></div><p class="detail-note">Progress is saved in this browser. Sound stays off after reloading until you turn it on again.</p><button class="task-secondary reset-task" data-task="reset-prompt">Start a fresh afternoon</button><div id="reset-confirm" hidden><p>Clear this afternoon’s choices and photo?</p>${action('reset', 'Yes, start fresh')} ${action('cancel-reset', 'Keep my afternoon', '', true)}</div>`;
+      html = `<p>It’s a summer Saturday in 2016. You’re meeting Xia at Sunny Plaza at three. Check your messages, choose your afternoon, and don’t forget to pack.</p><div class="journal-list">${ITEMS.map(item => `<button data-task="open" data-id="${item.id}"><span class="journal-tick">${isReady(s, item.id) ? '✓' : '○'}</span><span><strong>${item.name}</strong><small>${item.location} · ${item.task}</small></span></button>`).join('')}<button data-task="open" data-id="bag"><span class="journal-tick">${s.zipped ? '✓' : '○'}</span><span><strong>Your day bag</strong><small>On the floor beside the bed · Pack and zip up</small></span></button></div><p class="detail-note">Progress is saved in this browser. Sound stays off after reloading until you turn it on again.</p><button class="task-secondary reset-task" data-task="reset-prompt">Start a fresh afternoon</button><div id="reset-confirm" hidden><p>Clear this afternoon’s choices and photo?</p>${action('reset', 'Yes, start fresh')} ${action('cancel-reset', 'Keep my afternoon', '', true)}</div>`;
     }
     if (open) this.show(tag, title, html);
     else {
@@ -88,13 +95,13 @@ export class Afternoon {
     }
   }
   mapSVG() {
-    return transitMapSVG(this.futureMap, this.transitLine);
+    return transitMapSVG(this.futureMap, this.transitLine, this.routePreview);
   }
-  summary() { return `<div class="afternoon-summary"><small>YOUR SATURDAY / SEPTEMBER 2016</small><strong>${this.place?.name || 'Sunny Plaza'} at three.</strong><p>${esc(this.song?.title || '')}<br>Bus 12 · South Gate<br>${this.state.reply === 'photo' ? 'A new camera. A new profile picture.' : 'A window seat and peach soda.'}</p><span>Xia: “See you soon!”</span></div>`; }
   async click(event) {
     const button = event.target.closest('[data-task]'); if (!button || button.disabled) return;
     const type = button.dataset.task, id = button.dataset.id;
     if (type === 'open') { this.open(id); return; }
+    if (type === 'previewRoute' && ROUTES.some(route => route.id === id)) { this.routePreview = id; this.render(false); return; }
     if (type === 'compose') { this.onCompose(); return; }
     if (type === 'mallFloor' && FLOORS.some(floor => floor.id === id)) {
       this.mallFloor = id; this.mallPreview = PLACES.find(place => place.floor === id).id; this.render(false); return;
@@ -110,23 +117,23 @@ export class Afternoon {
     if (type === 'reset') { this.state = freshAfternoon(); try { localStorage.removeItem(STORAGE_KEY); } catch {} await this.onAudio(false, this.state.volume); this.refresh(); this.render(false); this.toast('A fresh afternoon. Everything is back in its place.'); return; }
     if (type === 'postcard') { await this.exportCard(); return; }
     this.dispatch({ type, id });
-    if (type === 'unfoldFlyer' || type === 'unfoldMap') {
+    if (type === 'unfoldFlyer' || type === 'unfoldMap' || (type === 'zip' && this.state.zipped)) {
       document.querySelector('#detail').scrollTop = 0;
       document.querySelector('#close-detail').focus({ preventScroll: true });
     }
-    const notices = { song: 'Your song is saved.', destination: 'Meeting spot saved. Xia has a plan!', route: 'Route saved. South Gate, then a little walk.', reply: 'Xia: “See you soon!”', pack: 'One more thing in your bag.', unpack: 'Back in its place.', zip: 'All set. There is a whole afternoon ahead.' };
+    const notices = { song: 'Your song is saved.', destination: 'Meeting spot saved. Xia has a plan!', route: 'Your way there is saved. See Xia at three.', reply: 'Xia: “See you soon!”', pack: 'One more thing in your bag.', packAll: 'All six essentials are in your bag.', unpack: 'Back in its place.', zip: 'All set. There is a whole afternoon ahead.' };
     if (notices[type]) this.toast(notices[type]);
   }
   recordPhoto(data) { this.dispatch({ type: 'photo', data }, false); }
   async exportCard() {
-    const canvas = document.createElement('canvas'); canvas.width = 1000; canvas.height = 1200;
-    const c = canvas.getContext('2d'); c.fillStyle = '#f7efe2'; c.fillRect(0, 0, 1000, 1200);
-    c.fillStyle = '#ad4d74'; c.fillRect(45, 45, 910, 10); c.font = '24px monospace'; c.fillText('SATURDAY / SEPTEMBER 2016 / 14:00', 65, 105);
-    if (this.state.photo) { const photo = new Image(); photo.src = this.state.photo; await photo.decode(); const scale = Math.max(870 / photo.width, 560 / photo.height); c.save(); c.beginPath(); c.rect(65, 150, 870, 560); c.clip(); c.drawImage(photo, 500 - photo.width * scale / 2, 430 - photo.height * scale / 2, photo.width * scale, photo.height * scale); c.restore(); }
-    c.fillStyle = '#4f3a41'; c.font = 'bold 44px Georgia'; c.fillText(`${this.place.name} at three.`, 65, 790, 870);
-    c.font = '26px monospace'; c.fillText(this.song.title, 65, 860, 870); c.font = '22px monospace'; c.fillText('Bus 12 / South Gate / a short walk', 65, 910); c.fillText('A new camera. A friend waiting.', 65, 960);
-    c.fillStyle = '#ad4d74'; c.font = 'italic 36px Georgia'; c.fillText('You have the whole afternoon.', 65, 1090);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png')); if (!blob) return;
-    const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = 'my-saturday-afternoon.png'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); this.toast('Your afternoon card is saved.');
+    if (this.exporting) return;
+    this.exporting = true;
+    const button = this.detail.querySelector('[data-task="postcard"]'); if (button) { button.disabled = true; button.textContent = 'Saving your bag…'; }
+    try {
+      const blob = await renderBagPNG(this.state), url = URL.createObjectURL(blob), link = document.createElement('a');
+      link.href = url; link.download = 'my-saturday-bag-2016.png'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+      this.toast('Your Saturday bag is saved. See Xia at three!');
+    } catch (error) { this.toast(error.message || 'Your bag could not be saved. Please try again.'); }
+    finally { this.exporting = false; if (button?.isConnected) { button.disabled = false; button.textContent = 'Save my Saturday bag'; } }
   }
 }

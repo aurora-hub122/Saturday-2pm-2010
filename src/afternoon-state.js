@@ -1,4 +1,10 @@
 export const STORAGE_KEY = 'saturday-afternoon-v1';
+export const STORY = { season: 'SUMMER 2016', day: 'Saturday', time: '14:00', meetingTime: '15:00', friend: 'Xia', plaza: 'Sunny Plaza' };
+export const PREPARATION_ORDER = ['phone', 'player', 'headphones', 'flyer', 'foldedMap', 'camera'];
+export const ROUTES = [
+  { id: 'bus12', name: 'Bus 12 & a short walk', ticket: 'Bus 12 · South Gate · a short walk', stops: ['Home', 'Bus 12', 'South Gate', 'Sunny Plaza'], duration: 'About 20 minutes', note: 'Get off at South Gate, then follow the short walk to the south entrance.' },
+  { id: 'riverside', name: 'The riverside walk', ticket: 'Home · River Walk · Sunny Plaza', stops: ['Home', 'River Walk', 'Sunny Plaza'], duration: 'About 35 minutes', note: 'Take the longer way along the river. There is time for a few photos before three.' },
+];
 export const SONGS = [
   { id: 'balloon', title: 'Love Confession', artist: 'Jay Chou', color: '#c86e92', video: 'bu7nU9Mhpyo', mood: 'Something sweet for the way there.' },
   { id: 'letsgo', title: "Let’s Go", artist: 'Jay Chou', color: '#b28c5c', video: 'NH43WjeoVgs', mood: 'Take the long way. There is time.' },
@@ -29,7 +35,7 @@ export function freshAfternoon() {
   return { version: 1, song: null, headphonesTried: false, headphonesOn: false, volume: .55, destination: null, flyerOpen: false, mapOpen: false, route: null, reply: null, photo: null, photoCount: 0, packed: [], zipped: false };
 }
 export function isReady(state, id) {
-  return { player: !!state.song, headphones: state.headphonesTried, flyer: !!state.destination, foldedMap: state.route === 'bus12', phone: !!state.reply, camera: !!state.photo }[id] === true;
+  return { player: !!state.song, headphones: state.headphonesTried, flyer: !!state.destination, foldedMap: ROUTES.some(route => route.id === state.route), phone: !!state.reply, camera: !!state.photo }[id] === true;
 }
 export function progress(state) { return ITEMS.filter(item => isReady(state, item.id)).length + Number(state.zipped); }
 export function normalizeAfternoon(value) {
@@ -42,7 +48,7 @@ export function normalizeAfternoon(value) {
   for (const key of ['headphonesTried', 'flyerOpen', 'mapOpen']) next[key] = value[key] === true;
   // Sound always waits for a fresh user gesture after a reload.
   next.headphonesOn = false;
-  next.route = value.route === 'bus12' ? 'bus12' : null;
+  next.route = ROUTES.some(route => route.id === value.route) ? value.route : null;
   if (typeof value.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value.photo) && value.photo.length < 180000) next.photo = value.photo;
   next.photoCount = next.photo ? Math.min(99, Math.max(1, Math.floor(Number(value.photoCount) || 1))) : 0;
   next.packed = ITEMS.map(item => item.id).filter(id => Array.isArray(value.packed) && value.packed.includes(id) && isReady(next, id));
@@ -59,10 +65,11 @@ export function updateAfternoon(state, action) {
     case 'unfoldFlyer': next.flyerOpen = true; break;
     case 'destination': if (PLACES.some(place => place.id === action.id)) { if (next.destination !== action.id) edit('flyer'); next.destination = action.id; next.flyerOpen = true; } break;
     case 'unfoldMap': next.mapOpen = true; break;
-    case 'route': next.route = 'bus12'; next.mapOpen = true; break;
+    case 'route': { const id = action.id || 'bus12'; if (ROUTES.some(route => route.id === id)) { if (next.route !== id) edit('foldedMap'); next.route = id; next.mapOpen = true; } break; }
     case 'reply': if (['photo', 'soda'].includes(action.id)) { if (next.reply !== action.id) edit('phone'); next.reply = action.id; } break;
     case 'photo': if (typeof action.data === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(action.data) && action.data.length < 180000) { edit('camera'); next.photo = action.data; next.photoCount = Math.min(99, next.photoCount + 1); } break;
     case 'pack': if (ITEMS.some(item => item.id === action.id) && isReady(next, action.id) && !next.packed.includes(action.id)) { next.packed.push(action.id); next.zipped = false; } break;
+    case 'packAll': if (ITEMS.every(item => isReady(next, item.id))) { next.packed = ITEMS.map(item => item.id); next.zipped = false; } break;
     case 'unpack': edit(action.id); break;
     case 'zip': if (next.packed.length === ITEMS.length) next.zipped = true; break;
     case 'unzip': next.zipped = false; break;

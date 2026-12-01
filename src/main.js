@@ -43,6 +43,13 @@ function enter(silent = false) {
   setTimeout(() => $('#welcome').hidden = true, 500);
   if (!silent && !guides?.enabled) toast('Click an object to try it, or turn on Hints to see the soft glows.');
 }
+function syncStoryIntro(state) {
+  const count = progress(state), note = $('#intro-progress');
+  note.hidden = count === 0;
+  note.textContent = state.zipped ? 'Your Saturday bag is already packed. You can open it again or make another little plan.' : `${count} of 7 little preparations saved. Pick up where you left off.`;
+  $('#enter').textContent = count ? 'Continue my afternoon' : 'Start getting ready';
+  $('#start-message').textContent = state.reply ? 'Revisit Xia’s message' : 'Read Xia’s message';
+}
 function lookAt(point, immediate = false) {
   const dx = point[0] - camera.position.x, dz = point[2] - camera.position.z;
   destinationYaw = Math.atan2(-dx, -dz); destinationPitch = Math.atan2(point[1] - 1.65, Math.hypot(dx, dz));
@@ -150,6 +157,7 @@ async function toggleSound() {
 }
 
 $('#enter').addEventListener('click', () => { enter(); canvas.focus({ preventScroll: true }); });
+$('#start-message').addEventListener('click', () => { enter(); openObject('phone'); });
 $('#help').addEventListener('click', help); $('#capture').addEventListener('click', capture); $('#sound').addEventListener('click', toggleSound);
 $('#photo-shutter').addEventListener('click', capture); $('#cancel-photo').addEventListener('click', () => setPhotoMode(false));
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.view)));
@@ -165,6 +173,15 @@ $('#detail-content').addEventListener('click', event => {
 function toggleMap(value = $('#room-map').hidden) { $('#room-map').hidden = !value; $('#map-toggle').setAttribute('aria-expanded', String(value)); }
 $('#map-toggle').addEventListener('click', () => toggleMap()); $('#close-map').addEventListener('click', () => toggleMap(false));
 window.addEventListener('keydown', event => {
+  if (!entered) {
+    if (event.key === 'Tab') {
+      const first = $('#enter'), last = $('#start-message');
+      if (document.activeElement !== first && document.activeElement !== last) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
+      else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+    return;
+  }
   if (event.key === 'Escape') { closeDetail(); if (photoMode) setPhotoMode(false); path = []; keys.clear(); if (room) room.destination.visible = false; }
   if (photoMode && event.code === 'Space') { event.preventDefault(); capture(); return; }
   if (!$('#modal-backdrop').hidden) {
@@ -250,7 +267,8 @@ async function boot() {
     camera = new T.PerspectiveCamera(66, innerWidth / innerHeight, .035, 60); camera.rotation.order = 'YXZ';
     camera.position.set(VIEWS.room.x, 1.65, VIEWS.room.z); lookAt(VIEWS.room.look, true); resize();
     guides = new InteractionGuides({ room, camera, onOpen: openObject, onFind: (id, view) => { navigate(view, id); guides.setHover(id); }, reducedMotion: motionReduced });
-    afternoon = new Afternoon({ show: showDetail, toast, onAudio: setListening, onCompose: () => setPhotoMode(true), onChange: state => { room.afternoonProps.setPacking(state); guides.setState(state); } });
+    afternoon = new Afternoon({ show: showDetail, toast, onAudio: setListening, onCompose: () => setPhotoMode(true), onChange: state => { room.afternoonProps.setPacking(state); guides.setState(state); syncStoryIntro(state); } });
+    $('#welcome').focus({ preventScroll: true });
     $('#loading').style.opacity = 0; setTimeout(() => $('#loading').hidden = true, 550);
     let lastTime = performance.now();
     renderer.setAnimationLoop(now => {

@@ -50,14 +50,14 @@ try {
   assert.ok(changed > 1000 && changed < 1440 * 1000 * .08, `contours affect a thin band of real canvas pixels, not filled objects (${changed} pixels)`);
   await page.locator('#guides-toggle').click();
   await page.reload(); await page.waitForFunction(() => window.__roomDebug?.snapshot().ready); await page.locator('#enter').click();
-  await cue('window').focus(); await page.keyboard.press('Enter'); assert.equal((await state()).blindsOpen, true);
+  await cue('window').waitFor({ state: 'visible' }); await cue('window').focus(); await page.keyboard.press('Enter'); assert.equal((await state()).blindsOpen, true);
+  await findNext('phone'); await task('reply', 'photo').click(); await close();
   await findNext('player'); await task('song', 'closer').click(); await close();
   assert.match(await page.locator('#guide-next-title').textContent(), /headphones/);
   await findNext('headphones'); await task('headphones').click(); await close();
   assert.match(await page.locator('#guide-next-title').textContent(), /somewhere new/);
   await findNext('flyer'); await task('unfoldFlyer').click(); await task('destination', 'soda').click(); await close();
   await findNext('foldedMap'); await task('unfoldMap').click(); await task('route').click(); await close();
-  await findNext('phone'); await task('reply', 'photo').click(); await close();
   await findNext('camera'); await task('compose').click();
   assert.equal(await page.locator('#interaction-guides').isVisible(), false, 'guides leave the photo viewfinder clean');
   assert.equal(await page.locator('#guide-note').isVisible(), false);
@@ -90,6 +90,7 @@ try {
     await page.setViewportSize({ width, height: 844 });
     await page.reload(); await page.waitForFunction(() => window.__roomDebug?.snapshot().ready); await page.locator('#enter').click();
     await page.locator('#plan-toggle').click(); await task('reset-prompt').click(); await task('reset').click(); await close();
+    await page.locator('#guide-find').click(); await cue('phone').tap(); await task('reply', 'photo').tap(); await close();
     await page.locator('#guide-find').click(); await cue('player').waitFor({ state: 'visible' });
     await cue('player').tap(); await task('song', 'closer').tap(); await close();
     await page.locator('#guide-find').click(); await cue('headphones').tap(); await task('headphones').tap(); await close();
