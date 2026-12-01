@@ -7,9 +7,9 @@ const CONTENT = {
   headphones: ['Headphones', 'Try them on & set the volume', 'bed'],
   flyer: ['Sunny Plaza guide', 'Explore the mall & pick a shop', 'desk'],
   foldedMap: ['City map', 'Explore the lines & save a route', 'desk'],
-  phone: ['Phone', 'Read & reply to Xia', 'desk'],
+  phone: ['Phone', 'Read & reply to Sarah', 'desk'],
   camera: ['Camera', 'Frame a photo of your room', 'desk'],
-  bag: ['Your day bag', 'Pack your things & zip up', 'room'],
+  bag: ['Your schoolbag', 'Pack your things & zip up', 'room'],
   swivelChair: ['Swivel chair', 'Click for a little spin', 'desk'],
   window: ['Window blinds', 'Raise or lower the blinds', 'room'],
   bed: ['Your bed', 'Take a little sunshine break', 'bed'],
@@ -19,7 +19,7 @@ const CONTENT = {
   tv: ['Pink TV', 'Open the TV & switch it on or off', 'collection'],
   chair: ['Armchair', 'Settle in & turn on room sounds', 'room'],
   lamp: ['Flower lamp', 'Switch the pink light on or off', 'bed'],
-  laptop: ['Laptop', 'Check your Saturday messages', 'desk'],
+  laptop: ['Laptop', 'Watch Taylor Swift · Love Story', 'desk'],
   door: ['The door', 'Check your bag before going out', 'desk'],
 };
 const visible = object => { for (let current = object; current; current = current.parent) if (!current.visible) return false; return true; };
@@ -64,7 +64,7 @@ export class InteractionGuides {
   setState(state) {
     this.suggested = PREPARATION_ORDER.find(id => !isReady(state, id)) || 'bag';
     const [name, action] = CONTENT[this.suggested];
-    const prompts = { player: 'Start with a song.', headphones: 'Try your headphones.', flyer: 'Find somewhere new.', foldedMap: 'Plan your way there.', phone: 'Xia is waiting.', camera: 'Save a little of today.', bag: 'Pack for the afternoon.' };
+    const prompts = { player: 'Start with a song.', headphones: 'Try your headphones.', flyer: 'Find somewhere new.', foldedMap: 'Plan your way there.', phone: 'Sarah is waiting.', camera: 'Save a little of today.', bag: 'Pack for the afternoon.' };
     document.querySelector('#guide-next-title').textContent = state.zipped ? 'Your afternoon is ready.' : prompts[this.suggested];
     document.querySelector('#guide-next-description').textContent = state.zipped ? 'Look for the softly lit edges. There is no rush.' : `${action}. Follow its softly lit edges, or let us take you there.`;
     document.querySelector('#guide-find').textContent = state.zipped ? 'Find my bag' : `Find ${name.toLowerCase()}`;

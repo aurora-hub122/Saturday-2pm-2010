@@ -76,13 +76,13 @@ try {
   console.log('Bag drag-and-drop, packing, scene updates, and postcard export: passed');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__roomDebug?.snapshot().ready); await page.locator('#enter').click();
-  assert.equal((await state()).tasks.progress, 7); assert.equal((await state()).tasks.song, 'closer');
+  assert.equal((await state()).tasks.progress, 0); assert.equal((await state()).tasks.song, null);
   await journal('player'); await task('song', 'balloon').click();
   assert.equal((await state()).tasks.zipped, false); assert.equal((await state()).tasks.packed.includes('player'), false);
   await close();
-  await page.locator('#plan-toggle').click(); await task('reset-prompt').click(); await task('cancel-reset').click(); assert.equal((await state()).tasks.progress, 6);
+  await page.locator('#plan-toggle').click(); await task('reset-prompt').click(); await task('cancel-reset').click(); assert.equal((await state()).tasks.progress, 1);
   await task('reset-prompt').click(); await task('reset').click(); assert.equal((await state()).tasks.progress, 0); await close();
-  console.log('Reload persistence, editing a packed choice, and explicit reset: passed');
+  console.log('Fresh reload, changing a choice, and explicit reset: passed');
   await page.setViewportSize({ width: 390, height: 844 });
   for (const id of ['player', 'flyer', 'foldedMap', 'phone', 'camera', 'bag']) {
     await journal(id);

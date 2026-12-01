@@ -43,13 +43,6 @@ function enter(silent = false) {
   setTimeout(() => $('#welcome').hidden = true, 500);
   if (!silent && !guides?.enabled) toast('Click an object to try it, or turn on Hints to see the soft glows.');
 }
-function syncStoryIntro(state) {
-  const count = progress(state), note = $('#intro-progress');
-  note.hidden = count === 0;
-  note.textContent = state.zipped ? 'Your Saturday bag is already packed. You can open it again or make another little plan.' : `${count} of 7 little preparations saved. Pick up where you left off.`;
-  $('#enter').textContent = count ? 'Continue my afternoon' : 'Start getting ready';
-  $('#start-message').textContent = state.reply ? 'Revisit Xia’s message' : 'Read Xia’s message';
-}
 function lookAt(point, immediate = false) {
   const dx = point[0] - camera.position.x, dz = point[2] - camera.position.z;
   destinationYaw = Math.atan2(-dx, -dz); destinationPitch = Math.atan2(point[1] - 1.65, Math.hypot(dx, dz));
@@ -78,6 +71,7 @@ function showDetail(tag, title, content) {
 }
 function closeDetail() {
   if ($('#modal-backdrop').hidden) return;
+  if ($('#mv-stage')) $('#detail-content').replaceChildren();
   $('#modal-backdrop').hidden = true;
   if (afternoon) afternoon.active = null;
   guides?.update(performance.now(), entered && !photoMode);
@@ -98,7 +92,7 @@ function openObject(id) {
     chair: () => showDetail('THE BEST SEAT IN THE ROOM', 'Saved you a seat.', '<p>An inflatable armchair, a purple throw, and a flower pillow. Put your headphones on. You could stay here for hours.</p><button class="detail-action" data-action="ambience">Toggle ambient sound</button>'),
     lamp: () => { lampOn = !lampOn; room.flowerLight.intensity = lampOn ? .7 : 0; room.glowMat.emissiveIntensity = lampOn ? .45 : 0; toast(lampOn ? 'The flower lamp is on. A little pink sunshine.' : 'Let the sunshine do its thing.'); },
     window: () => toggleBlinds(),
-    laptop: () => afternoon.open('phone'),
+    laptop: () => showDetail('NOW PLAYING / AFTERNOON FAVORITES', 'Taylor Swift · Love Story', `<div class="mv-player"><div class="mv-toolbar"><span>Saturday video club</span><span>♡ Favorites</span></div><div id="mv-stage" class="mv-stage">${textureImage(room.refs.musicVideo, 'Taylor Swift in the Love Story music video')}<button class="mv-play" data-action="music-video" aria-label="Play Taylor Swift Love Story music video">▶<span>Play music video</span></button></div><div class="mv-caption"><strong>Love Story</strong><span>Taylor Swift · Official music video</span></div></div><p>A favorite video while you get ready. Sarah’s messages are waiting on your phone.</p><a class="task-secondary official-link" href="https://www.youtube.com/watch?v=8xg3vE8Ie_E" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>`),
   };
   content[id]?.();
 }
@@ -168,6 +162,10 @@ $('#detail-content').addEventListener('click', event => {
   if (action === 'blinds') toggleBlinds();
   if (action === 'capture') capture();
   if (action === 'ambience') toggleSound();
+  if (action === 'music-video') {
+    $('#mv-stage').innerHTML = '<iframe title="Taylor Swift - Love Story official music video" src="https://www.youtube-nocookie.com/embed/8xg3vE8Ie_E?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+    $('#mv-stage iframe').focus();
+  }
   if (action === 'tv') { tvOn = !tvOn; room.screenMaterial.map = tvOn ? room.tvTexture : null; room.screenMaterial.color.set(tvOn ? '#ffffff' : '#29242e'); room.screenMaterial.emissiveIntensity = tvOn ? .22 : 0; room.screenMaterial.needsUpdate = true; openObject('tv'); }
 });
 function toggleMap(value = $('#room-map').hidden) { $('#room-map').hidden = !value; $('#map-toggle').setAttribute('aria-expanded', String(value)); }
@@ -267,7 +265,7 @@ async function boot() {
     camera = new T.PerspectiveCamera(66, innerWidth / innerHeight, .035, 60); camera.rotation.order = 'YXZ';
     camera.position.set(VIEWS.room.x, 1.65, VIEWS.room.z); lookAt(VIEWS.room.look, true); resize();
     guides = new InteractionGuides({ room, camera, onOpen: openObject, onFind: (id, view) => { navigate(view, id); guides.setHover(id); }, reducedMotion: motionReduced });
-    afternoon = new Afternoon({ show: showDetail, toast, onAudio: setListening, onCompose: () => setPhotoMode(true), onChange: state => { room.afternoonProps.setPacking(state); guides.setState(state); syncStoryIntro(state); } });
+    afternoon = new Afternoon({ show: showDetail, toast, onAudio: setListening, onCompose: () => setPhotoMode(true), onChange: state => { room.afternoonProps.setPacking(state); guides.setState(state); } });
     $('#welcome').focus({ preventScroll: true });
     $('#loading').style.opacity = 0; setTimeout(() => $('#loading').hidden = true, 550);
     let lastTime = performance.now();

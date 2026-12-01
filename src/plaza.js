@@ -36,7 +36,7 @@ export function mallDirectory(floorId, previewId, destination) {
     <div class="mall-shop-detail" aria-live="polite"><span class="selected-shop-icon" style="background:${preview.color}" aria-hidden="true">${preview.icon}</span><div><small>${preview.floor} / ${preview.unit} / ${preview.category}</small><h4>${preview.name}</h4><p>${preview.description}</p><button class="detail-action" data-task="destination" data-id="${preview.id}">${destination === preview.id ? '✓ Meeting here' : 'Meet here'}</button></div></div>
     <p class="opening-perk"><span aria-hidden="true">✳</span> ${floor.event}</p>
     <div class="plaza-next"><small>A LITTLE MORE TO LOOK FORWARD TO</small><p>${floor.note}</p><span>East Wing · a bookshop & community studio · opening next spring</span></div>
-    ${saved ? `<p class="mall-saved">★ Your plan: ${saved.name}, ${saved.floor}, at three. Xia’s chat and your afternoon card will remember.</p>` : ''}
+    ${saved ? `<p class="mall-saved">★ Your plan: ${saved.name}, ${saved.floor}, at three. Sarah’s chat and your afternoon card will remember.</p>` : ''}
   </section>`;
 }
 

@@ -16,11 +16,11 @@ try {
   await page.goto('http://127.0.0.1:5173/', { waitUntil: 'domcontentloaded' }); await ready();
   assert.match(await page.locator('#welcome').innerText(), /SUMMER 2016/);
   assert.match(await page.locator('.story-lead').innerText(), /two o’clock.*Saturday.*2016/);
-  assert.match(await page.locator('.story-lead').innerText(), /Xia at Sunny Plaza at three/);
+  assert.match(await page.locator('.story-lead').innerText(), /Sarah at Sunny Plaza at three/);
   assert.equal(await page.locator('.story-reminders li').count(), 3);
   await page.locator('#enter').focus(); await page.keyboard.press('Shift+Tab'); assert.equal(await page.locator('#start-message').evaluate(n => n === document.activeElement), true);
   await page.screenshot({ path: 'artifacts/story/opening.png' });
-  await page.locator('#start-message').click(); assert.match(await page.locator('#detail-title').innerText(), /Xia/);
+  await page.locator('#start-message').click(); assert.match(await page.locator('#detail-title').innerText(), /Sarah/);
   await task('reply', 'photo').click(); await close();
   await open('player'); await task('song', 'feeling').click(); await close();
   await open('headphones'); await task('headphones').click(); await close();
@@ -43,12 +43,18 @@ try {
   const download = page.waitForEvent('download'); await task('postcard').click();
   const file = await download; assert.equal(file.suggestedFilename(), 'my-saturday-bag-2016.png'); await file.saveAs('artifacts/story/my-saturday-bag-2016.png');
   const png = await readFile('artifacts/story/my-saturday-bag-2016.png'); assert.equal(png.readUInt32BE(16), 1000); assert.equal(png.readUInt32BE(20), 1760); assert.ok(png.length > 30000);
-  await page.reload(); await ready(); assert.match(await page.locator('#intro-progress').innerText(), /already packed/); assert.equal(await page.locator('#enter').innerText(), 'Continue my afternoon');
-  await page.locator('#enter').click(); await open('bag'); assert.match(await page.locator('.bag-manifest').innerText(), /riverside/);
   await close(); await open('foldedMap'); await task('previewRoute', 'bus12').click(); assert.equal((await state()).zipped, true, 'browsing a route does not invalidate a saved bag');
   await task('route', 'bus12').click(); assert.equal((await state()).zipped, false); assert.equal((await state()).packed.includes('foldedMap'), false); await close();
   await open('bag'); assert.equal(await page.locator('.saturday-result').count(), 0); await task('packAll').click(); await task('zip').click(); assert.match(await page.locator('.bag-manifest').innerText(), /Bus 12/);
-  await close(); console.log('Clear summer story, message entry, actual choices, route previews, packing gates, generated backpack, PNG export, resume and regeneration: passed');
+  await close();
+  // An old release's saved bag must not restore any tasks on the next visit.
+  await page.evaluate(() => localStorage.setItem('saturday-afternoon-v1', JSON.stringify({version:1,song:'closer',reply:'soda'})));
+  await page.reload(); await ready();
+  assert.equal(await page.locator('#intro-progress').count(), 0);
+  assert.equal(await page.locator('#enter').innerText(), 'Start getting ready');
+  const reset = await state(); assert.equal(reset.progress, 0); assert.equal(reset.song, null); assert.equal(reset.reply, null); assert.equal(reset.photoCount, 0); assert.deepEqual(reset.packed, []); assert.equal(reset.zipped, false);
+  assert.equal(await page.evaluate(() => localStorage.getItem('saturday-afternoon-v1')), null);
+  console.log('Summer story, Sarah, actual choices, packing gates, schoolbag PNG, regeneration and fresh refresh: passed');
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 }); await page.reload(); await ready();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -56,5 +62,5 @@ try {
     await open('bag'); assert.ok(await page.locator('#detail').evaluate(n => n.scrollWidth <= n.clientWidth + 1));
     await page.screenshot({ path: `artifacts/story/mobile-bag-${width}.png` }); await close();
   }
-  assert.deepEqual(errors, []); console.log('Mobile story and backpack at 320px / 390px, saved choices and browser errors: passed');
+  assert.deepEqual(errors, []); console.log('Mobile story and backpack at 320px / 390px, fresh tasks and browser errors: passed');
 } finally { await browser.close(); }

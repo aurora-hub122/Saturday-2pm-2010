@@ -29,7 +29,7 @@ test('changing a packed choice brings the edited object back and reopens the bag
   assert.equal(changed.song, 'closer'); assert.equal(changed.packed.includes('player'), false); assert.equal(changed.zipped, false);
   assert.equal(state.zipped, true); assert.equal(state.song, 'balloon');
 });
-test('saved progress survives a reload while sound waits for a new gesture', () => {
+test('serialized state validates choices with sound off; the page never restores it', () => {
   let state = prepared(); for (const item of ITEMS) state = update(state, { type: 'pack', id: item.id }); state = update(state, { type: 'zip' });
   const loaded = normalizeAfternoon(JSON.parse(JSON.stringify(state)));
   assert.equal(progress(loaded), 7); assert.equal(loaded.song, 'balloon'); assert.equal(loaded.destination, 'roof'); assert.equal(loaded.headphonesOn, false); assert.equal(loaded.headphonesTried, true);

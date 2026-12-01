@@ -314,13 +314,14 @@ export function createRoom(renderer, refs) {
   for (const x of [-1.02, 1.02]) for (const z of [-.31, .31]) box(.065, .8, .065, x, .41, z, trim, desk);
   box(.61, .57, .7, .75, .5, 0, barbie, desk, .025);
   for (let i = 0; i < 3; i++) { box(.56, .15, .025, .75, .32 + i * .17, .365, barbie, desk, .008); box(.1, .012, .022, .75, .32 + i * .17, .385, silver, desk); }
-  const laptop = interactive(group(desk), 'laptop', 'Laptop · Weekend plans'); laptop.position.set(-.1, .92, -.02);
+  const laptop = interactive(group(desk), 'laptop', 'Laptop · Taylor Swift music video'); laptop.position.set(-.1, .92, -.02);
   box(.65, .025, .44, 0, 0, 0, silver, laptop, .015);
   for (let row = 0; row < 5; row++) for (let col = 0; col < 11; col++) box(.043, .006, .03, -.26 + col * .052, .016, -.13 + row * .039, dark, laptop, .003);
   box(.17, .003, .08, 0, .016, .15, mat('#d0cecc'), laptop, .004);
   const display = group(laptop); display.position.set(0, .015, -.21); display.rotation.x = -.18;
   box(.66, .43, .025, 0, .215, 0, silver, display, .018);
-  picture(labelTexture('SATURDAY', 'you have one new message ♡', '#99bfbc'), .6, .355, 0, .22, .016, 0, display);
+  const laptopScreen = plane(.6, .355, 0, .22, .019, new T.MeshBasicMaterial({ map: refs.laptopVideo, toneMapped: false }), display);
+  laptopScreen.name = 'laptop-video-screen';
   cylinder(.075, .055, .13, -1, .99, -.23, mat('#b2b58a'), desk);
   for (let i = 0; i < 6; i++) { const a = i * PI / 3; const leaf = sphere(.07, -1 + Math.cos(a) * .05, 1.13, -.23 + Math.sin(a) * .05, mat('#73956b'), desk, [.5, 1.8, .35]); leaf.rotation.z = Math.cos(a) * .5; }
   contactShadow(2.6, 1.3, -2.28, 3.13, .17);

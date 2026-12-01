@@ -58,9 +58,9 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
     const texture = mapTexture.clone(); texture.needsUpdate = true; texture.repeat.set(1 / 3, 1); texture.offset.x = i / 3;
     surface(texture, .13, .44, sheet, .006);
   }
-  const phone = register(desk, 'phone', 'Phone · Xia is waiting for a reply', [.36, .944, .19]); phone.rotation.set(-Math.PI / 2, 0, -.13);
+  const phone = register(desk, 'phone', 'Phone · Sarah is waiting for a reply', [.36, .944, .19]); phone.rotation.set(-Math.PI / 2, 0, -.13);
   box(.18, .33, .023, 0, 0, 0, mat('#df91b5', { roughness: .35 }), phone, .025);
-  const phoneScreen = surface(labelTexture('XIA', 'ONE NEW MESSAGE', '#b2cbbf', '#465d55'), .148, .245, phone, .014);
+  const phoneScreen = surface(labelTexture('SARAH', 'ONE NEW MESSAGE', '#b2cbbf', '#465d55'), .148, .245, phone, .014);
   sphere(.011, 0, -.145, .014, trim, phone, [1, 1, .2]);
   box(.038, .005, .003, 0, .145, .015, dark, phone, .002);
 
@@ -70,23 +70,24 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
   box(.04, .02, .003, .085, .045, .042, trim, camera); cylinder(.018, .018, .012, .08, .09, 0, dark, camera);
   tube([[.14, 0, 0], [.23, -.03, .1], [.22, -.07, .21], [.13, -.07, .19], [.14, 0, 0]], .004, dark, camera);
 
-  // A canvas day bag leans against the foot of the bed, away from the desk.
-  const bag = register(scene, 'bag', 'Day bag · Pack for the afternoon', [-1.34, .05, .53]); bag.rotation.set(0, -.13, .12);
+  // A rounded school backpack with shoulder straps, a short handle and a front zip pocket.
+  const bag = register(scene, 'bag', 'Schoolbag · Pack for the afternoon', [-1.34, .05, .53]); bag.rotation.set(0, -.13, .12);
   bag.userData.pickAnchor = new T.Vector3(0, .28, .17);
   const canvas = mat('#d4bb94', { roughness: 1 }); const lining = mat('#8a6874', { roughness: 1 });
-  box(.51, .045, .3, 0, .035, 0, canvas, bag, .02);
-  for (const z of [-.14, .14]) box(.52, .47, .035, 0, .28, z, canvas, bag, .017);
-  for (const x of [-.245, .245]) box(.035, .47, .28, x, .28, 0, canvas, bag, .017);
-  box(.44, .02, .22, 0, .11, 0, lining, bag, .01);
-  box(.32, .19, .03, 0, .22, .166, mat('#c888a2', { roughness: .95 }), bag, .025);
-  const bagLabel = surface(labelTexture('GO\nOUTSIDE', 'SATURDAY CLUB', '#ce91aa'), .2, .14, bag, .185); bagLabel.position.y = .23;
-  for (const z of [-.12, .12]) tube([[-.17, .49, z], [-.15, .71, z], [0, .77, z], [.15, .71, z], [.17, .49, z]], .017, mat('#95617c', { roughness: 1 }), bag);
-  const flap = group(bag); flap.position.set(0, .52, -.14);
-  box(.53, .025, .29, 0, 0, .145, canvas, flap, .012); flap.rotation.x = -.9;
+  box(.51, .6, .29, 0, .33, 0, canvas, bag, .11);
+  box(.39, .24, .075, 0, .24, .16, mat('#c888a2', { roughness: .95 }), bag, .055);
+  tube([[-.17, .31, .204], [0, .32, .211], [.17, .31, .204]], .006, lining, bag);
+  sphere(.012, .145, .305, .218, silver, bag);
+  const bagLabel = surface(labelTexture('SATURDAY', 'SCHOOL CLUB', '#ce91aa'), .2, .1, bag, .204); bagLabel.position.y = .21;
+  for (const sign of [-1, 1]) tube([[sign * .11, .56, -.12], [sign * .26, .5, -.24], [sign * .29, .23, -.26], [sign * .17, .08, -.11]], .023, mat('#ae7b94', { roughness: 1 }), bag);
+  tube([[-.07, .6, 0], [-.07, .69, 0], [.07, .69, 0], [.07, .6, 0]], .015, lining, bag);
+  const flap = group(bag); flap.position.set(0, .58, -.12);
+  box(.41, .08, .25, 0, .01, .1, canvas, flap, .035); flap.rotation.x = -.9;
+  tube([[-.21, .44, .115], [-.21, .56, .04], [0, .61, .015], [.21, .56, .04], [.21, .44, .115]], .006, lining, bag);
   const packedObjects = new Map();
   [...props].filter(([id]) => id !== 'bag').forEach(([id, object], i) => {
     const packed = object.clone(true); packed.userData = {}; packed.traverse(child => { child.userData = {}; child.raycast = () => {}; });
-    packed.position.set((i % 3 - 1) * .135, .48, i < 3 ? -.055 : .065); packed.rotation.set(0, (i - 2) * .07, (i % 2 - .5) * .1); packed.scale.setScalar(.42); packed.visible = false; bag.add(packed); packedObjects.set(id, packed);
+    packed.position.set((i % 3 - 1) * .12, .61, i < 3 ? -.055 : .065); packed.rotation.set(0, (i - 2) * .07, (i % 2 - .5) * .1); packed.scale.setScalar(.42); packed.visible = false; bag.add(packed); packedObjects.set(id, packed);
   });
 
   // A swivel chair faces the desk. Its upper half turns while the caster base stays put.
@@ -115,7 +116,7 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
         playerScreen.material.map.dispose(); playerScreen.material.map = texture; playerScreen.material.needsUpdate = true; lastSong = state.song;
       }
       if (lastReply !== state.reply) {
-        const texture = labelTexture('XIA', state.reply ? 'SEE YOU SOON!' : 'ONE NEW MESSAGE', '#b2cbbf', '#465d55'); phoneScreen.material.map.dispose(); phoneScreen.material.map = texture; phoneScreen.material.needsUpdate = true; lastReply = state.reply;
+        const texture = labelTexture('SARAH', state.reply ? 'SEE YOU SOON!' : 'ONE NEW MESSAGE', '#b2cbbf', '#465d55'); phoneScreen.material.map.dispose(); phoneScreen.material.map = texture; phoneScreen.material.needsUpdate = true; lastReply = state.reply;
       }
     },
     spinChair() { chairAngle += Math.PI * 1.5; },

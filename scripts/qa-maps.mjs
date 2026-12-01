@@ -76,8 +76,8 @@ try {
   await page.screenshot({ path: 'artifacts/maps/transit-future.png' });
   await task('today').first().click(); await task('route').click(); assert.equal((await state()).route, 'bus12');
   await page.reload({ waitUntil: 'domcontentloaded' }); await ready();
-  assert.equal((await state()).destination, 'cameraShop'); assert.equal((await state()).route, 'bus12');
-  await open('flyer'); assert.equal(await task('mallFloor', '2F').getAttribute('aria-pressed'), 'true');
+  assert.equal((await state()).destination, null); assert.equal((await state()).route, null);
+  await open('flyer'); await task('unfoldFlyer').click(); assert.equal(await task('mallFloor', '1F').getAttribute('aria-pressed'), 'true');
   await task('mallFloor', '4F').press('Enter'); assert.equal(await task('mallFloor', '4F').getAttribute('aria-pressed'), 'true');
   await task('inspectPlace', 'cinema').press('Enter'); await task('destination', 'cinema').press('Enter');
   assert.equal((await state()).destination, 'cinema'); await close();

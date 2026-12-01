@@ -184,7 +184,7 @@ export async function loadReferenceTextures() {
     const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error(`Could not load reference asset ${name}`));
     image.src = new URL(`../references/${name}.jpg`, import.meta.url).href;
   });
-  const [room, collection, tv, summer] = await Promise.all(['room', 'collection', 'tv', 'summer'].map(load));
+  const [room, collection, tv, summer, loveStory] = await Promise.all(['room', 'collection', 'tv', 'summer', 'love-story'].map(load));
   const crop = (image, x, y, w, h) => canvasTexture(512, Math.round(512 * h / w), (ctx, cw, ch) => ctx.drawImage(image, x, y, w, h, 0, 0, cw, ch));
   // Only the photographed artwork is projected into the room, not the surrounding phone UI.
   const posters = [
@@ -194,7 +194,15 @@ export async function loadReferenceTextures() {
     crop(room, 444, 737, 72, 189), crop(room, 264, 658, 88, 133),
     crop(collection, 379, 602, 239, 374),
   ];
-  return { posters, summer: crop(summer, 0, 518, 1040, 1198), tv: crop(tv, 785, 414, 255, 355),
+  // The supplied MV still has pillarboxing; sample only its picture area.
+  const musicVideo = canvasTexture(1024, 576, (ctx, w, h) => ctx.drawImage(loveStory, 198, 0, loveStory.width - 396, loveStory.height - 4, 0, 0, w, h));
+  const laptopVideo = canvasTexture(1024, 606, (ctx, w, h) => {
+    ctx.drawImage(musicVideo.image, 0, 0, w, 576);
+    ctx.fillStyle = '#edc9d9'; ctx.fillRect(0, 576, w, 30);
+    ctx.fillStyle = '#755169'; ctx.font = '16px monospace'; ctx.fillText('▶  Taylor Swift · Love Story', 22, 597);
+    ctx.fillStyle = '#b27093'; ctx.fillRect(440, 589, 540, 3);
+  });
+  return { posters, musicVideo, laptopVideo, summer: crop(summer, 0, 518, 1040, 1198), tv: crop(tv, 785, 414, 255, 355),
     cd: crop(collection, 535, 919, 110, 111), room, collection };
 }
 
