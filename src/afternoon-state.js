@@ -1,5 +1,5 @@
 export const STORAGE_KEY = 'saturday-afternoon-v1';
-export const STORY = { season: 'SUMMER 2016', day: 'Saturday', time: '14:00', meetingTime: '15:00', friend: 'Xia', plaza: 'Sunny Plaza' };
+export const STORY = { season: 'SUMMER 2016', day: 'Saturday', time: '14:00', meetingTime: '15:00', friend: 'Sarah', plaza: 'Sunny Plaza' };
 export const PREPARATION_ORDER = ['phone', 'player', 'headphones', 'flyer', 'foldedMap', 'camera'];
 export const ROUTES = [
   { id: 'bus12', name: 'Bus 12 & a short walk', ticket: 'Bus 12 · South Gate · a short walk', stops: ['Home', 'Bus 12', 'South Gate', 'Sunny Plaza'], duration: 'About 20 minutes', note: 'Get off at South Gate, then follow the short walk to the south entrance.' },
@@ -28,7 +28,7 @@ export const ITEMS = [
   { id: 'headphones', name: 'Headphones', location: 'On the bed', task: 'Try them on and set the volume' },
   { id: 'flyer', name: 'Opening flyer', location: 'On the desk', task: 'Pick a place at Sunny Plaza' },
   { id: 'foldedMap', name: 'Folded map', location: 'On the desk', task: 'Find and save today’s route' },
-  { id: 'phone', name: 'Phone', location: 'On the desk', task: 'Reply to Xia’s invitation' },
+  { id: 'phone', name: 'Phone', location: 'On the desk', task: 'Reply to Sarah’s invitation' },
   { id: 'camera', name: 'Camera', location: 'On the desk', task: 'Take your first room photo' },
 ];
 export function freshAfternoon() {
