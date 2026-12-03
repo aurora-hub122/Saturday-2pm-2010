@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
+  <defs>
+    <linearGradient id="base" x2=".9" y2="1"><stop stop-color="#b996b1"/><stop offset=".48" stop-color="#ddc5d3"/><stop offset="1" stop-color="#b594ac"/></linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#f7e9eb"/><stop offset=".36" stop-color="#d9bfce"/><stop offset=".63" stop-color="#ad8ca7"/><stop offset=".78" stop-color="#e4cdd8"/><stop offset="1" stop-color="#f0e2e6"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="15"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".14"/></feComponentTransfer><feBlend in="SourceGraphic" mode="soft-light"/></filter>
+  </defs>
+  <g filter="url(#grain)"><path fill="url(#base)" d="M0 0h1200v520H0z"/>
+    <g filter="url(#soft)"><path d="M-150 410C-30 300 80 335 135 166S260 5 425-70L740-60C433 17 451 113 319 166S104 340 61 565Z" fill="url(#fold)"/><path d="M620-80C558 121 773 89 776 254S939 351 1063 575H1260C1041 378 1114 259 950 164S786 43 905-80Z" fill="url(#fold)"/></g>
+    <path d="M-80 386C170 292 131 161 327 83" stroke="#fff5ed" stroke-width="3" opacity=".15" fill="none"/>
+    <path d="M787-40C666 115 930 178 936 306S1075 451 1136 561" stroke="#f9e9ed" stroke-width="3" opacity=".14" fill="none"/>
+  </g>
+</svg>

@@ -18,9 +18,10 @@ try {
   assert.match(await page.locator('.story-lead').innerText(), /two o’clock.*Saturday.*2016/);
   assert.match(await page.locator('.story-lead').innerText(), /Sarah at Sunny Plaza at three/);
   assert.equal(await page.locator('.story-reminders li').count(), 3);
-  await page.locator('#enter').focus(); await page.keyboard.press('Shift+Tab'); assert.equal(await page.locator('#start-message').evaluate(n => n === document.activeElement), true);
+  await page.locator('#enter').focus(); await page.keyboard.press('Shift+Tab'); assert.equal(await page.locator('#enter').evaluate(n => n === document.activeElement), true);
   await page.screenshot({ path: 'artifacts/story/opening.png' });
-  await page.locator('#start-message').click(); assert.match(await page.locator('#detail-title').innerText(), /Sarah/);
+  assert.equal(await page.locator('#welcome button').count(), 1); assert.equal(await page.locator('.story-invitation, .story-ticket, #start-message').count(), 0);
+  await page.locator('#enter').click(); await open('phone'); assert.match(await page.locator('#detail-title').innerText(), /Sarah/);
   await task('reply', 'photo').click(); await close();
   await open('player'); await task('song', 'feeling').click(); await close();
   await open('headphones'); await task('headphones').click(); await close();
@@ -51,7 +52,7 @@ try {
   await page.evaluate(() => localStorage.setItem('saturday-afternoon-v1', JSON.stringify({version:1,song:'closer',reply:'soda'})));
   await page.reload(); await ready();
   assert.equal(await page.locator('#intro-progress').count(), 0);
-  assert.equal(await page.locator('#enter').innerText(), 'Start getting ready');
+  assert.equal(await page.locator('#enter').innerText(), 'Let’s get ready');
   const reset = await state(); assert.equal(reset.progress, 0); assert.equal(reset.song, null); assert.equal(reset.reply, null); assert.equal(reset.photoCount, 0); assert.deepEqual(reset.packed, []); assert.equal(reset.zipped, false);
   assert.equal(await page.evaluate(() => localStorage.getItem('saturday-afternoon-v1')), null);
   console.log('Summer story, Sarah, actual choices, packing gates, schoolbag PNG, regeneration and fresh refresh: passed');
