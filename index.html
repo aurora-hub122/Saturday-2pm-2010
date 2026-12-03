@@ -7,6 +7,7 @@
     <meta name="description" content="Step into a sunny Saturday afternoon. An explorable bedroom inspired by the 2010s." />
     <title>Saturday, 2 p.m. — Your Saturday</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preload" href="./fonts/files/berkshire-swash-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/afternoon.css" />
     <link rel="stylesheet" href="./src/interaction-guides.css" />
@@ -25,15 +26,23 @@
       </header>
       <section id="welcome" class="welcome" role="dialog" aria-modal="true" aria-labelledby="story-title" tabindex="-1">
         <div class="story-panel">
-          <div class="story-copy"><div class="eyebrow"><span class="tiny-star">☼</span> SATURDAY / SUMMER 2016 / 14:00</div>
-            <h1 id="story-title">A whole summer<br>afternoon ahead.</h1>
-            <p class="story-lead">It’s two o’clock on a summer Saturday in 2016. You’re in your room, getting ready to meet your friend Sarah at Sunny Plaza at three.</p>
-            <p class="story-setting">The new mall has just opened. There’s a song to choose, a route to plan, and a new camera waiting on the desk.</p>
-            <ol class="story-reminders"><li><span>01</span><div><strong>Check your messages.</strong><small>Sarah is waiting for your reply.</small></div></li><li><span>02</span><div><strong>Make the afternoon yours.</strong><small>Choose a song, a meeting spot, and your way there.</small></div></li><li><span>03</span><div><strong>Don’t leave anything behind.</strong><small>Pack your essentials and generate your own Saturday bag.</small></div></li></ol>
-            <div class="story-actions"><button id="enter" class="enter-button">Start getting ready</button><button id="start-message" class="story-message-button">Read Sarah’s message</button></div>
-            <span class="welcome-note">Take your time. Softly lit edges show the things you can try.</span>
+          <div class="story-cover">
+            <div class="story-meta"><span>SUMMER 2016</span><span>YOUR AFTERNOON, YOUR WAY</span></div>
+            <div class="story-sparkles" aria-hidden="true"><span>✳</span><span>✦</span><span>✧</span><span>✳</span></div>
+            <h1 id="story-title" aria-label="Saturday at 2 p.m."><span>Saturday</span><span>at 2 p.m.</span></h1>
+            <p class="story-cover-note">a whole afternoon ahead.</p>
+            <span class="story-summer-stamp" aria-hidden="true">☼<small>HELLO,<br>SUMMER</small></span>
           </div>
-          <aside class="story-invitation" aria-label="An invitation from Sarah"><div class="story-sun" aria-hidden="true">☼</div><small>A LITTLE PLAN FOR TODAY</small><div class="story-new-message"><span>SARAH / 13:59</span><p>“Meet at Sunny Plaza at three? Let’s try somewhere new. Bring your camera!”</p><b>One new message</b></div><div class="story-ticket"><span>YOUR AFTERNOON</span><strong>Sunny Plaza</strong><div><span>WITH SARAH</span><b>15:00</b></div></div><p class="story-keepsake">A few things from your room.<br>A whole afternoon waiting outside.</p><span class="story-stamp">SUMMER ’16</span></aside>
+          <div class="story-copy">
+            <div class="story-new-message" aria-label="A message from Sarah">
+              <span class="story-avatar" aria-hidden="true">S</span>
+              <div class="story-message-copy"><div class="story-message-meta"><strong>Sarah</strong><time>13:59</time><span>1 new message</span></div><p>Meet at three? The new mall just opened.<br>Bring your camera! ♡</p></div>
+            </div>
+            <p class="story-lead">It’s two o’clock on a summer Saturday in 2016.<br> You’re in your room, getting ready to meet Sarah at Sunny Plaza at three.</p>
+            <ul class="story-reminders" aria-label="Before you head out"><li><span aria-hidden="true">♡</span>Check your messages</li><li><span aria-hidden="true">♫</span>Pick your soundtrack</li><li><span aria-hidden="true">✳</span>Pack a little adventure</li></ul>
+            <div class="story-actions"><button id="enter" class="enter-button">Let’s get ready</button></div>
+            <span class="welcome-note">Explore your room. Follow the little glows. Make it yours.</span>
+          </div>
         </div>
       </section>
       <div id="loading" class="loading" role="status"><span class="loading-flower">✳</span> Letting the sunshine in…</div>

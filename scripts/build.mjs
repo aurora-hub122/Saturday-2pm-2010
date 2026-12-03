@@ -20,7 +20,7 @@ export async function build() {
   await writeFile(path.join(dist, 'version.json'), JSON.stringify({ name: pkg.name, version: pkg.version }));
   await mkdir(path.join(dist, 'fonts/files'), { recursive: true });
   let fontCSS = '';
-  for (const [name, sheets] of [['dotgothic16', ['latin-400.css']], ['dm-sans', ['latin-400.css', 'latin-500.css', 'latin-600.css', 'latin-700.css']]]) {
+  for (const [name, sheets] of [['dotgothic16', ['latin-400.css']], ['berkshire-swash', ['latin-400.css']], ['dm-sans', ['latin-400.css', 'latin-500.css', 'latin-600.css', 'latin-700.css']]]) {
     const fontRoot = path.join(root, 'node_modules/@fontsource', name);
     for (const sheet of sheets) {
       const css = await readFile(path.join(fontRoot, sheet), 'utf8'); fontCSS += css + '\n';

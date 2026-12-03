@@ -151,7 +151,6 @@ async function toggleSound() {
 }
 
 $('#enter').addEventListener('click', () => { enter(); canvas.focus({ preventScroll: true }); });
-$('#start-message').addEventListener('click', () => { enter(); openObject('phone'); });
 $('#help').addEventListener('click', help); $('#capture').addEventListener('click', capture); $('#sound').addEventListener('click', toggleSound);
 $('#photo-shutter').addEventListener('click', capture); $('#cancel-photo').addEventListener('click', () => setPhotoMode(false));
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.view)));
@@ -173,10 +172,7 @@ $('#map-toggle').addEventListener('click', () => toggleMap()); $('#close-map').a
 window.addEventListener('keydown', event => {
   if (!entered) {
     if (event.key === 'Tab') {
-      const first = $('#enter'), last = $('#start-message');
-      if (document.activeElement !== first && document.activeElement !== last) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
-      else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      event.preventDefault(); $('#enter').focus();
     }
     return;
   }
