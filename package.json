@@ -1,7 +1,7 @@
 {
   "name": "saturday-2pm-room",
   "private": true,
-  "version": "0.12.0",
+  "version": "0.13.0",
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
@@ -9,6 +9,7 @@
     "preview": "node scripts/dev.mjs --preview",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node scripts/qa-exploration.mjs",
+    "test:seating": "node scripts/qa-seating.mjs",
     "test:games": "node scripts/qa-games.mjs",
     "test:wardrobe": "node scripts/qa-wardrobe.mjs"
   },

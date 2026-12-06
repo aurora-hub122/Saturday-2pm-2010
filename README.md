@@ -14,6 +14,8 @@ There are no object glows, hover hints, guide buttons, progress counters or to-d
 
 A softly glowing rainbow string-light loop follows the upper edges of all four walls. Colorful magazine-style English letters sit near the door and flower lamp. Justin Bieber and Selena Gomez clippings alternate across the wall opposite the window, with smaller photos and Tumblr-style prints continuing around the other walls. Only the picture regions of the supplied screenshots are used; phone controls and black margins are excluded. Each new photo can be clicked for a closer look or dragged along its wall.
 
+Click the desk chair to sit at the computer, or click the bed to sit on the quilt. The camera moves to the seat and looks toward the nearby objects; the chair no longer spins. Objects remain clickable while seated. Stand up with the small button, WASD, Escape (after closing any open object window), a floor click, scrolling, or a corner-view button. Standing returns to a clear spot on the floor, even if furniture has been rearranged. Reduced-motion preferences skip the seating animation. The quilt is one continuous surface over the mattress and its rounded edges, so the print continues naturally down the sides and foot.
+
 ## Controls
 
 | Input | Action |
@@ -27,7 +29,7 @@ A softly glowing rainbow string-light loop follows the upper edges of all four w
 | Four small buttons on the right | Visit a room corner |
 | Escape | Close an object window or stop walking |
 
-Small objects can move between the bed, desk and floor. Movable furniture updates its walking collision and cannot be placed over the viewer or other furniture. Wall artwork stays on its wall. The window, door and wall-mounted flower lamp stay attached and retain their click actions. Click the window to raise or lower its blinds, including when the window is fully open. Dolls, CD cases, frames and other small cabinet objects can be selected and moved independently of their cabinets. The wardrobe has a sliding two-panel fabric curtain. Click its fabric to open or close it. Inside are distinct sundress, camisole, denim shorts, long party dress and T-shirt models, plus a schoolbag, shoulder bag and tote on the lower shelf. Each item opens a close-up rendered from its actual 3D model. The pink TV displays the supplied AGT stage screenshot and can be switched on or off.
+Small objects can move between the bed, desk and floor. Movable furniture updates its walking collision and cannot be placed over the viewer or other furniture. The bed stays fixed. Wall artwork stays on its wall. The window, door and wall-mounted flower lamp stay attached and retain their click actions. Click the window to raise or lower its blinds, including when the window is fully open. Dolls, CD cases, frames and other small cabinet objects can be selected and moved independently of their cabinets. The wardrobe has a sliding two-panel fabric curtain. Click its fabric to open or close it. Inside are distinct sundress, camisole, denim shorts, long party dress and T-shirt models, plus a schoolbag, shoulder bag and tote on the lower shelf. Each item opens a close-up rendered from its actual 3D model. The pink TV displays the supplied AGT stage screenshot and can be switched on or off.
 
 The camera photographs the virtual room; it does not request the device camera. The laptop displays a pastel computer desktop with four illustrated icons: Temple Run, Jetpack Joyride, Fruit Ninja and Subway Surfers. Click the laptop, then any icon to open an English introduction. Close the introduction or use Back to desktop to browse the other games. These are memories of the games, rather than playable copies. No external video or game service is loaded.
 
@@ -52,9 +54,10 @@ npm run build
 npm run test:browser
 npm run test:wardrobe
 npm run test:games
+npm run test:seating
 ~~~
 
-Browser checks use an installed Chromium browser. Set CHROME_PATH if necessary. Checks cover story paging and back navigation, keyboard focus, kid height, the absence of hints and tasks, optional object interactions, real prop dragging, photography, walking, fresh reloads and 320px / 390px mobile controls. Unit checks cover walking collision, furniture collision updates and stable dragging above a child’s eye line. Additional checks cover the curtain, individual shelf and wardrobe objects, all four game introductions, keyboard return to the desktop, new wall-photo dragging, and narrow-screen game windows. Temporary screenshots are written to the ignored artifacts directory.
+Browser checks use an installed Chromium browser. Set CHROME_PATH if necessary. Checks cover story paging and back navigation, keyboard focus, kid height, the absence of hints and tasks, optional object interactions, real prop dragging, photography, walking, fresh reloads and 320px / 390px mobile controls. Unit checks cover walking collision, furniture collision updates and stable dragging above a child’s eye line. Additional checks cover the curtain, individual shelf and wardrobe objects, all four game introductions, keyboard return to the desktop, new wall-photo dragging, and narrow-screen game windows. Seating checks exercise chair and bed viewpoints, all desk props, music and headphones from the bed, fixed-bed dragging, standing and safe floor return, narrow-screen controls, and the smooth camera transition. Temporary screenshots are written to the ignored artifacts directory.
 
 GitHub Pages builds and publishes changes to main through the repository’s Actions workflow.
 

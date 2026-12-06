@@ -2,7 +2,7 @@ import * as T from 'three';
 import { OBSTACLES } from './navigation.js';
 
 const COLLIDERS = { bed: 0, collection: 1, chair: 5, bag: 7, swivelChair: 8 };
-const FIXED = new Set(['window', 'door', 'lamp']);
+const FIXED = new Set(['window', 'door', 'lamp', 'bed']);
 const WALL = new Set(['posters', 'summer']);
 const SMALL = new Set(['player', 'headphones', 'flyer', 'foldedMap', 'phone', 'camera', 'laptop', 'tv']);
 export class ObjectDrag {
@@ -10,7 +10,7 @@ export class ObjectDrag {
   begin(id, hit, hitMesh) {
     if (FIXED.has(id)) return false;
     let object = this.room.interactives.get(id); if (!object) return false;
-    if (object.userData.fixed) return false;
+    if (object.userData.fixed || object.userData.occupied) return false;
     // Each taped poster is its own picture group, even though clicking any of
     // them opens the collection. Move the touched picture, not the whole wall.
     if (id === 'posters' && hitMesh?.parent?.parent === object) object = hitMesh.parent;

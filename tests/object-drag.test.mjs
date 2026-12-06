@@ -33,7 +33,7 @@ test('moving the schoolbag updates walking collision at its new footprint', () =
 
 test('fixed architectural pieces do not become loose props', () => {
   const drag = new ObjectDrag({ interactives: new Map() }, new T.PerspectiveCamera());
-  for (const id of ['window', 'door', 'lamp']) assert.equal(drag.begin(id, new T.Vector3()), false);
+  for (const id of ['window', 'door', 'lamp', 'bed']) assert.equal(drag.begin(id, new T.Vector3()), false);
   assert.equal(drag.active, null);
 });
 

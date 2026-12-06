@@ -2,6 +2,7 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createInteractiveProps } from './props.js';
+import { quiltGeometry } from './quilt.js';
 import { createWallDecor } from './wall-decor.js';
 import { createWardrobe } from './wardrobe.js';
 import { random, noiseTexture, woodFloorTextures, crochetRugTextures, duvetTexture, knitTexture, flowerTexture, labelTexture, outsideTexture } from './textures.js';
@@ -121,29 +122,19 @@ export function createRoom(renderer, refs) {
   plane(2.73, 2.5, -.45, 1.97, -3.4, new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), windowGroup);
 
   // Bed: rounded timber frame, a genuinely draped patterned quilt and layered pillows.
-  const bed = interactive(group(), 'bed', 'Bedside · Five more minutes'); bed.position.set(-2.5, 0, -1.52);
+  const bed = interactive(group(), 'bed', 'Bed · Sit on the quilt'); bed.position.set(-2.5, 0, -1.52); bed.userData.fixed = true;
   box(1.94, .29, 3.66, 0, .28, 0, khaki, bed, .065);
   for (const x of [-.83, .83]) for (const z of [-1.62, 1.62]) cylinder(.045, .05, .32, x, .16, z, khaki, bed);
   box(1.88, .24, 3.55, 0, .54, 0, mat('#f6e6dc'), bed, .105);
   const quiltMap = duvetTexture(); const quiltMat = mat('#fff', { map: quiltMap, roughness: 1, bumpMap: noiseTexture('#b0a0a0', 128, 15), bumpScale: .007, side: T.DoubleSide });
-  const quilt = new T.PlaneGeometry(2.08, 3.45, 40, 50);
-  const qpos = quilt.attributes.position;
-  for (let i = 0; i < qpos.count; i++) {
-    const x = qpos.getX(i), y = qpos.getY(i);
-    const edge = Math.max(0, Math.abs(x) - .86);
-    qpos.setZ(i, -.04 + Math.sin(y * 8 + x * 5) * .012 - edge * 1.2);
-  }
-  quilt.computeVertexNormals(); const quiltMesh = mesh(quilt, quiltMat, 0, .72, .09, bed); quiltMesh.rotation.x = -PI / 2;
-  const footDrape = new T.PlaneGeometry(2.07, .51, 30, 12);
-  for (let i = 0; i < footDrape.attributes.position.count; i++) { const x = footDrape.attributes.position.getX(i); footDrape.attributes.position.setZ(i, Math.sin(x * 22) * .018); }
-  footDrape.computeVertexNormals(); mesh(footDrape, quiltMat, 0, .44, 1.815, bed);
+  const quiltMesh = mesh(quiltGeometry(), quiltMat, 0, 0, 0, bed); quiltMesh.name = 'continuous-draped-quilt';
   for (const x of [-.98, .98]) box(.075, 1.08, .08, x, .7, -1.78, khaki, bed, .025);
   for (const y of [.62, .91, 1.23]) box(1.99, .075, .06, 0, y, -1.78, khaki, bed, .02);
   const pillowBase = box(1.25, .2, .65, .05, .87, -1.15, mat('#f5d1c7'), bed, .09); pillowBase.rotation.x = -.08;
   const pillow1 = box(.8, .66, .23, -.45, 1.01, -1.22, mat('#fff', { map: knitTexture(), bumpMap: knitTexture(), bumpScale: .015 }), bed, .105); pillow1.rotation.set(-.23, -.05, -.12);
   const pillow2 = box(.7, .7, .24, .31, 1.02, -1.3, mat('#fff', { map: flowerTexture(), roughness: 1 }), bed, .11); pillow2.rotation.set(-.2, .08, .16);
   const pillow3 = box(.39, .15, .35, -.66, .78, -.68, mat('#b9bc78'), bed, .07); pillow3.rotation.y = -.4;
-  const magazine = group(bed); magazine.position.set(-.3, .76, .95); magazine.rotation.set(-PI / 2, 0, -.18);
+  const magazine = group(bed); magazine.position.set(-.3, .775, .95); magazine.rotation.set(-PI / 2, 0, -.18);
   picture(labelTexture('SUMMER\nPLAYLIST', 'THE BEST DAYS ARE STILL AHEAD', '#9c6889'), .48, .64, 0, 0, 0, 0, magazine);
   contactShadow(2.4, 4.1, -2.5, -1.52, .25, .025);
 
