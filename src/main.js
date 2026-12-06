@@ -75,17 +75,38 @@ function closeDetail() {
   (modalPreviousFocus?.isConnected && modalPreviousFocus.offsetParent !== null ? modalPreviousFocus : canvas).focus({ preventScroll: true });
 }
 function textureImage(texture, alt) { return `<img class="detail-image" alt="${alt}" src="${texture.image.toDataURL('image/jpeg', .9)}">`; }
+function exhibitPreview(object) {
+  const scene = new T.Scene(); scene.background = new T.Color('#f2e3ec'); scene.environment = room.scene.environment; scene.environmentIntensity = .16;
+  const copy = object.clone(true); copy.position.set(0, 0, 0); copy.rotation.set(0, 0, 0); scene.add(copy);
+  const bounds = new T.Box3().setFromObject(copy), center = bounds.getCenter(new T.Vector3()), size = bounds.getSize(new T.Vector3()); copy.position.sub(center);
+  scene.add(new T.HemisphereLight('#fff5ef', '#b895a9', .65));
+  const light = new T.DirectionalLight('#fff6e8', 1.1); light.position.set(-2, 3, 4); scene.add(light);
+  const length = Math.max(size.x, size.y, size.z, .1), lens = new T.PerspectiveCamera(35, 1, .001, 50); lens.position.set(length * .12, length * .08, length * 2.3); lens.lookAt(0, 0, 0);
+  const target = new T.WebGLRenderTarget(384, 384), previous = renderer.getRenderTarget();
+  target.texture.colorSpace = T.SRGBColorSpace;
+  try {
+    renderer.setRenderTarget(target); renderer.render(scene, lens);
+    const pixels = new Uint8Array(384 * 384 * 4); renderer.readRenderTargetPixels(target, 0, 0, 384, 384, pixels);
+    const output = document.createElement('canvas'); output.width = output.height = 384; const ctx = output.getContext('2d'), data = ctx.createImageData(384, 384);
+    for (let row = 0; row < 384; row++) data.data.set(pixels.subarray(row * 1536, (row + 1) * 1536), (383 - row) * 1536);
+    ctx.putImageData(data, 0, 0); return `<img src="${output.toDataURL('image/png')}" alt="A closer look at this object">`;
+  } finally { renderer.setRenderTarget(previous); target.dispose(); }
+}
 function openObject(id) {
   enter(true);
   if (exploration?.open(id)) return;
   if (id === 'door') { showDetail('HER LITTLE WORLD', 'A door to another Saturday.', '<p>This was where Mom listened to music, covered the walls with her favorites, and dreamed about the world outside.</p>'); return; }
   if (id === 'swivelChair') { room.afternoonProps.spinChair(); toast('Round and round!'); return; }
+  const object = room.interactives.get(id), exhibit = object?.userData.exhibit;
+  if (exhibit) { showDetail('A LITTLE PIECE OF HER WORLD', exhibit.title, `<div class="exhibit-preview">${exhibitPreview(object)}</div><p>${exhibit.story}</p>`); return; }
+  if (id === 'wardrobeCurtain') { room.wardrobe.toggle(); return; }
+  if (id === 'wardrobe') { if (!room.wardrobe.open) room.wardrobe.toggle(); return; }
   const content = {
     bed: () => showDetail('A SUNNY LITTLE CORNER', 'Just five more minutes.', '<p>Pink pillows, a patterned quilt, and a magazine you left halfway through. There is no hurry today. Stay in the sunshine a little longer.</p><button class="detail-action" data-action="blinds">Raise / lower the blinds</button>'),
     posters: () => showDetail('ALL THE THINGS I LOVE', 'All my favorites, right here.', `${textureImage(room.refs.posters[0], 'Music poster from the room reference')}<p>Music, movies, and magazine cutouts. Whenever you find a new favorite, there is always a little space left on the wall.</p>`),
     summer: () => showDetail('2013, FOREVER', 'The beach, next time.', `${textureImage(room.refs.summer, 'Summer collage poster')}<p>Put the places you dream of on the wall. One sunny afternoon, you will actually go.</p>`),
     collection: () => showDetail('MY VERY IMPORTANT COLLECTION', 'A weekend on every shelf.', '<p>Color-coded DVDs, treasured CD cases, and little dolls. Rearranging them could easily take a whole afternoon.</p><div class="playlist"><div>Movies & shows <span>ON REPEAT</span></div><div>CDs & players <span>MY FAVORITES</span></div><div>Dolls & keepsakes <span>KEEP FOREVER</span></div></div>'),
-    tv: () => showDetail('CHANNEL 02', 'Mom’s Saturday television.', `<div class="tv-card"><div><span>${tvOn ? 'SATURDAY<br>AFTERNOON' : 'STANDBY'}</span><small>${tvOn ? 'GOOD THINGS ARE ON THEIR WAY' : 'PRESS THE LITTLE BUTTON'}</small></div></div><p>A pink TV and matching VCR. Press the little button and give the room some company.</p><button class="detail-action" data-action="tv">${tvOn ? 'Turn TV off' : 'Turn TV on'}</button>`),
+    tv: () => showDetail('MOM’S TV', 'A Saturday talent show.', `<div class="tv-still ${tvOn ? '' : 'is-off'}">${textureImage(room.refs.tvStage, 'The talent-show stage from your supplied screenshot')}${!tvOn ? '<span>STANDBY</span>' : ''}</div><p>A favorite talent show on the little pink TV.</p><button class="detail-action" data-action="tv">${tvOn ? 'Turn TV off' : 'Turn TV on'}</button>`),
     chair: () => showDetail('THE BEST SEAT IN THE ROOM', 'Saved you a seat.', '<p>An inflatable armchair, a purple throw, and a flower pillow. Put your headphones on. You could stay here for hours.</p><button class="detail-action" data-action="ambience">Toggle ambient sound</button>'),
     lamp: () => { lampOn = !lampOn; room.flowerLight.intensity = lampOn ? .7 : 0; room.glowMat.emissiveIntensity = lampOn ? .45 : 0; toast(lampOn ? 'The flower lamp is on. A little pink sunshine.' : 'Let the sunshine do its thing.'); },
     window: () => toggleBlinds(),
@@ -299,7 +320,7 @@ async function boot() {
     });
     // Read-only scene diagnostics for local QA; omitted from production builds.
     if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__roomDebug = {
-      snapshot: () => ({ ready: true, position: camera.position.toArray(), yaw, pitch, pathLength: path.length, canWalk: canWalk(camera.position.x, camera.position.z), blindsOpen, tvOn, entered, photoMode, chairRotation: room.afternoonProps.chairRotation, exploring: { song: exploration.state.song, packed: exploration.state.packed, photoCount: exploration.state.photoCount, headphonesOn: exploration.state.headphonesOn }, storyPage: onboarding.page, dragging: mover.active?.id || null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
+      snapshot: () => ({ ready: true, position: camera.position.toArray(), yaw, pitch, pathLength: path.length, canWalk: canWalk(camera.position.x, camera.position.z), blindsOpen, wardrobeOpen: room.wardrobe.open, tvOn, entered, photoMode, chairRotation: room.afternoonProps.chairRotation, exploring: { song: exploration.state.song, packed: exploration.state.packed, photoCount: exploration.state.photoCount, headphonesOn: exploration.state.headphonesOn }, storyPage: onboarding.page, dragging: mover.active?.id || null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
       objects: () => [...room.interactives].map(([id, object]) => { const box = new T.Box3().setFromObject(object), anchor = object.userData.pickAnchor ? object.localToWorld(object.userData.pickAnchor.clone()) : object.userData.pickAtOrigin ? object.getWorldPosition(new T.Vector3()) : box.getCenter(new T.Vector3()), point = anchor.project(camera); return { id, x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight, visible: effectivelyVisible(object) && point.z > -1 && point.z < 1 }; }),
       floorPoint: (x, z) => { const point = new T.Vector3(x, .01, z).project(camera); return { x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight }; },
       objectPositions: () => [...room.interactives].map(([id, object]) => ({ id, world: object.getWorldPosition(new T.Vector3()).toArray() })),

@@ -10,19 +10,21 @@ export class ObjectDrag {
   begin(id, hit, hitMesh) {
     if (FIXED.has(id)) return false;
     let object = this.room.interactives.get(id); if (!object) return false;
+    if (object.userData.fixed) return false;
     // Each taped poster is its own picture group, even though clicking any of
     // them opens the collection. Move the touched picture, not the whole wall.
     if (id === 'posters' && hitMesh?.parent?.parent === object) object = hitMesh.parent;
     object.updateWorldMatrix(true, true);
     const world = object.getWorldPosition(new T.Vector3()), bounds = new T.Box3().setFromObject(object);
-    if (SMALL.has(id)) this.room.scene.attach(object);
+    const small = SMALL.has(id) || object.userData.loose === true;
+    if (small) this.room.scene.attach(object);
     const wall = WALL.has(id);
     // A raised laptop screen can sit above a child's eye line. A view-facing
     // plane prevents its drag from exploding near a horizontal ray's horizon.
     const wallAxis = Math.abs(world.x) > 3.2 ? 'x' : 'z';
     const normal = wall ? new T.Vector3(wallAxis === 'x' ? 1 : 0, 0, wallAxis === 'z' ? 1 : 0) : hit.y > this.camera.position.y - .14 ? this.camera.getWorldDirection(new T.Vector3()) : new T.Vector3(0, 1, 0);
     this.plane.setFromNormalAndCoplanarPoint(normal, hit);
-    this.active = { id, object, start: world.clone(), hit: hit.clone(), bottom: world.y - bounds.min.y, wall, wallAxis };
+    this.active = { id, object, start: world.clone(), hit: hit.clone(), bottom: world.y - bounds.min.y, wall, wallAxis, small };
     return true;
   }
   move(ray) {
@@ -34,12 +36,22 @@ export class ObjectDrag {
       desired[across] = T.MathUtils.clamp(desired[across], a.start[across] - .4, a.start[across] + .4);
       desired.y = T.MathUtils.clamp(desired.y, a.start.y - .35, a.start.y + .35);
     } else {
-      desired.x = T.MathUtils.clamp(desired.x, -3.25, 3.25); desired.z = T.MathUtils.clamp(desired.z, -3.2, 3.2);
-      if (SMALL.has(a.id)) {
+      desired.x = T.MathUtils.clamp(desired.x, -3.45, 3.45); desired.z = T.MathUtils.clamp(desired.z, -3.2, 3.2);
+      if (a.small) {
         let surface = .025;
         if (desired.x < -1.5 && desired.z > -3.4 && desired.z < .15) surface = .78;
         if (desired.x < -1.2 && desired.z > 2.62) surface = .91;
         if (desired.x > 2.65 && desired.z > -1.9 && desired.z < .9) surface = 1.1;
+        if (desired.x > 2.9 && desired.z > 1.6) surface = .075;
+        const shelf = this.room.interactives.get('collection');
+        if (shelf) {
+          const local = shelf.worldToLocal(desired.clone());
+          if (Math.abs(local.x) < .77 && Math.abs(local.z) < .36) {
+            const levels = [.108, .678, 1.258, 1.858, 2.428, 3.058];
+            const foot = local.y - a.bottom;
+            surface = shelf.getWorldPosition(new T.Vector3()).y + levels.reduce((best, level) => Math.abs(level - foot) < Math.abs(best - foot) ? level : best);
+          }
+        }
         desired.y = surface + a.bottom;
       } else desired.y = a.start.y;
     }

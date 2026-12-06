@@ -184,7 +184,7 @@ export async function loadReferenceTextures() {
     const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error(`Could not load reference asset ${name}`));
     image.src = new URL(`../references/${name}.jpg`, import.meta.url).href;
   });
-  const [room, collection, tv, summer, loveStory] = await Promise.all(['room', 'collection', 'tv', 'summer', 'love-story'].map(load));
+  const [room, collection, tv, summer, loveStory, tvStage] = await Promise.all(['room', 'collection', 'tv', 'summer', 'love-story', 'tv-stage'].map(load));
   const crop = (image, x, y, w, h) => canvasTexture(512, Math.round(512 * h / w), (ctx, cw, ch) => ctx.drawImage(image, x, y, w, h, 0, 0, cw, ch));
   // Only the photographed artwork is projected into the room, not the surrounding phone UI.
   const posters = [
@@ -202,7 +202,7 @@ export async function loadReferenceTextures() {
     ctx.fillStyle = '#755169'; ctx.font = '16px DotGothic16'; ctx.fillText('▶  Taylor Swift · Love Story', 22, 597);
     ctx.fillStyle = '#b27093'; ctx.fillRect(440, 589, 540, 3);
   });
-  return { posters, musicVideo, laptopVideo, summer: crop(summer, 0, 518, 1040, 1198), tv: crop(tv, 785, 414, 255, 355),
+  return { posters, musicVideo, laptopVideo, tvStage: canvasTexture(1024,576,(ctx,w,h)=>ctx.drawImage(tvStage,0,0,w,h)), summer: crop(summer, 0, 518, 1040, 1198), tv: crop(tv, 785, 414, 255, 355),
     cd: crop(collection, 535, 919, 110, 111), room, collection };
 }
 

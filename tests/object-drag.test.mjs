@@ -37,6 +37,18 @@ test('fixed architectural pieces do not become loose props', () => {
   assert.equal(drag.active, null);
 });
 
+test('a loose collectible moves independently and stays on a bookcase shelf', () => {
+  const scene = new T.Scene(), cabinet = new T.Group(); cabinet.position.set(2.65, 0, -3.15); scene.add(cabinet);
+  const doll = new T.Group(); doll.position.set(.2, 1.258, .05); doll.userData.loose = true; cabinet.add(doll);
+  const body = new T.Mesh(new T.BoxGeometry(.1, .4, .1)); body.position.y = .2; doll.add(body); scene.updateMatrixWorld(true);
+  const camera = new T.PerspectiveCamera(); camera.position.set(.85, 1.12, .4); camera.lookAt(2.85, 1.45, -3.1); camera.updateMatrixWorld();
+  const drag = new ObjectDrag({ scene, interactives: new Map([['collection', cabinet], ['collectible-doll', doll]]) }, camera);
+  const hit = new T.Vector3(2.85, 1.45, -3.1), target = hit.clone().add(new T.Vector3(.12, .03, 0));
+  drag.begin('collectible-doll', hit); drag.move(new T.Ray(camera.position.clone(), target.sub(camera.position).normalize()));
+  assert.equal(doll.parent, scene); assert.deepEqual(cabinet.position.toArray(), [2.65, 0, -3.15]);
+  assert.ok(doll.position.x > 2.9); assert.ok(Math.abs(doll.position.y - 1.258) < .001);
+});
+
 test('dragging one poster keeps the other pictures and its wall depth unchanged', () => {
   const scene = new T.Scene(), wall = new T.Group(); scene.add(wall);
   const picture = new T.Group(), other = new T.Group(); wall.add(picture, other);
