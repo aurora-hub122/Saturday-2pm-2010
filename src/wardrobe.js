@@ -1,26 +1,5 @@
 import * as T from 'three';
-
-const OUTFITS = [
-  { id: 'sundress', title: 'The strawberry sundress', color: '#ed8fb6', shape: 'M-.07 0H.07L.11-.24 .17-.7Q0-.76-.17-.7L-.11-.24Z', story: 'A little pink summer dress, saved for sunny afternoons.', length: .73 },
-  { id: 'cami', title: 'The turquoise cami', color: '#73c7c1', shape: 'M-.09 0H-.05L-.04-.1H.04L.05 0H.09L.12-.42H-.12Z', story: 'Thin straps, soft cotton, and the bright turquoise that was everywhere.', length: .42 },
-  { id: 'shorts', title: 'The denim shorts', color: '#8caacb', shape: 'M-.14 0H.14L.16-.31H.025L0-.15-.025-.31H-.16Z', story: 'Her favorite denim shorts. The pockets held cinema tickets and small treasures.', length: .31 },
-  { id: 'gown', title: 'The lavender party dress', color: '#b19ad2', shape: 'M-.07 0H.07L.1-.2 .065-.35 .19-.95Q0-1.02-.19-.95L-.065-.35-.1-.2Z', story: 'A long dress for a school dance, with a tiny silver belt.', length: .97 },
-  { id: 'tee', title: 'The sunshine T-shirt', color: '#f3d67c', shape: 'M-.06 0H.06L.18-.08 .14-.22 .09-.17 .1-.47H-.1L-.09-.17-.14-.22-.18-.08Z', story: 'A soft yellow tee. The sort of shirt you wear until it feels like home.', length: .47 },
-];
-function outline(source) {
-  const commands = source.match(/[MLQHZ]|-?\d*\.?\d+/g); const shape = new T.Shape(); let command, i = 0;
-  while (i < commands.length) {
-    if (/[MLQHZ]/.test(commands[i])) command = commands[i++];
-    const n = () => Number(commands[i++]);
-    if (command === 'M') { shape.moveTo(n(), n()); command = 'L'; }
-    else if (command === 'L') shape.lineTo(n(), n());
-    else if (command === 'H') shape.lineTo(n(), shape.currentPoint.y);
-    else if (command === 'Q') shape.quadraticCurveTo(n(), n(), n(), n());
-    else { shape.closePath(); command = null; }
-  }
-  return shape;
-}
-const preview = item => `<svg viewBox="-25 -8 50 118" aria-hidden="true"><g transform="scale(100 -100)"><path d="${item.shape}" fill="${item.color}" stroke="#906d89" stroke-width=".012"/></g></svg>`;
+import { addClothes } from './clothes.js';
 
 export function createWardrobe({ group, box, sphere, cylinder, tube, interactive, mat, barbie, barbieInterior, silver, wood }) {
   const wardrobe = interactive(group(), 'wardrobe', 'Mom’s wardrobe'); wardrobe.position.set(3.34, 0, 2.48); wardrobe.rotation.y = -Math.PI / 2;
@@ -30,19 +9,8 @@ export function createWardrobe({ group, box, sphere, cylinder, tube, interactive
   box(1.6, 2.9, .04, 0, 1.49, -.38, barbieInterior, wardrobe);
   box(1.58, .05, .75, 0, 2.55, 0, barbie, wardrobe);
   cylinder(.015, .015, 1.5, 0, 2.35, 0, silver, wardrobe).rotation.z = Math.PI / 2;
-  for (const [i, item] of OUTFITS.entries()) {
-    const x = -.62 + i * .31, garment = interactive(group(wardrobe), `wardrobe-${item.id}`, item.title); garment.position.set(x, 2.16, .06);
-    garment.userData.fixed = true;
-    if (item.id === 'shorts') garment.userData.pickAnchor = new T.Vector3(-.075, -.18, .05);
-    garment.userData.exhibit = { title: item.title, story: item.story, preview: preview(item) };
-    const geometry = new T.ExtrudeGeometry(outline(item.shape), { depth: .045, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: .006, bevelThickness: .006 });
-    garment.add(new T.Mesh(geometry, mat(item.color, { roughness: .95 })));
-    tube([[x, 2.35, .07], [x-.11, 2.2, .07], [x+.11, 2.2, .07], [x, 2.35, .07]], .007, wood, wardrobe);
-    if (item.id === 'shorts') { box(.27, .024, .06, 0, -.045, .04, mat('#577ca6'), garment); tube([[0, -.08, .075], [0, -.18, .075]], .003, silver, garment); }
-    if (item.id === 'gown') box(.15, .023, .06, 0, -.33, .04, silver, garment);
-    if (item.id === 'sundress') for (const sign of [-1,1]) tube([[sign*.065, 0, .026], [sign*.06, .07, .026]], .009, mat(item.color), garment);
-    if (item.id === 'tee') sphere(.026, 0, -.23, .052, mat('#e88bae'), garment, [1, 1, .25]);
-  }
+  cylinder(.012, .012, 1.47, 0, 1.58, 0, silver, wardrobe).rotation.z = Math.PI / 2;
+  addClothes({wardrobe,group,box,sphere,tube,interactive,mat,silver,wood});
   for (const [i, type] of ['schoolbag', 'purse', 'tote'].entries()) {
     const title = ['Her little schoolbag', 'The pink shoulder bag', 'The mint tote'][i];
     const bag = interactive(group(wardrobe), `wardrobe-${type}`, title); bag.position.set(-.5+i*.5, .09, .12); bag.userData.loose = true;
