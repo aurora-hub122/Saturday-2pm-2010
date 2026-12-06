@@ -6,7 +6,7 @@ You are a kid stepping into your mom’s childhood bedroom. Her music, posters, 
 
 ## The experience
 
-The opening keeps its 800px summer-paper frame, yellow-and-pink Berkshire Swash title, and gentle animated stars, camera and record. Use the lower-right arrow to turn three pages: the title, your role and Mom’s room, then the invitation to explore. Back returns to the previous page. Nothing advances automatically; reduced-motion preferences stop decorative animations.
+The opening keeps its 800px summer-paper frame, yellow-and-pink Berkshire Swash title with “in 2016”, and colorful animated stars, camera, record, MP3 player, headphones, gamepad and stickers. The circular page controls use centered SVG arrows. Use the lower-right arrow to turn three pages: the title, your role and Mom’s room, then the invitation to explore. Back returns to the previous page. Nothing advances automatically; reduced-motion preferences stop decorative animations.
 
 Inside the room, the camera sits at 1.12 scene units for a kid’s eye view. Pale pink walls, a khaki bed, Barbie-pink cabinetry, warm wood flooring and a crochet rug preserve the room’s visual direction. The four compact corner-view buttons sit on the right; larger WASD keys stay visible at the lower left. The interface uses only the pixel font DotGothic16 and the homepage title font Berkshire Swash. Both fonts and their licenses are hosted locally.
 
@@ -25,7 +25,9 @@ There are no object glows, hover hints, guide buttons, progress counters or to-d
 | Four small buttons on the right | Visit a room corner |
 | Escape | Close an object window or stop walking |
 
-Small objects can move between the bed, desk and floor. Movable furniture updates its walking collision and cannot be placed over the viewer or other furniture. Wall artwork stays on its wall. The window, door and wall-mounted flower lamp stay attached and retain their click actions. The camera photographs the virtual room; it does not request the device camera. The laptop uses a cropped Love Story still and loads the official YouTube video only when Play is clicked; closing its window stops playback.
+Small objects can move between the bed, desk and floor. Movable furniture updates its walking collision and cannot be placed over the viewer or other furniture. Wall artwork stays on its wall. The window, door and wall-mounted flower lamp stay attached and retain their click actions. Click the window to raise or lower its blinds, including when the window is fully open. Dolls, CD cases, frames and other small cabinet objects can be selected and moved independently of their cabinets. The wardrobe has a sliding two-panel fabric curtain. Click its fabric to open or close it. Inside are distinct sundress, camisole, denim shorts, long party dress and T-shirt models, plus a schoolbag, shoulder bag and tote on the lower shelf. Each item opens a close-up rendered from its actual 3D model. The pink TV displays the supplied AGT stage screenshot and can be switched on or off.
+
+The camera photographs the virtual room; it does not request the device camera. The laptop uses a cropped Love Story still and loads the official YouTube video only when Play is clicked; closing its window stops playback.
 
 All changes live only in the current page. Refreshing restores the room and restarts the storybook. There is no MediaPipe integration in this version.
 
@@ -59,6 +61,7 @@ GitHub Pages builds and publishes changes to main through the repository’s Act
 - src/exploration.js: independent object memories and controls.
 - src/object-drag.js: prop and furniture movement with surface placement and collision updates.
 - src/memories.js: music, mall places, objects and fresh in-memory state.
+- src/wardrobe.js: curtain animation and individually clickable clothing and bags.
 - src/room.js and src/props.js: the bedroom and its physical objects.
 - src/navigation.js: walking bounds and furniture collision.
 - src/plaza.js: mall floor plans and city transit lines.

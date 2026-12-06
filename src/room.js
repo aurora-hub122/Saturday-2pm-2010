@@ -2,6 +2,7 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createInteractiveProps } from './props.js';
+import { createWardrobe } from './wardrobe.js';
 import { random, noiseTexture, woodFloorTextures, crochetRugTextures, duvetTexture, knitTexture, flowerTexture, labelTexture, outsideTexture } from './textures.js';
 
 const PI = Math.PI;
@@ -41,6 +42,8 @@ export function createRoom(renderer, refs) {
     return mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p => new T.Vector3(...p))), Math.max(15, points.length * 5), radius, 6, false), material, 0, 0, 0, parent, false);
   }
   function interactive(object, id, label) { object.userData.interaction = { id, label }; interactives.set(id, object); return object; }
+  function collectible(object, id, title, story) { interactive(object, id, title); object.userData.loose = true; object.userData.exhibit = { title, story }; return object; }
+  let bookIndex = 0, dollIndex = 0;
   function picture(texture, w, h, x, y, z, ry = 0, parent = scene, border = false) {
     const p = group(parent); p.position.set(x, y, z); p.rotation.y = ry;
     if (border) box(w + .045, h + .045, .018, 0, 0, -.012, trim, p);
@@ -114,6 +117,8 @@ export function createRoom(renderer, refs) {
   tube([[1.06, 3.2, -3.49], [1.06, 1.9, -3.4], [1.08, 1.4, -3.39]], .008, trim, windowGroup);
   sphere(.025, 1.08, 1.39, -3.39, wood, windowGroup, [.7, 1.6, .7]);
 
+  plane(2.73, 2.5, -.45, 1.97, -3.4, new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), windowGroup);
+
   // Bed: rounded timber frame, a genuinely draped patterned quilt and layered pillows.
   const bed = interactive(group(), 'bed', 'Bedside · Five more minutes'); bed.position.set(-2.5, 0, -1.52);
   box(1.94, .29, 3.66, 0, .28, 0, khaki, bed, .065);
@@ -173,7 +178,7 @@ export function createRoom(renderer, refs) {
     box(thickness, h, .19, 0, h / 2, 0, mat(color), g, .004);
     const spine = labelTexture(title, 'DVD · STEREO', color, '#eee7d7');
     plane(thickness * .85, h * .91, 0, h / 2, .097, new T.MeshStandardMaterial({ map: spine }), g);
-    return g;
+    return collectible(g, `collectible-book-${bookIndex++}`, `${title} case`, 'A favorite case from her collection. Move it to a new spot, just because you can.');
   }
   function disc(parent, x, y, z, r = .12, color = '#c6b7cd') {
     const cd = mesh(new T.CylinderGeometry(r, r, .007, 40), mat(color, { metalness: .8, roughness: .22 }), x, y, z, parent);
@@ -185,13 +190,16 @@ export function createRoom(renderer, refs) {
     const d = group(parent); d.position.set(x, y, z); d.scale.setScalar(height / .38);
     cylinder(.033, .052, .13, 0, .17, 0, mat(color), d);
     sphere(.048, 0, .31, 0, mat('#e9b694'), d);
-    sphere(.053, 0, .33, -.014, mat('#5f3528'), d, [1, 1.15, .7]);
+    const hair = mat(dollIndex % 2 ? '#a27147' : '#e6c47a');
+    sphere(.053, 0, .33, -.014, hair, d, [1, 1.15, .7]);
+    box(.087,.16,.045,0,.25,-.025,hair,d,.015);
+    cylinder(.044,.079,.085,0,.095,0,mat(color),d);
     for (const sign of [-1, 1]) {
       cylinder(.012, .014, .13, sign * .021, .065, 0, mat('#e9b694'), d, 8);
       const arm = cylinder(.011, .013, .12, sign * .048, .185, 0, mat('#e9b694'), d, 8); arm.rotation.z = sign * .16;
       sphere(.01, sign * .018, .32, .042, dark, d);
     }
-    return d;
+    return collectible(d, `collectible-doll-${++dollIndex}`, `Her doll, no. ${dollIndex}`, 'A tiny outfit, a favorite hairstyle, and a whole world of make-believe.');
   }
   // Collection bookcase to the right of the window.
   const shelf = interactive(group(), 'collection', 'Collection · A shelf of favorites'); shelf.position.set(2.65, 0, -3.15);
@@ -202,8 +210,9 @@ export function createRoom(renderer, refs) {
   for (const y of [1.87, 2.44]) for (let i = 0; i < 23; i++) book(shelf, -.74 + i * .066, y, .035, .39 + random() * .1, ['#e6c4b7', '#a6bec5', '#e5d9ad', '#d6a7bc', '#b1a9a9', '#f2e6cf'][i % 6], titles[i % titles.length], .047);
   for (let i = 0; i < 10; i++) {
     const b = box(.44, .034, .27, -.47, .7 + i * .036, .02, mat(palette[i % 5]), shelf, .005); b.rotation.y = (i % 3) * .035;
+    collectible(b, `collectible-stacked-${i}`, 'A colorful CD case', 'Another little piece of her Saturday soundtrack.');
   }
-  picture(refs.posters[8], .44, .5, -.46, 1.52, .21, .12, shelf, true);
+  collectible(picture(refs.posters[8], .44, .5, -.46, 1.52, .21, .12, shelf, true), 'collectible-frame', 'Her favorite picture', 'A picture she liked enough to keep beside her dolls.');
   doll(shelf, .28, 1.27, .08, '#bd4e86', .45); doll(shelf, .61, 1.27, .07, '#b2bc69', .42);
   doll(shelf, .5, .69, .06, '#a17fb6', .4);
   const boombox = group(shelf); boombox.position.set(-.27, .15, .06);
@@ -215,9 +224,11 @@ export function createRoom(renderer, refs) {
   box(.16, .075, .005, 0, .17, .143, mat('#9fbcc0'), boombox, .01);
   const handle = mesh(new T.TorusGeometry(.16, .012, 6, 20, PI), white, 0, .31, 0, boombox); handle.rotation.z = 0;
   const framedCD = picture(refs.cd, .34, .34, .47, .3, .19, -.15, shelf, true);
-  framedCD.name = 'framed-disc';
+  framedCD.name = 'framed-disc'; collectible(framedCD, 'collectible-cd-frame', 'A framed CD', 'Some songs deserve a place on the shelf.');
+  collectible(boombox, 'collectible-boombox', 'The pink boombox', 'A little stereo for favorite CDs and songs recorded off the radio.');
   const upperFrame = picture(refs.posters[3], .35, .42, -.49, 3.29, 0, 0, shelf, true); upperFrame.rotateZ(.06);
-  sphere(.12, .43, 3.14, 0, mat('#ad7baf'), shelf, [1, 1, .8]);
+  collectible(upperFrame, 'collectible-top-frame', 'A photo on the top shelf', 'A favorite picture, kept where she could see it every day.');
+  collectible(sphere(.12, .43, 3.14, 0, mat('#ad7baf'), shelf, [1, 1, .8]), 'collectible-purple-orb', 'The purple keepsake', 'A shiny little treasure that did not need a reason.');
   contactShadow(1.9, 1.1, 2.65, -3.15, .2);
 
   // Low cube console and the rounded pink television, facing the interior.
@@ -226,23 +237,24 @@ export function createRoom(renderer, refs) {
   for (const y of [.06, .54, 1.06]) box(2.6, .065, .74, 0, y, 0, barbie, console);
   for (const x of [-.43, .43]) box(.05, 1.0, .7, x, .54, 0, barbie, console);
   box(2.6, 1.04, .04, 0, .54, -.35, barbieInterior, console);
-  for (let i = 0; i < 9; i++) box(.53, .033, .31, -.83, .59 + i * .034, .1, mat(palette[i % 5]), console, .003);
-  for (let i = 0; i < 5; i++) box(.63, .065, .38, .8, .13 + i * .067, .05, mat(['#d1b456', '#d17e9b', '#99b8b3', '#c4c09a', '#ac9abb'][i]), console, .008);
+  for (let i = 0; i < 9; i++) collectible(box(.53, .033, .31, -.83, .59 + i * .034, .1, mat(palette[i % 5]), console, .003), `collectible-console-cd-${i}`, 'A CD beside the TV', 'A bright case, a favorite song, and a very important place in her collection.');
+  for (let i = 0; i < 5; i++) collectible(box(.63, .065, .38, .8, .13 + i * .067, .05, mat(['#d1b456', '#d17e9b', '#99b8b3', '#c4c09a', '#ac9abb'][i]), console, .008), `collectible-game-case-${i}`, 'A weekend game case', 'The kind of game she could play all Saturday.');
   const gamecube = group(console); gamecube.position.set(0, .59, .01);
   box(.43, .34, .4, 0, .17, 0, silver, gamecube, .015);
   const lid = cylinder(.16, .16, .005, 0, .343, 0, mat('#9d9ca1'), gamecube);
   for (let i = 0; i < 4; i++) { const port = cylinder(.025, .025, .005, -.14 + i * .094, .2, .203, dark, gamecube); port.rotation.x = PI / 2; }
   box(.16, .037, .012, 0, .09, .204, white, gamecube);
+  collectible(gamecube, 'collectible-gamecube', 'Her little game console', 'A whole afternoon of games in a little silver box.');
   // TV + VCR are one interactive object; the switch changes the actual screen.
   const tv = interactive(group(console), 'tv', 'Pink TV · Switch it on'); tv.position.set(.38, 1.1, -.02);
   box(1.18, .28, .59, 0, .16, 0, pink, tv, .1);
   box(.77, .046, .018, -.1, .19, .302, mat('#b37d9b'), tv, .014);
   for (let i = 0; i < 4; i++) sphere(.024, -.35 + i * .22, .07, .302, mat('#ede7cc'), tv, [1, 1, .35]);
   box(1.13, .9, .7, 0, .77, -.04, pink, tv, .14);
-  box(.98, .7, .055, 0, .82, .321, mat('#817d9b'), tv, .08);
-  const tvTexture = labelTexture('SATURDAY\nAFTERNOON', 'CHANNEL 02 · SUNNY DAYS', '#b8c7c4', '#fff8d7');
+  box(.98, .61, .055, 0, .82, .321, mat('#817d9b'), tv, .08);
+  const tvTexture = refs.tvStage;
   const screenMaterial = mat('#fff', { map: tvTexture, emissive: '#fff', emissiveMap: tvTexture, emissiveIntensity: .22, roughness: .24 });
-  const screen = box(.86, .58, .055, 0, .83, .355, screenMaterial, tv, .065); screen.name = 'tv-screen';
+  const screen = box(.86, .484, .055, 0, .83, .355, screenMaterial, tv, .065); screen.name = 'tv-screen';
   for (let i = 0; i < 3; i++) sphere(.028, -.24 + i * .24, .427, .343, mat('#ede7ce'), tv, [1, 1, .3]);
   cylinder(.05, .05, .06, .42, .4, .28, white, tv).rotation.x = PI / 2;
   // Jewel lamp, CD wallet, photo frame on the left side of the console.
@@ -251,34 +263,16 @@ export function createRoom(renderer, refs) {
   cylinder(.17, .13, .16, 0, .46, 0, mat('#b48ebd', { transparent: true, opacity: .66, roughness: .25 }), lamp);
   for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; tube([[Math.cos(a) * .15, .44, Math.sin(a) * .15], [Math.cos(a) * .15, .3, Math.sin(a) * .15]], .003, silver, lamp); sphere(.028, Math.cos(a) * .15, .28 + (i % 2) * .04, Math.sin(a) * .15, mat('#ceb8d2', { transparent: true, opacity: .7, metalness: .15, roughness: .12 }), lamp, [.75, 1.3, .75]); }
   const wallet = box(.36, .035, .29, -.71, 1.12, .21, dark, console, .015); wallet.rotation.y = -.3;
-  disc(console, -.73, 1.145, .19, .115, '#c8b8a5');
-  picture(refs.posters[6], .28, .4, -.54, 1.33, -.13, -.17, console, true);
+  const looseDisc = group(console); looseDisc.add(...disc(console, -.73, 1.145, .19, .115, '#c8b8a5'));
+  collectible(looseDisc, 'collectible-loose-disc', 'A shiny little CD', 'Turn it in the light and imagine what she used to play.');
+  collectible(wallet, 'collectible-cd-wallet', 'The CD wallet', 'A pocket-sized home for the songs she wanted to keep.');
+  collectible(lamp, 'collectible-jewel-lamp', 'The crystal lamp', 'A tiny fancy lamp with little hanging jewels.');
+  collectible(picture(refs.posters[6], .28, .4, -.54, 1.33, -.13, -.17, console, true), 'collectible-console-frame', 'A picture beside the TV', 'A face she loved seeing every day.');
   tube([[-1.3, 1.03, .39], [-.7, .83, .4], [0, .76, .4], [.7, .83, .4], [1.3, 1.03, .39]], .007, barbie, console);
   for (let i = 0; i < 5; i++) sphere(.047, -1.2 + i * .6, .81 + Math.abs(i - 2) * .07, .41, mat(palette[i], { emissive: palette[i], emissiveIntensity: .3 }), console);
   contactShadow(1.3, 3.1, 3.29, -.5, .2);
 
-  // Wardrobe with hanging clothes and a curtain of tiny translucent beads.
-  const wardrobe = group(); wardrobe.position.set(3.34, 0, 2.48); wardrobe.rotation.y = -PI / 2;
-  for (const x of [-.79, .79]) box(.065, 2.95, .78, x, 1.5, 0, barbie, wardrobe);
-  for (const y of [.04, 2.91]) box(1.65, .065, .8, 0, y, 0, barbie, wardrobe);
-  box(1.6, 2.9, .04, 0, 1.49, -.38, barbieInterior, wardrobe);
-  box(1.58, .05, .75, 0, 2.55, 0, barbie, wardrobe);
-  cylinder(.015, .015, 1.5, 0, 2.35, 0, silver, wardrobe).rotation.z = PI / 2;
-  for (let i = 0; i < 8; i++) {
-    const garment = box(.13, .91 + i % 3 * .12, .36, -.61 + i * .175, 1.7 - i % 3 * .055, 0, mat(['#9bbfc4', '#e0cbaf', '#b8c4c0', '#85699a', '#c6a0b8', '#587e9a', '#ece6d7', '#a5b8be'][i]), wardrobe, .045); garment.rotation.z = (i % 2 - .5) * .025;
-    tube([[-.61 + i * .175, 2.35, 0], [-.68 + i * .175, 2.23, .15], [-.54 + i * .175, 2.23, .15], [-.61 + i * .175, 2.35, 0]], .008, wood, wardrobe);
-  }
-  sphere(.18, -.37, 2.75, 0, mat('#b99168'), wardrobe, [1, .85, .8]);
-  sphere(.19, .23, 2.75, 0, mat('#ddc0aa'), wardrobe, [1, .8, .75]);
-  const beadGeometry = new T.SphereGeometry(.014, 7, 5);
-  const beads = new T.InstancedMesh(beadGeometry, mat('#cfbccc', { metalness: .3, roughness: .25 }), 19 * 30);
-  const dummy = new T.Object3D(); let beadIndex = 0;
-  for (let i = 0; i < 19; i++) {
-    const x = -.73 + i * .081;
-    tube([[x, .25, .43], [x + .012, 1.5, .43], [x, 2.83, .43]], .002, mat('#b5a7b4'), wardrobe);
-    for (let j = 0; j < 30; j++) { dummy.position.set(x + Math.sin(j * .3) * .008, .25 + j * .085, .43); dummy.scale.set(1, 1.5, 1); dummy.updateMatrix(); beads.setMatrixAt(beadIndex++, dummy.matrix); }
-  }
-  wardrobe.add(beads);
+  const wardrobe = createWardrobe({ group, box, sphere, cylinder, tube, interactive, mat, barbie, barbieInterior, silver, wood });
 
   // Clear inflatable armchair with chunky pink cushion and a purple throw.
   const chair = interactive(group(), 'chair', 'Armchair · The best seat'); chair.position.set(-.08, 0, .43); chair.rotation.y = -.32;
@@ -349,10 +343,11 @@ export function createRoom(renderer, refs) {
   const destination = mesh(new T.RingGeometry(.12, .14, 40), new T.MeshBasicMaterial({ color: '#fff3dc', transparent: true, opacity: .7, side: T.DoubleSide, depthWrite: false }), 0, .018, 0, scene, false);
   destination.rotation.x = -PI / 2; destination.visible = false;
 
-  return { scene, floor, interactives, destination, screenMaterial, tvTexture, blinds, sun, flowerLight, glowMat, envTarget, afternoonProps,
+  return { scene, floor, interactives, destination, screenMaterial, tvTexture, blinds, wardrobe, sun, flowerLight, glowMat, envTarget, afternoonProps,
     animate(time, blindsOpen) {
       dust.rotation.y = Math.sin(time * .025) * .03;
       afternoonProps.animate();
+      wardrobe.animate();
       blinds.children.forEach((slat, i) => { const goal = blindsOpen ? 3.13 - (27 - i) * .019 : slat.userData.originalY; slat.position.y = T.MathUtils.lerp(slat.position.y, goal, .065); });
     },
   };
