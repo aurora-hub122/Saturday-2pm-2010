@@ -18,3 +18,8 @@ body,button,input,output,kbd{font-family:var(--pixel)}.brand{font-family:var(--p
 .detail:has(.newspaper-reader){width:min(700px,100%)}.newspaper-reader{padding:22px 20px;background:#eee3cb;color:#62584f;border:1px solid #d7c8ad;box-shadow:3px 4px 0 #d3bba42a}.newspaper-reader header{text-align:center;font:28px/1.4 var(--pixel);text-transform:uppercase;border-bottom:3px double #9b8a75;padding-bottom:12px}.newspaper-reader header small{display:block;font-size:10px;letter-spacing:1px;margin-top:7px}.newspaper-city{text-align:center;font:45px/1.6 var(--pixel);letter-spacing:10px;color:#ae9991;background:#ddccb6;margin-top:18px}.newspaper-reader h3{font:23px/1.6 var(--pixel);text-align:center;margin:16px 0}.newspaper-columns{column-count:2;column-gap:22px;column-rule:1px solid #d0bfa7}.detail .newspaper-columns p{font:13px/1.9 var(--pixel);color:#655b50;margin:0 0 15px}.newspaper-reader footer{font:10px/1.7 var(--pixel);text-align:center;border-top:1px solid #baa891;padding-top:10px;margin-top:12px}@media(max-width:600px){.newspaper-reader{padding:15px 12px}.newspaper-reader header{font-size:23px}.newspaper-reader h3{font-size:19px}.newspaper-columns{column-count:1}.newspaper-city{font-size:31px;letter-spacing:5px}}
 
 .newspaper-city{line-height:1;letter-spacing:0}.newspaper-city svg{display:block;width:100%;height:auto;max-height:140px}
+
+.detail:has(.wide-exhibit){width:min(650px,100%)}
+.detail:has(.wide-exhibit) .wide-exhibit{width:min(370px,100%);height:340px}
+.detail:has(.wide-exhibit) .wide-exhibit img{height:340px}
+@media(max-width:600px){.detail:has(.wide-exhibit) .wide-exhibit,.detail:has(.wide-exhibit) .wide-exhibit img{height:260px}}
