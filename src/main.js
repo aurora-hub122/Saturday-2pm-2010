@@ -2,9 +2,9 @@ import * as T from 'three';
 import { loadReferenceTextures } from './textures.js';
 import { createRoom } from './room.js';
 import { canWalk, moveWithCollision, findPath } from './navigation.js';
-import { Afternoon } from './afternoon.js';
-import { progress } from './afternoon-state.js';
-import { InteractionGuides } from './interaction-guides.js';
+import { Exploration } from './exploration.js';
+import { ObjectDrag } from './object-drag.js';
+import { createOnboarding } from './onboarding.js';
 
 const $ = selector => document.querySelector(selector);
 const canvas = $('#room');
@@ -26,10 +26,12 @@ const VIEWS = {
   collection: { x: .85, z: .4, look: [3.05, 1.48, -1.4], title: 'Collection' },
   desk: { x: -1.19, z: 1.97, look: [-2.32, 1.16, 3.1], title: 'The desk' },
 };
-let renderer, room, camera, afternoon, guides;
+const EYE_HEIGHT = 1.12;
+let renderer, room, camera, exploration, mover;
+const onboarding = createOnboarding(() => { enter(); canvas.focus({ preventScroll: true }); });
 let photoMode = false, capturing = false;
 let entered = false, yaw = 0, pitch = -.03, destinationYaw, destinationPitch;
-let path = [], activeView = 'room', guidedTarget = null, walking = false, blindsOpen = false, tvOn = true, lampOn = true;
+let path = [], activeView = 'room', walking = false, blindsOpen = false, tvOn = true, lampOn = true;
 let pointer = null, hover = null, lastPointer = null, modalPreviousFocus;
 const keys = new Set(), raycaster = new T.Raycaster(), mouse = new T.Vector2();
 const motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,66 +40,61 @@ function toast(text) { const node = $('#toast'); node.textContent = text; node.c
 function enter(silent = false) {
   if (entered) return;
   entered = true; $('#welcome').classList.add('leaving');
-  $('#plan-toggle').hidden = false;
-  $('#guides-toggle').hidden = false;
   setTimeout(() => $('#welcome').hidden = true, 500);
-  if (!silent && !guides?.enabled) toast('Click an object to try it, or turn on Hints to see the soft glows.');
 }
 function lookAt(point, immediate = false) {
   const dx = point[0] - camera.position.x, dz = point[2] - camera.position.z;
-  destinationYaw = Math.atan2(-dx, -dz); destinationPitch = Math.atan2(point[1] - 1.65, Math.hypot(dx, dz));
+  destinationYaw = Math.atan2(-dx, -dz); destinationPitch = Math.atan2(point[1] - EYE_HEIGHT, Math.hypot(dx, dz));
   if (immediate) { yaw = destinationYaw; pitch = destinationPitch; destinationYaw = destinationPitch = undefined; }
 }
-function navigate(id, focusId = null) {
+function navigate(id) {
   if (!camera) return;
   enter(true); closeDetail(); clearHover();
   const view = VIEWS[id];
   const route = findPath(camera.position, { x: view.x, z: view.z });
   if (!route) { toast('There is furniture in the way. Try another spot.'); return; }
-  path = route; activeView = id; guidedTarget = focusId; destinationYaw = destinationPitch = undefined;
+  path = route; activeView = id; destinationYaw = destinationPitch = undefined;
   room.destination.visible = false;
   canvas.focus({ preventScroll: true });
   document.querySelectorAll('[data-view]').forEach(button => { const selected = button.dataset.view === id; button.classList.toggle('active', selected); button.setAttribute('aria-pressed', String(selected)); });
-  if (motionReduced) { camera.position.x = view.x; camera.position.z = view.z; path = []; lookAt(focusId ? guides.target(focusId) : view.look, true); }
+  if (motionReduced) { camera.position.x = view.x; camera.position.z = view.z; path = []; lookAt(view.look, true); }
   else toast(`On your way to ${view.title.toLowerCase()}. Take your time.`);
 }
 function showDetail(tag, title, content) {
   if (photoMode) setPhotoMode(false);
-  path = []; keys.clear(); room.destination.visible = false; hover = null; $('#hover-label').hidden = true;
+  path = []; keys.clear(); room.destination.visible = false; hover = null;
   if ($('#modal-backdrop').hidden) modalPreviousFocus = document.activeElement;
   $('#detail-tag').textContent = tag; $('#detail-title').textContent = title; $('#detail-content').innerHTML = content;
   $('#modal-backdrop').hidden = false; $('#close-detail').focus();
-  guides?.hide();
 }
 function closeDetail() {
   if ($('#modal-backdrop').hidden) return;
   if ($('#mv-stage')) $('#detail-content').replaceChildren();
   $('#modal-backdrop').hidden = true;
-  if (afternoon) afternoon.active = null;
-  guides?.update(performance.now(), entered && !photoMode);
+  if (exploration) exploration.active = null;
   (modalPreviousFocus?.isConnected && modalPreviousFocus.offsetParent !== null ? modalPreviousFocus : canvas).focus({ preventScroll: true });
 }
 function textureImage(texture, alt) { return `<img class="detail-image" alt="${alt}" src="${texture.image.toDataURL('image/jpeg', .9)}">`; }
 function openObject(id) {
   enter(true);
-  if (afternoon?.open(id)) return;
-  if (id === 'door') { afternoon.open('bag'); return; }
-  if (id === 'swivelChair') { room.afternoonProps.spinChair(); toast('One little spin before you get back to your plans.'); return; }
+  if (exploration?.open(id)) return;
+  if (id === 'door') { showDetail('HER LITTLE WORLD', 'A door to another Saturday.', '<p>This was where Mom listened to music, covered the walls with her favorites, and dreamed about the world outside.</p>'); return; }
+  if (id === 'swivelChair') { room.afternoonProps.spinChair(); toast('Round and round!'); return; }
   const content = {
     bed: () => showDetail('A SUNNY LITTLE CORNER', 'Just five more minutes.', '<p>Pink pillows, a patterned quilt, and a magazine you left halfway through. There is no hurry today. Stay in the sunshine a little longer.</p><button class="detail-action" data-action="blinds">Raise / lower the blinds</button>'),
     posters: () => showDetail('ALL THE THINGS I LOVE', 'All my favorites, right here.', `${textureImage(room.refs.posters[0], 'Music poster from the room reference')}<p>Music, movies, and magazine cutouts. Whenever you find a new favorite, there is always a little space left on the wall.</p>`),
     summer: () => showDetail('2013, FOREVER', 'The beach, next time.', `${textureImage(room.refs.summer, 'Summer collage poster')}<p>Put the places you dream of on the wall. One sunny afternoon, you will actually go.</p>`),
     collection: () => showDetail('MY VERY IMPORTANT COLLECTION', 'A weekend on every shelf.', '<p>Color-coded DVDs, treasured CD cases, and little dolls. Rearranging them could easily take a whole afternoon.</p><div class="playlist"><div>Movies & shows <span>ON REPEAT</span></div><div>CDs & players <span>MY FAVORITES</span></div><div>Dolls & keepsakes <span>KEEP FOREVER</span></div></div>'),
-    tv: () => showDetail('CHANNEL 02', 'Saturday afternoon television.', `<div class="tv-card"><div><span>${tvOn ? 'SATURDAY<br>AFTERNOON' : 'STANDBY'}</span><small>${tvOn ? 'GOOD THINGS ARE ON THEIR WAY' : 'PRESS THE LITTLE BUTTON'}</small></div></div><p>A pink TV and matching VCR. Press the little button and give the afternoon some company.</p><button class="detail-action" data-action="tv">${tvOn ? 'Turn TV off' : 'Turn TV on'}</button>`),
+    tv: () => showDetail('CHANNEL 02', 'Mom’s Saturday television.', `<div class="tv-card"><div><span>${tvOn ? 'SATURDAY<br>AFTERNOON' : 'STANDBY'}</span><small>${tvOn ? 'GOOD THINGS ARE ON THEIR WAY' : 'PRESS THE LITTLE BUTTON'}</small></div></div><p>A pink TV and matching VCR. Press the little button and give the room some company.</p><button class="detail-action" data-action="tv">${tvOn ? 'Turn TV off' : 'Turn TV on'}</button>`),
     chair: () => showDetail('THE BEST SEAT IN THE ROOM', 'Saved you a seat.', '<p>An inflatable armchair, a purple throw, and a flower pillow. Put your headphones on. You could stay here for hours.</p><button class="detail-action" data-action="ambience">Toggle ambient sound</button>'),
     lamp: () => { lampOn = !lampOn; room.flowerLight.intensity = lampOn ? .7 : 0; room.glowMat.emissiveIntensity = lampOn ? .45 : 0; toast(lampOn ? 'The flower lamp is on. A little pink sunshine.' : 'Let the sunshine do its thing.'); },
     window: () => toggleBlinds(),
-    laptop: () => showDetail('NOW PLAYING / AFTERNOON FAVORITES', 'Taylor Swift · Love Story', `<div class="mv-player"><div class="mv-toolbar"><span>Saturday video club</span><span>♡ Favorites</span></div><div id="mv-stage" class="mv-stage">${textureImage(room.refs.musicVideo, 'Taylor Swift in the Love Story music video')}<button class="mv-play" data-action="music-video" aria-label="Play Taylor Swift Love Story music video">▶<span>Play music video</span></button></div><div class="mv-caption"><strong>Love Story</strong><span>Taylor Swift · Official music video</span></div></div><p>A favorite video while you get ready. Sarah’s messages are waiting on your phone.</p><a class="task-secondary official-link" href="https://www.youtube.com/watch?v=8xg3vE8Ie_E" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>`),
+    laptop: () => showDetail('NOW PLAYING / AFTERNOON FAVORITES', 'Taylor Swift · Love Story', `<div class="mv-player"><div class="mv-toolbar"><span>Saturday video club</span><span>♡ Favorites</span></div><div id="mv-stage" class="mv-stage">${textureImage(room.refs.musicVideo, 'Taylor Swift in the Love Story music video')}<button class="mv-play" data-action="music-video" aria-label="Play Taylor Swift Love Story music video">▶<span>Play music video</span></button></div><div class="mv-caption"><strong>Love Story</strong><span>Taylor Swift · Official music video</span></div></div><p>One of the music videos Mom used to watch again and again.</p><a class="task-secondary official-link" href="https://www.youtube.com/watch?v=8xg3vE8Ie_E" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>`),
   };
   content[id]?.();
 }
 function toggleBlinds() { blindsOpen = !blindsOpen; toast(blindsOpen ? 'Blinds up. What a lovely day.' : 'A little softer light.'); }
-function help() { showDetail('MAKE YOURSELF AT HOME', 'Make yourself at home.', '<ul><li>Soft light follows the real edges of interactive objects</li><li>Point at an outlined object to see its action, then click to try</li><li>Use Tab to focus an object and read its action</li><li>Use the guide note to find your next little task</li><li>Use Hints on / off for a quieter room</li><li>Click and drag to look around</li><li>Click the floor to walk there</li><li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>: move forward, left, back, and right</li><li>Arrow keys: walk forward / back, turn left / right</li><li>Mouse wheel: move forward / back</li><li>The four buttons below take you to different corners</li><li><kbd>Esc</kbd>: close a window or stop walking</li></ul><p class="detail-note">On a touchscreen, drag to look and tap a glowing object or label. There is no countdown to this afternoon.</p>'); }
+function help() { showDetail('MAKE YOURSELF AT HOME', 'Room controls', '<ul><li>WASD: walk around</li><li>Drag empty space to look around</li><li>Click objects to see what they do</li><li>Drag objects to move them</li><li>Click the floor to walk there</li><li>The four small buttons on the right visit different corners</li><li>Esc: close a window or stop walking</li></ul><p>There is no checklist, timer, or order to follow.</p>'); }
 async function capture() {
   if (!renderer || capturing) return;
   capturing = true;
@@ -113,18 +110,17 @@ async function capture() {
   const blob = await new Promise(resolve => output.toBlob(resolve, 'image/png'));
   if (!blob) { toast('Could not save the photo. Please try again.'); return; }
   const thumbnail = document.createElement('canvas'); thumbnail.width = 480; thumbnail.height = Math.round(output.height / output.width * 480);
-  thumbnail.getContext('2d').drawImage(output, 0, 0, thumbnail.width, thumbnail.height); afternoon.recordPhoto(thumbnail.toDataURL('image/jpeg', .55));
+  thumbnail.getContext('2d').drawImage(output, 0, 0, thumbnail.width, thumbnail.height); exploration.recordPhoto(thumbnail.toDataURL('image/jpeg', .55));
   const url = URL.createObjectURL(blob), anchor = document.createElement('a');
   anchor.href = url; anchor.download = `Saturday-2pm-${Date.now()}.png`; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
   setPhotoMode(false);
-  $('#flash').classList.remove('active'); void $('#flash').offsetWidth; $('#flash').classList.add('active'); toast('Click. A little piece of the afternoon, saved.');
+  $('#flash').classList.remove('active'); void $('#flash').offsetWidth; $('#flash').classList.add('active'); toast('Click. A little piece of Mom’s room, saved.');
   } catch (error) { console.error('Photo capture failed:', error); toast('Could not save the photo. Please try again.'); }
   finally { capturing = false; }
 }
 function setPhotoMode(enabled) {
   if (enabled) { closeDetail(); enter(true); path = []; clearHover(); }
   photoMode = enabled; $('#photo-mode').hidden = !enabled; canvas.focus({ preventScroll: true });
-  if (enabled) guides?.hide();
   if (enabled) toast('Find your angle. Press Space or the shutter when you are ready.');
 }
 async function setListening(enabled, volume) {
@@ -150,7 +146,6 @@ async function toggleSound() {
   } catch { toast('Ambient sound is unavailable in this browser. You can keep exploring.'); }
 }
 
-$('#enter').addEventListener('click', () => { enter(); canvas.focus({ preventScroll: true }); });
 $('#help').addEventListener('click', help); $('#capture').addEventListener('click', capture); $('#sound').addEventListener('click', toggleSound);
 $('#photo-shutter').addEventListener('click', capture); $('#cancel-photo').addEventListener('click', () => setPhotoMode(false));
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.view)));
@@ -172,11 +167,15 @@ $('#map-toggle').addEventListener('click', () => toggleMap()); $('#close-map').a
 window.addEventListener('keydown', event => {
   if (!entered) {
     if (event.key === 'Tab') {
-      event.preventDefault(); $('#enter').focus();
+      const buttons = [...$('#welcome').querySelectorAll('button')].filter(node => !node.hidden);
+      const first = buttons[0], last = buttons.at(-1);
+      if (!buttons.includes(document.activeElement)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
+      else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
     return;
   }
-  if (event.key === 'Escape') { closeDetail(); if (photoMode) setPhotoMode(false); path = []; keys.clear(); if (room) room.destination.visible = false; }
+  if (event.key === 'Escape') { closeDetail(); if (photoMode) setPhotoMode(false); pointer = null; mover?.end(); path = []; keys.clear(); if (room) room.destination.visible = false; }
   if (photoMode && event.code === 'Space') { event.preventDefault(); capture(); return; }
   if (!$('#modal-backdrop').hidden) {
     if (event.key === 'Tab') {
@@ -191,7 +190,7 @@ window.addEventListener('keydown', event => {
     event.preventDefault(); enter(true); path = []; destinationYaw = destinationPitch = undefined; keys.add(event.code);
   }
 });
-window.addEventListener('keyup', event => keys.delete(event.code)); window.addEventListener('blur', () => { keys.clear(); pointer = null; });
+window.addEventListener('keyup', event => keys.delete(event.code)); window.addEventListener('blur', () => { keys.clear(); pointer = null; mover?.end(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) keys.clear(); });
 
 function hitAt(clientX, clientY) {
@@ -201,46 +200,46 @@ function hitAt(clientX, clientY) {
 }
 function effectivelyVisible(object) { for (let current = object; current; current = current.parent) if (!current.visible) return false; return true; }
 function interactionFor(object) { let p = object; while (p) { if (p.userData.interaction) return p.userData.interaction; p = p.parent; } return null; }
-function clearHover() { hover = null; guides?.setHover(null); $('#hover-label').hidden = true; canvas.style.cursor = 'grab'; }
+function clearHover() { hover = null; canvas.style.cursor = 'grab'; }
 canvas.addEventListener('pointerdown', event => {
-  if (!room || !$('#modal-backdrop').hidden || event.button !== 0) return;
+  if (!entered || !room || !$('#modal-backdrop').hidden || event.button !== 0) return;
   canvas.focus({ preventScroll: true }); canvas.setPointerCapture(event.pointerId);
-  pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, dragged: false };
+  const hit = hitAt(event.clientX, event.clientY), item = !photoMode && hit && interactionFor(hit.object);
+  pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, dragged: false, object: item?.id, hit: hit?.point.clone(), mesh: hit?.object };
 });
 canvas.addEventListener('pointermove', event => {
-  if (!room || !$('#modal-backdrop').hidden) return;
-  lastPointer = { x: event.clientX, y: event.clientY };
+  if (!entered || !room || !$('#modal-backdrop').hidden) return;
   if (pointer && pointer.id === event.pointerId) {
     const dx = event.clientX - pointer.lastX, dy = event.clientY - pointer.lastY;
-    if (Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > 5) pointer.dragged = true;
-    if (pointer.dragged) { enter(true); yaw -= dx * .0035; pitch = T.MathUtils.clamp(pitch - dy * .003, -1.05, .85); destinationYaw = destinationPitch = undefined; path = []; clearHover(); }
+    if (!pointer.dragged && Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > 7) {
+      pointer.dragged = true;
+      if (pointer.object) mover.begin(pointer.object, pointer.hit, pointer.mesh);
+      path = []; destinationYaw = destinationPitch = undefined;
+    }
+    if (pointer.dragged) {
+      if (mover.active) { hitAt(event.clientX, event.clientY); mover.move(raycaster.ray); canvas.style.cursor = 'grabbing'; }
+      else { yaw -= dx * .0035; pitch = T.MathUtils.clamp(pitch - dy * .003, -1.05, .85); }
+    }
     pointer.lastX = event.clientX; pointer.lastY = event.clientY;
-  } else {
-    const hit = hitAt(event.clientX, event.clientY); hover = hit ? interactionFor(hit.object) : null;
-    const label = $('#hover-label'); label.hidden = !hover;
-    guides?.setHover(hover?.id || null);
-    if (hover) { label.hidden = !!guides?.enabled; label.textContent = guides?.describe(hover.id) || hover.label; label.style.left = `${Math.max(8, Math.min(event.clientX + 17, innerWidth - 300))}px`; label.style.top = `${Math.min(event.clientY + 18, innerHeight - 75)}px`; canvas.style.cursor = 'pointer'; }
-    else canvas.style.cursor = hit?.object === room.floor ? 'crosshair' : 'grab';
   }
 });
 canvas.addEventListener('pointerup', event => {
   if (!pointer || pointer.id !== event.pointerId) return;
-  const clicked = !pointer.dragged; pointer = null;
+  const clicked = !pointer.dragged; pointer = null; mover.end(); clearHover();
   if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
-  if (!clicked || !room) return;
+  if (!clicked || !room || photoMode) return;
   const hit = hitAt(event.clientX, event.clientY); if (!hit) return;
   const item = interactionFor(hit.object);
   if (item) { openObject(item.id); return; }
   if (hit.object === room.floor) {
-    enter(true); const route = findPath(camera.position, hit.point);
-    if (route) { path = route; activeView = null; destinationYaw = destinationPitch = undefined; room.destination.position.set(hit.point.x, .018, hit.point.z); room.destination.visible = true; document.querySelectorAll('[data-view]').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); }); }
-    else toast('There is furniture there. Try the floor beside it.');
+    const route = findPath(camera.position, hit.point);
+    if (route) { path = route; activeView = null; destinationYaw = destinationPitch = undefined; document.querySelectorAll('[data-view]').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); }); }
   }
 });
-canvas.addEventListener('pointercancel', () => { pointer = null; clearHover(); });
+canvas.addEventListener('pointercancel', () => { pointer = null; mover?.end(); clearHover(); });
 canvas.addEventListener('pointerleave', clearHover);
 canvas.addEventListener('wheel', event => {
-  event.preventDefault(); if (!camera || !$('#modal-backdrop').hidden) return;
+  event.preventDefault(); if (!entered || !camera || !$('#modal-backdrop').hidden) return;
   enter(true); path = []; destinationYaw = destinationPitch = undefined;
   const amount = T.MathUtils.clamp(event.deltaY * -.002, -.4, .4);
   const next = moveWithCollision(camera.position, -Math.sin(yaw) * amount, -Math.cos(yaw) * amount); camera.position.x = next.x; camera.position.z = next.z;
@@ -257,11 +256,12 @@ async function boot() {
     renderer = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.13; renderer.outputColorSpace = T.SRGBColorSpace;
+    await document.fonts.load('16px DotGothic16');
     const refs = await loadReferenceTextures(); room = createRoom(renderer, refs); room.refs = refs;
     camera = new T.PerspectiveCamera(66, innerWidth / innerHeight, .035, 60); camera.rotation.order = 'YXZ';
-    camera.position.set(VIEWS.room.x, 1.65, VIEWS.room.z); lookAt(VIEWS.room.look, true); resize();
-    guides = new InteractionGuides({ room, camera, onOpen: openObject, onFind: (id, view) => { navigate(view, id); guides.setHover(id); }, reducedMotion: motionReduced });
-    afternoon = new Afternoon({ show: showDetail, toast, onAudio: setListening, onCompose: () => setPhotoMode(true), onChange: state => { room.afternoonProps.setPacking(state); guides.setState(state); } });
+    camera.position.set(VIEWS.room.x, EYE_HEIGHT, VIEWS.room.z); lookAt(VIEWS.room.look, true); resize();
+    mover = new ObjectDrag(room, camera);
+    exploration = new Exploration({ show: showDetail, onAudio: setListening, onCompose: () => setPhotoMode(true), onChange: state => room.afternoonProps.setPacking(state) });
     $('#welcome').focus({ preventScroll: true });
     $('#loading').style.opacity = 0; setTimeout(() => $('#loading').hidden = true, 550);
     let lastTime = performance.now();
@@ -269,7 +269,7 @@ async function boot() {
       const dt = Math.min((now - lastTime) / 1000, .04); lastTime = now;
       if (document.hidden) return;
       walking = false;
-      if ($('#modal-backdrop').hidden) {
+      if (entered && $('#modal-backdrop').hidden && !mover.active) {
         if (keys.has('ArrowLeft')) yaw += dt * 1.1;
         if (keys.has('ArrowRight')) yaw -= dt * 1.1;
         const forward = Number(keys.has('KeyW') || keys.has('ArrowUp')) - Number(keys.has('KeyS') || keys.has('ArrowDown'));
@@ -281,7 +281,7 @@ async function boot() {
         }
         if (path.length) {
           const next = path[0], dx = next.x - camera.position.x, dz = next.z - camera.position.z, dist = Math.hypot(dx, dz), travel = dt * 2.1;
-          if (dist < travel) { camera.position.x = next.x; camera.position.z = next.z; path.shift(); if (!path.length) { room.destination.visible = false; if (activeView) lookAt(guidedTarget ? guides.target(guidedTarget) : VIEWS[activeView].look); } }
+          if (dist < travel) { camera.position.x = next.x; camera.position.z = next.z; path.shift(); if (!path.length) { room.destination.visible = false; if (activeView) lookAt(VIEWS[activeView].look); } }
           else { const result = moveWithCollision(camera.position, dx / dist * travel, dz / dist * travel); camera.position.x = result.x; camera.position.z = result.z; }
           walking = true;
         }
@@ -290,21 +290,19 @@ async function boot() {
           if (Math.abs(delta) < .001 && Math.abs(destinationPitch - pitch) < .001) destinationYaw = destinationPitch = undefined;
         }
       }
-      camera.position.y = 1.65 + (walking && !motionReduced ? Math.sin(now * .009) * .007 : 0);
+      camera.position.y = EYE_HEIGHT + (walking && !motionReduced ? Math.sin(now * .009) * .007 : 0);
       camera.rotation.set(pitch, yaw, 0, 'YXZ'); room.animate(now / 1000, blindsOpen);
       if (room.destination.visible) room.destination.scale.setScalar(1 + Math.sin(now * .004) * .07);
       const mapX = 10 + (camera.position.x + 3.8) / 7.6 * 160, mapY = 10 + (camera.position.z + 3.7) / 7.4 * 160;
       $('#map-player').setAttribute('cx', mapX); $('#map-player').setAttribute('cy', mapY); $('#map-heading').setAttribute('d', `M${mapX} ${mapY}l${-Math.sin(yaw) * 14} ${-Math.cos(yaw) * 14}`);
       renderer.render(room.scene, camera);
-      guides.update(now, entered && $('#modal-backdrop').hidden && !photoMode);
-      guides.render(renderer);
     });
     // Read-only scene diagnostics for local QA; omitted from production builds.
     if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__roomDebug = {
-      snapshot: () => ({ ready: true, position: camera.position.toArray(), yaw, pitch, pathLength: path.length, canWalk: canWalk(camera.position.x, camera.position.z), blindsOpen, tvOn, entered, photoMode, chairRotation: room.afternoonProps.chairRotation, tasks: { progress: progress(afternoon.state), song: afternoon.state.song, destination: afternoon.state.destination, packed: afternoon.state.packed, zipped: afternoon.state.zipped, photoCount: afternoon.state.photoCount, reply: afternoon.state.reply, route: afternoon.state.route, headphonesTried: afternoon.state.headphonesTried }, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
+      snapshot: () => ({ ready: true, position: camera.position.toArray(), yaw, pitch, pathLength: path.length, canWalk: canWalk(camera.position.x, camera.position.z), blindsOpen, tvOn, entered, photoMode, chairRotation: room.afternoonProps.chairRotation, exploring: { song: exploration.state.song, packed: exploration.state.packed, photoCount: exploration.state.photoCount, headphonesOn: exploration.state.headphonesOn }, storyPage: onboarding.page, dragging: mover.active?.id || null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
       objects: () => [...room.interactives].map(([id, object]) => { const box = new T.Box3().setFromObject(object), anchor = object.userData.pickAnchor ? object.localToWorld(object.userData.pickAnchor.clone()) : object.userData.pickAtOrigin ? object.getWorldPosition(new T.Vector3()) : box.getCenter(new T.Vector3()), point = anchor.project(camera); return { id, x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight, visible: effectivelyVisible(object) && point.z > -1 && point.z < 1 }; }),
       floorPoint: (x, z) => { const point = new T.Vector3(x, .01, z).project(camera); return { x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight }; },
-      contours: () => guides.outlines.diagnostics(),
+      objectPositions: () => [...room.interactives].map(([id, object]) => ({ id, world: object.getWorldPosition(new T.Vector3()).toArray() })),
     };
   } catch (error) {
     console.error('Room initialization failed:', error);

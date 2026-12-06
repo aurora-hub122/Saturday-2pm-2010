@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { canvasTexture, labelTexture } from './textures.js';
-import { SONGS } from './afternoon-state.js';
+import { SONGS } from './memories.js';
 
 export function createInteractiveProps({ scene, bed, desk, group, box, sphere, cylinder, plane, tube, interactive, mat, trim, silver, dark, pink, barbie }) {
   const props = new Map();
@@ -37,8 +37,8 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
     for (let x = 45; x < w; x += 100) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 60, h); c.stroke(); }
     for (let y = 60; y < h; y += 110) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y + 45); c.stroke(); }
     c.strokeStyle = '#9dc9ce'; c.lineWidth = 40; c.beginPath(); c.moveTo(0, 400); c.bezierCurveTo(100, 350, 300, 500, w, 420); c.stroke();
-    c.fillStyle = '#517665'; c.fillRect(25, 25, w - 50, 150); c.fillStyle = '#fff7df'; c.font = 'bold 54px Georgia'; c.fillText('YOUR CITY', 46, 112);
-    c.font = '20px monospace'; c.fillText('A LITTLE FURTHER TODAY', 40, h - 40);
+    c.fillStyle = '#517665'; c.fillRect(25, 25, w - 50, 150); c.fillStyle = '#fff7df'; c.font = '48px DotGothic16'; c.fillText('YOUR CITY', 46, 112);
+    c.font = '20px DotGothic16'; c.fillText('A LITTLE FURTHER TODAY', 40, h - 40);
     const lines = [
       ['#bd6579', [[50, 510], [465, 510]], false],
       ['#648eaf', [[330, 205], [330, 560]], false],
@@ -60,7 +60,7 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
   }
   const phone = register(desk, 'phone', 'Phone · Sarah is waiting for a reply', [.36, .944, .19]); phone.rotation.set(-Math.PI / 2, 0, -.13);
   box(.18, .33, .023, 0, 0, 0, mat('#df91b5', { roughness: .35 }), phone, .025);
-  const phoneScreen = surface(labelTexture('SARAH', 'ONE NEW MESSAGE', '#b2cbbf', '#465d55'), .148, .245, phone, .014);
+  const phoneScreen = surface(labelTexture('MEMORIES', 'SUMMER 2016', '#b2cbbf', '#465d55'), .148, .245, phone, .014);
   sphere(.011, 0, -.145, .014, trim, phone, [1, 1, .2]);
   box(.038, .005, .003, 0, .145, .015, dark, phone, .002);
 
@@ -104,20 +104,18 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
   for (const x of [-.19, .19]) tube([[x, .53, -.12], [x, .74, -.28], [x, .94, -.28]], .016, silver, seat);
   for (const x of [-.31, .31]) { tube([[x, .53, -.08], [x, .73, -.08], [x, .73, .12]], .016, silver, seat); box(.07, .04, .27, x, .75, .03, barbie, seat, .02); }
 
-  let chairAngle = .18, zipped = false, lastSong, lastReply;
+  let chairAngle = .18, zipped = false, lastSong;
   seat.rotation.y = chairAngle;
   return {
     get chairRotation() { return seat.rotation.y; },
     setPacking(state) {
-      zipped = state.zipped;
-      for (const [id, object] of props) if (id !== 'bag') { object.visible = !state.packed.includes(id); packedObjects.get(id).visible = state.packed.includes(id) && !state.zipped; }
+      zipped = state.closed;
+      for (const [id, object] of props) if (id !== 'bag') { object.visible = !state.packed.includes(id); packedObjects.get(id).visible = state.packed.includes(id) && !state.closed; }
       if (lastSong !== state.song) {
         const song = SONGS.find(item => item.id === state.song); const texture = labelTexture(song?.title || 'AFTERNOON', song?.artist || 'PICK YOUR SONG', '#759b9e');
         playerScreen.material.map.dispose(); playerScreen.material.map = texture; playerScreen.material.needsUpdate = true; lastSong = state.song;
       }
-      if (lastReply !== state.reply) {
-        const texture = labelTexture('SARAH', state.reply ? 'SEE YOU SOON!' : 'ONE NEW MESSAGE', '#b2cbbf', '#465d55'); phoneScreen.material.map.dispose(); phoneScreen.material.map = texture; phoneScreen.material.needsUpdate = true; lastReply = state.reply;
-      }
+
     },
     spinChair() { chairAngle += Math.PI * 1.5; },
     animate() { seat.rotation.y += (chairAngle - seat.rotation.y) * .045; flap.rotation.x += ((zipped ? 0 : -.9) - flap.rotation.x) * .08; },
