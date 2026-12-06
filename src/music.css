@@ -5,8 +5,6 @@
 .music-set-art small { font-size:10px; letter-spacing:1px; color:#9a7187; }
 .music-set-art strong { font-size:18px; margin:7px 0; }
 .music-set-art span { font-size:12px; line-height:1.6; }
-.music-video-frame { width:100%; height:265px; min-height:200px; margin:18px 0 12px; overflow:hidden; background:#302a32; border:5px solid #caa1b7; border-radius:10px; }
-.music-video-frame>div,.music-video-frame iframe { width:100%; height:100%; min-height:200px; border:0; display:block; }
 .headphone-controls { display:flex; align-items:center; gap:18px; padding:12px 0; }
 .headphone-controls button { flex-shrink:0; min-width:115px; }
 .headphone-controls .volume-control { flex:1; margin:0; }
@@ -22,9 +20,14 @@
   .music-set-art { flex-direction:column; align-items:flex-start; gap:5px; padding:12px; }
   .music-set-art svg { width:155px; flex-basis:auto; height:57px; }
   .music-set-art strong { font-size:16px; }
-  .music-video-frame { height:220px; border-width:3px; }
   .headphone-controls { flex-direction:column; align-items:stretch; gap:12px; }
   .headphone-controls button { min-height:44px; }
   .book-reader { grid-template-columns:1fr; gap:20px; }
   .book-reader img { width:150px; justify-self:center; }
 }
+.audio-playback { margin:16px 0; padding:12px 16px; background:#f6eceb; border:1px solid #e0cbd5; border-radius:12px; }
+.music-progress { display:block; font-size:12px; color:#87637b; margin:12px 0; }
+.music-progress>span { display:flex; justify-content:space-between; gap:12px; }
+.music-progress output { white-space:nowrap; }
+.music-progress input { display:block; width:100%; margin:12px 0; accent-color:#bd789d; cursor:pointer; }
+.audio-playback .music-status { margin-bottom:0; }

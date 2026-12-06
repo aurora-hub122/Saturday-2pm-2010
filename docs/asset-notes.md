@@ -14,7 +14,16 @@ The short synopsis is an original paraphrase, checked against the [publisher's d
 
 ## Music
 
-The existing four song IDs are retained. Official videos play in a visible, in-page [YouTube IFrame Player](https://developers.google.com/youtube/iframe_api_reference). Volume uses the player's `setVolume`; no audio recording is downloaded or bundled. The player loads only after a song is chosen, remains at least 200 × 200 pixels, and is destroyed when the details close. A provider error or browser autoplay block is explained in the panel. The top-right room-photo capture is removed; the physical desk camera and its memory album remain.
+Updated in 0.18.0: the four MP3 files supplied by the user are served from `public/audio/` using native HTML audio. Original file bytes are preserved; only repository filenames are simplified. The same tracks and controls are available through both the headphones and the music player. Native volume, pause/resume and seek controls replace the YouTube player entirely. No external player, video, advert or music API is loaded. Playback stops and its audio element is removed when the details close. Files are fetched only after a song is chosen.
+
+| Supplied file | Repository asset |
+| --- | --- |
+| Taylor Swift - Love Story.mp3 | public/audio/love-story.mp3 |
+| Justin Bieber - One Less Lonely Girl.mp3 | public/audio/one-less-lonely-girl.mp3 |
+| The Chainsmokers - Closer (Lyric) ft. Halsey - ChainsmokersVEVO.mp3 | public/audio/closer.mp3 |
+| 告白气球+-+周杰伦.mp3 | public/audio/love-confession.mp3 |
+
+The user explicitly requested uploading these files to GitHub and using them in the website. The top-right room-photo capture remains removed; the physical desk camera and its memory album remain.
 
 ## Models
 

@@ -1,4 +1,4 @@
-import { musicPanel } from './music.js';
+import { musicPanel, musicTime } from './music.js';
 import { iphoneMessages } from './phone.js';
 import { cameraPlayback, loadCameraMemories } from './camera-album.js';
 import { SONGS, ITEMS, freshExploration } from './memories.js';
@@ -30,6 +30,7 @@ export class Exploration {
     });
     this.detail.addEventListener('pointercancel',()=>{swipe=null;});
     this.detail.addEventListener('input', event => {
+      if (event.target.id === 'music-position') { this.music.seek(event.target.value); return; }
       if (event.target.id !== 'listening-volume') return;
       this.state.volume = Number(event.target.value); document.querySelector('#volume-value').textContent = `${Math.round(this.state.volume * 100)}%`;
       this.music.setVolume(this.state.volume);
@@ -59,14 +60,14 @@ export class Exploration {
       html = `<div class="free-bag-art" aria-hidden="true"><svg viewBox="0 0 180 190"><path d="M48 60Q8 72 30 168M132 60q40 12 18 108" fill="none" stroke="#bb90a6" stroke-width="13"/><path d="M72 36V21q18-16 36 0v15" fill="none" stroke="#9f748e" stroke-width="8"/><path d="M35 78q0-46 55-46t55 46v83q0 18-18 18H53q-18 0-18-18Z" fill="#d7c09e" stroke="#b38e78" stroke-width="2"/><path d="M42 75q0-35 48-35t48 35" fill="none" stroke="#b4859b" stroke-width="3" stroke-dasharray="2 4"/><rect x="49" y="110" width="82" height="52" rx="12" fill="#d6a4bc" stroke="#b983a0" stroke-width="2"/><path d="M56 123h68" stroke="#ac7a94" stroke-width="2"/><circle cx="118" cy="124" r="3" fill="#f9e6ba"/></svg></div><p>Try putting things in. Take them out. It’s your room to play with.</p>${button('bagToggle', s.closed ? 'Open the bag' : 'Close the bag')}<div class="free-bag-items">${ITEMS.filter(item=>item.id!=='headphones').map(item => button('pack', `${s.packed.includes(item.id) ? 'Take out' : 'Put in'} ${(item.id==='player'?'music player & headphones':item.name.toLowerCase())}`, `data-id="${item.id}" aria-pressed="${s.packed.includes(item.id)}"`)).join('')}</div>`;
     }
     this.show('MOM’S CHILDHOOD ROOM', title, html);
-    if (['player','headphones'].includes(this.active) && s.song) this.music.mount(document.querySelector('#music-embed'),SONGS.find(song=>song.id===s.song),s.volume,s.headphonesOn);
+    if (['player','headphones'].includes(this.active) && s.song) this.music.mount(document.querySelector('#music-audio'),SONGS.find(song=>song.id===s.song),s.volume,s.headphonesOn);
     else if(this.music.player) this.pauseMusic();
   }
   async click(event) {
     const target = event.target.closest('[data-explore], [data-task]'); if (!target) return;
     const type = target.dataset.explore || target.dataset.task, id = target.dataset.id;
     if (type === 'song' && SONGS.some(item => item.id === id)) { this.state.song = id; this.state.headphonesOn=true; }
-    else if (type === 'musicToggle') { if(this.music.state==='error'){this.state.headphonesOn=true;this.render();}else{this.state.headphonesOn=this.music.toggle();this.musicStatus({state:this.state.headphonesOn?'buffering':'paused',text:this.state.headphonesOn?'Starting the song…':'A little pause.'});}this.sync();return; }
+    else if (type === 'musicToggle') { if(this.music.state==='error'){this.state.headphonesOn=true;this.render();}else{this.state.headphonesOn=this.music.toggle();}this.sync();return; }
     else if (type === 'mallFloor') { this.floor = id; this.shop = 'soda'; }
     else if (type === 'inspectPlace') this.shop = id;
     else if (type === 'today' || type === 'future') this.future = type === 'future';
@@ -100,9 +101,11 @@ export class Exploration {
     focus?.focus({preventScroll:true});document.querySelector('#detail').scrollTop=scroll;
   }
   pauseMusic() { this.state.headphonesOn=false;this.music.close(); }
-  musicStatus({state,text}) {
+  musicStatus({state,text,time=0,duration=0}) {
     if(state==='playing')this.state.headphonesOn=true;else if(['paused','ended','error','blocked'].includes(state))this.state.headphonesOn=false;
     const status=document.querySelector('#music-status'),control=document.querySelector('[data-explore=musicToggle]');
-    if(status)status.textContent=text;if(control){control.textContent=state==='error'?'Retry music':this.state.headphonesOn?'Pause music':'Play music';control.setAttribute('aria-pressed',String(this.state.headphonesOn));}
+    const seek=document.querySelector('#music-position');
+    if(seek){seek.disabled=!duration;seek.max=String(duration||1);if(!seek.matches(':active'))seek.value=String(time);document.querySelector('#music-time').textContent=musicTime(time);document.querySelector('#music-duration').textContent=musicTime(duration);}
+    if(status && status.textContent!==text)status.textContent=text;if(control){control.textContent=state==='error'?'Retry music':this.state.headphonesOn?'Pause music':'Play music';control.setAttribute('aria-pressed',String(this.state.headphonesOn));}
   }
 }
