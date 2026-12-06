@@ -130,7 +130,7 @@ function openObject(id) {
   if (id === 'door') { showDetail('HER LITTLE WORLD', 'A door to another Saturday.', '<p>This was where Mom listened to music, covered the walls with her favorites, and dreamed about the world outside.</p>'); return; }
   if (id === 'swivelChair' || id === 'bed') { sitOn(id); return; }
   const object = room.interactives.get(id), exhibit = object?.userData.exhibit;
-  if (exhibit) { showDetail('A LITTLE PIECE OF HER WORLD', exhibit.title, `<div class="exhibit-preview">${exhibitPreview(object)}</div><p>${exhibit.story}</p>`); return; }
+  if (exhibit) { showDetail('A LITTLE PIECE OF HER WORLD', exhibit.title, `<div class="exhibit-preview">${exhibitPreview(object)}</div><p>${exhibit.story}</p>${exhibit.details ? `<dl class="clothing-details">${exhibit.details.map(([label,text])=>`<div><dt>${label}</dt><dd>${text}</dd></div>`).join('')}</dl>` : ''}`); return; }
   if (id === 'wardrobeCurtain') { room.wardrobe.toggle(); return; }
   if (id === 'wardrobe') { if (!room.wardrobe.open) room.wardrobe.toggle(); return; }
   if (object?.userData.decorPhoto) { const photo = object.userData.decorPhoto; showDetail('ON MOM’S WALL', photo.caption, textureImage(photo.texture, photo.caption)); return; }
