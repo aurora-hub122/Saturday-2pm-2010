@@ -16,6 +16,10 @@ A softly glowing rainbow string-light loop follows the upper edges of all four w
 
 Click the desk chair to sit at the computer, or click the bed to sit on the quilt. The camera moves to the seat and looks toward the nearby objects; the chair no longer spins. Objects remain clickable while seated. Stand up with the small button, WASD, Escape (after closing any open object window), a floor click, scrolling, or a corner-view button. Standing returns to a clear spot on the floor, even if furniture has been rearranged. Reduced-motion preferences skip the seating animation. The quilt is one continuous surface over the mattress and its rounded edges, so the print continues naturally down the sides and foot.
 
+The desk has a small blush-and-cream pleated lamp in place of the plant. Click it to turn its warm light on or off; it can also be moved like a small prop. Mom’s phone has a white-and-silver iPhone 5-inspired body with a small screen, earpiece, side buttons and round Home button. Its saved conversation appears inside the matching phone frame.
+
+Click a desk drawer to slide it out and inspect the actual 3D tray from above. Only one drawer opens at a time. The top drawer has a divided jewelry tray with a heart necklace, crystal studs, pearl and chain bracelets, bangles and gemstone rings. The middle drawer holds washi tape, scissors, a notebook and pencils. The bottom drawer contains three original fictional neighborhood newspapers marked Summer 2016; each opens to a readable page. Every contents group can also be inspected individually. Close drawer returns the tray to the cabinet; Escape leaves it open in the room. Open drawers extend the furniture collision, and travel is limited if the viewer is standing directly in front. The lamp and drawers reset on refresh.
+
 ## Controls
 
 | Input | Action |
@@ -56,9 +60,10 @@ npm run test:wardrobe
 npm run test:games
 npm run test:seating
 npm run test:camera
+npm run test:desk
 ~~~
 
-Browser checks use an installed Chromium browser. Set CHROME_PATH if necessary. Checks cover story paging and back navigation, keyboard focus, kid height, the absence of hints and tasks, optional object interactions, real prop dragging, photography, walking, fresh reloads and 320px / 390px mobile controls. Unit checks cover walking collision, furniture collision updates and stable dragging above a child’s eye line. Additional checks cover the curtain, individual shelf and wardrobe objects, seven unique garment previews with cut/details/pairing introductions and 320/390px clothing windows, all four game introductions, keyboard return to the desktop, new wall-photo dragging, and narrow-screen game windows. Seating checks exercise chair and bed viewpoints, all desk props, music and headphones from the bed, fixed-bed dragging, standing and safe floor return, narrow-screen controls, and the smooth camera transition. Camera checks cover all 24 unique image crops, cyclic previous/next navigation, keyboard controls, screen information, menu return, swipe, narrow layouts and refresh reset. Temporary screenshots are written to the ignored artifacts directory.
+Browser checks use an installed Chromium browser. Set CHROME_PATH if necessary. Checks cover story paging and back navigation, keyboard focus, kid height, the absence of hints and tasks, optional object interactions, real prop dragging, photography, walking, fresh reloads and 320px / 390px mobile controls. Unit checks cover walking collision, furniture collision updates and stable dragging above a child’s eye line. Additional checks cover the curtain, individual shelf and wardrobe objects, seven unique garment previews with cut/details/pairing introductions and 320/390px clothing windows, all four game introductions, keyboard return to the desktop, new wall-photo dragging, and narrow-screen game windows. Seating checks exercise chair and bed viewpoints, all desk props, music and headphones from the bed, fixed-bed dragging, standing and safe floor return, narrow-screen controls, and the smooth camera transition. Camera checks cover all 24 unique image crops, cyclic previous/next navigation, keyboard controls, screen information, menu return, swipe, narrow layouts and refresh reset. Desk checks cover the lamp switch, iPhone-style message frame, all three drawers and 13 contents groups, open/close visibility, narrow-screen inspection panels and refresh reset. Temporary screenshots are written to the ignored artifacts directory.
 
 GitHub Pages builds and publishes changes to main through the repository’s Actions workflow.
 
@@ -72,6 +77,8 @@ GitHub Pages builds and publishes changes to main through the repository’s Act
 - src/camera-album.js and src/camera.css: individual memory-photo crops and CCD-style playback.
 - src/games.js and src/games.css: the computer desktop and four game introductions.
 - src/wall-decor.js: perimeter string lights, magazine lettering and movable wall prints.
+- src/desk-details.js: the switchable desk lamp, sliding drawers, jewelry, craft supplies and fictional newspapers.
+- src/phone.js: the iPhone 5-inspired model and saved-message frame.
 - src/wardrobe.js: curtain animation, garment rails, bags and keepsakes.
 - src/clothes.js: seven reference-inspired garment models, original fabric/print textures and introductions.
 - src/room.js and src/props.js: the bedroom and its physical objects.

@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createInteractiveProps } from './props.js';
 import { quiltGeometry } from './quilt.js';
 import { createWallDecor } from './wall-decor.js';
+import { createDeskDetails } from './desk-details.js';
 import { createWardrobe } from './wardrobe.js';
 import { random, noiseTexture, woodFloorTextures, crochetRugTextures, duvetTexture, knitTexture, flowerTexture, labelTexture, outsideTexture } from './textures.js';
 
@@ -297,9 +298,7 @@ export function createRoom(renderer, refs) {
   // Desk on the opposite wall: a laptop, compact camera, notebook and player.
   const desk = group(); desk.position.set(-2.28, 0, 3.13); desk.rotation.y = PI;
   box(2.25, .09, .83, 0, .86, 0, trim, desk, .025);
-  for (const x of [-1.02, 1.02]) for (const z of [-.31, .31]) box(.065, .8, .065, x, .41, z, trim, desk);
-  box(.61, .57, .7, .75, .5, 0, barbie, desk, .025);
-  for (let i = 0; i < 3; i++) { box(.56, .15, .025, .75, .32 + i * .17, .365, barbie, desk, .008); box(.1, .012, .022, .75, .32 + i * .17, .385, silver, desk); }
+  for (const z of [-.31,.31]) box(.065,.8,.065,-1.02,.41,z,trim,desk);
   const laptop = interactive(group(desk), 'laptop', 'Laptop · Mom’s game desktop'); laptop.position.set(-.1, .92, -.02);
   box(.65, .025, .44, 0, 0, 0, silver, laptop, .015);
   for (let row = 0; row < 5; row++) for (let col = 0; col < 11; col++) box(.043, .006, .03, -.26 + col * .052, .016, -.13 + row * .039, dark, laptop, .003);
@@ -308,8 +307,7 @@ export function createRoom(renderer, refs) {
   box(.66, .43, .025, 0, .215, 0, silver, display, .018);
   const laptopScreen = plane(.6, .355, 0, .22, .019, new T.MeshBasicMaterial({ map: refs.laptopDesktop, toneMapped: false }), display);
   laptopScreen.name = 'laptop-game-desktop';
-  cylinder(.075, .055, .13, -1, .99, -.23, mat('#b2b58a'), desk);
-  for (let i = 0; i < 6; i++) { const a = i * PI / 3; const leaf = sphere(.07, -1 + Math.cos(a) * .05, 1.13, -.23 + Math.sin(a) * .05, mat('#73956b'), desk, [.5, 1.8, .35]); leaf.rotation.z = Math.cos(a) * .5; }
+  const deskDetails=createDeskDetails({desk,scene,group,box,sphere,cylinder,plane,tube,interactive,mat,barbie,trim,silver});
   contactShadow(2.6, 1.3, -2.28, 3.13, .17);
   const afternoonProps = createInteractiveProps({ scene, bed, desk, group, box, sphere, cylinder, plane, tube, interactive, mat, trim, silver, dark, pink, barbie });
 
@@ -332,11 +330,12 @@ export function createRoom(renderer, refs) {
   const destination = mesh(new T.RingGeometry(.12, .14, 40), new T.MeshBasicMaterial({ color: '#fff3dc', transparent: true, opacity: .7, side: T.DoubleSide, depthWrite: false }), 0, .018, 0, scene, false);
   destination.rotation.x = -PI / 2; destination.visible = false;
 
-  return { scene, floor, interactives, destination, screenMaterial, tvTexture, blinds, wardrobe, sun, flowerLight, glowMat, envTarget, afternoonProps,
+  return { scene, floor, interactives, destination, screenMaterial, tvTexture, blinds, wardrobe, sun, flowerLight, glowMat, envTarget, afternoonProps, deskDetails,
     animate(time, blindsOpen) {
       dust.rotation.y = Math.sin(time * .025) * .03;
       afternoonProps.animate();
       wardrobe.animate();
+      deskDetails.animate(time);
       blinds.children.forEach((slat, i) => { const goal = blindsOpen ? 3.13 - (27 - i) * .019 : slat.userData.originalY; slat.position.y = T.MathUtils.lerp(slat.position.y, goal, .065); });
     },
   };

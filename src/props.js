@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { addIPhone5 } from './phone.js';
 import { canvasTexture, labelTexture } from './textures.js';
 import { SONGS } from './memories.js';
 
@@ -51,18 +52,15 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
       for (const [x, y] of points) { c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2); c.fillStyle = '#fff5df'; c.fill(); c.lineWidth = 3; c.stroke(); }
     }
   });
-  const foldedMap = register(desk, 'foldedMap', 'Folded map · Plan your way there', [.61, .93, -.15]); foldedMap.rotation.set(-Math.PI / 2, 0, .1);
+  const foldedMap = register(desk, 'foldedMap', 'Folded map · Plan your way there', [.61, .93, -.2]); foldedMap.rotation.set(-Math.PI / 2, 0, .1);
   for (let i = 0; i < 3; i++) {
     const sheet = group(foldedMap); sheet.position.set((i - 1) * .13, 0, i % 2 ? .012 : 0); sheet.rotation.y = (i - 1) * .025;
     box(.132, .44, .008, 0, 0, 0, mat('#d8e0c5'), sheet);
     const texture = mapTexture.clone(); texture.needsUpdate = true; texture.repeat.set(1 / 3, 1); texture.offset.x = i / 3;
     surface(texture, .13, .44, sheet, .006);
   }
-  const phone = register(desk, 'phone', 'Phone · Sarah is waiting for a reply', [.36, .944, .19]); phone.rotation.set(-Math.PI / 2, 0, -.13);
-  box(.18, .33, .023, 0, 0, 0, mat('#df91b5', { roughness: .35 }), phone, .025);
-  const phoneScreen = surface(labelTexture('MEMORIES', 'SUMMER 2016', '#b2cbbf', '#465d55'), .148, .245, phone, .014);
-  sphere(.011, 0, -.145, .014, trim, phone, [1, 1, .2]);
-  box(.038, .005, .003, 0, .145, .015, dark, phone, .002);
+  const phone = register(desk, 'phone', 'iPhone 5 · Saved messages', [.36, .944, .22]); phone.rotation.set(-Math.PI / 2, 0, -.13);
+  addIPhone5({phone,box,sphere,plane,mat,silver,dark,trim});
 
   const camera = register(desk, 'camera', 'Camera · Mom’s old photographs', [.85, 1.005, .16]); camera.rotation.y = -.2;
   box(.28, .17, .08, 0, 0, 0, silver, camera, .025);

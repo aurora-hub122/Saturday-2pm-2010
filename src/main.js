@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { loadReferenceTextures } from './textures.js';
+import { newspaperIllustration } from './desk-details.js';
 import { createRoom } from './room.js';
 import { canWalk, moveWithCollision, findPath } from './navigation.js';
 import { Exploration } from './exploration.js';
@@ -107,13 +108,13 @@ function closeDetail() {
   (modalPreviousFocus?.isConnected && modalPreviousFocus.offsetParent !== null ? modalPreviousFocus : canvas).focus({ preventScroll: true });
 }
 function textureImage(texture, alt) { return `<img class="detail-image" alt="${alt}" src="${texture.image.toDataURL('image/jpeg', .9)}">`; }
-function exhibitPreview(object) {
-  const scene = new T.Scene(); scene.background = new T.Color('#f2e3ec'); scene.environment = room.scene.environment; scene.environmentIntensity = .16;
+function exhibitPreview(object, above = false) {
+  const scene = new T.Scene(); scene.background = new T.Color('#f2e3ec'); scene.environment = room.scene.environment; scene.environmentIntensity = above ? .4 : .16;
   const copy = object.clone(true); copy.position.set(0, 0, 0); copy.rotation.set(0, 0, 0); scene.add(copy);
   const bounds = new T.Box3().setFromObject(copy), center = bounds.getCenter(new T.Vector3()), size = bounds.getSize(new T.Vector3()); copy.position.sub(center);
   scene.add(new T.HemisphereLight('#fff5ef', '#b895a9', .65));
-  const light = new T.DirectionalLight('#fff6e8', 1.1); light.position.set(-2, 3, 4); scene.add(light);
-  const length = Math.max(size.x, size.y, size.z, .1), lens = new T.PerspectiveCamera(35, 1, .001, 50); lens.position.set(length * .12, length * .08, length * 2.3); lens.lookAt(0, 0, 0);
+  const light = new T.DirectionalLight('#fff6e8', above ? 1.3 : 1.1); light.position.set(-2, 3, 4); scene.add(light);
+  const length = Math.max(size.x, size.y, size.z, .1), lens = new T.PerspectiveCamera(35, 1, .001, 50); if (above) lens.position.set(length * .25,length * 1.65,length * 1.45); else lens.position.set(length * .12, length * .08, length * 2.3); lens.lookAt(0, 0, 0);
   const target = new T.WebGLRenderTarget(384, 384), previous = renderer.getRenderTarget();
   target.texture.colorSpace = T.SRGBColorSpace;
   try {
@@ -129,8 +130,11 @@ function openObject(id) {
   if (exploration?.open(id)) return;
   if (id === 'door') { showDetail('HER LITTLE WORLD', 'A door to another Saturday.', '<p>This was where Mom listened to music, covered the walls with her favorites, and dreamed about the world outside.</p>'); return; }
   if (id === 'swivelChair' || id === 'bed') { sitOn(id); return; }
+  if (id === 'deskLamp') { room.deskDetails.toggleLamp(); return; }
+  if (id.startsWith('desk-drawer-')) { const drawer=room.deskDetails.toggleDrawer(id,camera.position); if(drawer?.open) showDrawer(id); return; }
   const object = room.interactives.get(id), exhibit = object?.userData.exhibit;
-  if (exhibit) { showDetail('A LITTLE PIECE OF HER WORLD', exhibit.title, `<div class="exhibit-preview">${exhibitPreview(object)}</div><p>${exhibit.story}</p>${exhibit.details ? `<dl class="clothing-details">${exhibit.details.map(([label,text])=>`<div><dt>${label}</dt><dd>${text}</dd></div>`).join('')}</dl>` : ''}`); return; }
+  if (object?.userData.newspaper) { const paper=object.userData.newspaper; showDetail('SUMMER / 2016',paper.headline,`<article class="newspaper-reader"><header>${exhibit.title}<small>SUMMER EDITION · 2016</small></header><div class="newspaper-city" aria-hidden="true">${newspaperIllustration}</div><h3>${paper.headline}</h3><div class="newspaper-columns">${paper.article.map(paragraph=>`<p>${paragraph}</p>`).join('')}</div><footer>A little piece of Mom’s neighborhood.</footer></article><button class="detail-action" data-desk-inspect="desk-drawer-newspapers">Back to the newspaper drawer</button>`);return; }
+  if (exhibit) { showDetail('A LITTLE PIECE OF HER WORLD', exhibit.title, `<div class="exhibit-preview">${exhibitPreview(object,exhibit.previewAbove)}</div><p>${exhibit.story}</p>${id.startsWith('desk-') ? `<button class="detail-action" data-desk-inspect="${room.deskDetails.drawers.find(d=>d.itemIds.includes(id))?.id}">Back to the drawer</button>` : ''}${exhibit.details ? `<dl class="clothing-details">${exhibit.details.map(([label,text])=>`<div><dt>${label}</dt><dd>${text}</dd></div>`).join('')}</dl>` : ''}`); return; }
   if (id === 'wardrobeCurtain') { room.wardrobe.toggle(); return; }
   if (id === 'wardrobe') { if (!room.wardrobe.open) room.wardrobe.toggle(); return; }
   if (object?.userData.decorPhoto) { const photo = object.userData.decorPhoto; showDetail('ON MOM’S WALL', photo.caption, textureImage(photo.texture, photo.caption)); return; }
@@ -145,6 +149,10 @@ function openObject(id) {
     laptop: () => showLaptop(),
   };
   content[id]?.();
+}
+function showDrawer(id) {
+  const drawer=room.deskDetails.drawers.find(d=>d.id===id);if(!drawer)return;
+  showDetail('INSIDE MOM’S DESK',drawer.title,`<div class="drawer-preview">${exhibitPreview(drawer.object,true)}</div><p>${drawer.description}</p><div class="drawer-items">${drawer.itemIds.map(itemId=>`<button data-desk-item="${itemId}">${room.deskDetails.items.get(itemId).userData.exhibit.title}</button>`).join('')}</div><button class="detail-action" data-desk-close="${id}">Close drawer</button>`);
 }
 function toggleBlinds() { blindsOpen = !blindsOpen; toast(blindsOpen ? 'Blinds up. What a lovely day.' : 'A little softer light.'); }
 function showLaptop(selectedId) { showDetail('SUMMER / 2016', 'Mom’s computer', gameDesktop(room.refs, selectedId)); }
@@ -206,6 +214,13 @@ document.querySelectorAll('[data-view]').forEach(button => button.addEventListen
 $('#close-detail').addEventListener('click', closeDetail);
 $('#modal-backdrop').addEventListener('click', event => { if (event.target === event.currentTarget) closeDetail(); });
 $('#detail-content').addEventListener('click', event => {
+  const drawerClose=event.target.closest('[data-desk-close]')?.dataset.deskClose;
+  const drawerInspect=event.target.closest('[data-desk-inspect]')?.dataset.deskInspect;
+  const drawerItem=event.target.closest('[data-desk-item]')?.dataset.deskItem;
+  if(drawerClose){room.deskDetails.setDrawer(drawerClose,false);closeDetail();return;}
+  if(drawerInspect){showDrawer(drawerInspect);return;}
+  if(drawerItem){openObject(drawerItem);return;}
+
   const game = event.target.closest('[data-game]')?.dataset.game;
   if (game) { showLaptop(game === 'desktop' ? null : game); (game === 'desktop' ? document.querySelector('.desktop-icon') : document.querySelector('.game-window-bar button'))?.focus(); return; }
   const action = event.target.closest('[data-action]')?.dataset.action;
@@ -358,7 +373,7 @@ async function boot() {
     });
     // Read-only scene diagnostics for local QA; omitted from production builds.
     if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__roomDebug = {
-      snapshot: () => ({ ready: true, position: camera.position.toArray(), yaw, pitch, pathLength: path.length, canWalk: canWalk(camera.position.x, camera.position.z), seated: seated?.id || null, seatTransition: !!seatTransition, blindsOpen, wardrobeOpen: room.wardrobe.open, tvOn, entered, photoMode, chairRotation: room.afternoonProps.chairRotation, exploring: { song: exploration.state.song, packed: exploration.state.packed, photoCount: exploration.state.photoCount, headphonesOn: exploration.state.headphonesOn }, storyPage: onboarding.page, dragging: mover.active?.id || null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
+      snapshot: () => ({ ready: true, position: camera.position.toArray(), yaw, pitch, pathLength: path.length, canWalk: canWalk(camera.position.x, camera.position.z), seated: seated?.id || null, seatTransition: !!seatTransition, blindsOpen, wardrobeOpen: room.wardrobe.open, deskLampOn: room.deskDetails.lampOn, drawers: room.deskDetails.drawers.map(d=>({id:d.id,open:d.open,offset:d.object.position.z,itemsVisible:d.contents.visible})), tvOn, entered, photoMode, chairRotation: room.afternoonProps.chairRotation, exploring: { song: exploration.state.song, packed: exploration.state.packed, photoCount: exploration.state.photoCount, headphonesOn: exploration.state.headphonesOn }, storyPage: onboarding.page, dragging: mover.active?.id || null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
       objects: () => [...room.interactives].map(([id, object]) => { const box = new T.Box3().setFromObject(object), anchor = object.userData.pickAnchor ? object.localToWorld(object.userData.pickAnchor.clone()) : object.userData.pickAtOrigin ? object.getWorldPosition(new T.Vector3()) : box.getCenter(new T.Vector3()), point = anchor.project(camera); return { id, x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight, visible: effectivelyVisible(object) && point.z > -1 && point.z < 1 }; }),
       floorPoint: (x, z) => { const point = new T.Vector3(x, .01, z).project(camera); return { x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight }; },
       objectPositions: () => [...room.interactives].map(([id, object]) => ({ id, world: object.getWorldPosition(new T.Vector3()).toArray() })),
