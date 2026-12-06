@@ -1,3 +1,4 @@
+import { iphoneMessages } from './phone.js';
 import { cameraPlayback, loadCameraMemories } from './camera-album.js';
 import { SONGS, ITEMS, freshExploration } from './memories.js';
 import { FLOORS, TRANSIT_LINES, mallDirectory, transitMapSVG } from './plaza.js';
@@ -54,7 +55,7 @@ export class Exploration {
       html = `<div class="map-tabs">${button('today', 'In 2016', `aria-pressed="${!this.future}"`)}${button('future', 'A year later', `aria-pressed="${this.future}"`)}</div>${transitMapSVG(this.future, this.line)}<div class="line-selector">${TRANSIT_LINES.map(line => button('line', line.name, `data-id="${line.id}" aria-pressed="${this.line === line.id}" style="--line:${line.color}"`)).join('')}</div><div class="line-story"><p>${TRANSIT_LINES.find(item => item.id === this.line).story}</p></div><p>New lines, new places, and a city with a little more to discover.</p>`;
     } else if (this.active === 'phone') {
       title = 'A conversation from back then.';
-      html = `<div class="phone-chat"><div class="chat-header"><span class="friend-avatar">S</span><div><strong>Sarah & Mom</strong><small>Saved messages / summer 2016</small></div></div><div class="chat-bubble">The new mall opens today. Meet at three?<time>13:58</time></div><div class="chat-bubble mine">Just grabbing my camera. See you there!<time>13:59</time></div><div class="chat-bubble">We need a photo for our bedroom walls ♡<time>14:00</time></div></div><p>Before she was your mom, she made little Saturday plans, too.</p>`;
+      html = iphoneMessages();
     } else if (this.active === 'camera') {
       title = 'Mom’s little memory card.';
       html = cameraPlayback({photos:this.photos,index:this.cameraIndex,display:this.cameraDisplay,info:this.cameraInfo,menu:this.cameraMenu,error:this.cameraError});
