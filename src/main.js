@@ -33,6 +33,7 @@ const onboarding = createOnboarding(() => { enter(); canvas.focus({ preventScrol
 let photoMode = false, capturing = false;
 let entered = false, yaw = 0, pitch = -.03, destinationYaw, destinationPitch;
 let path = [], activeView = 'room', walking = false, blindsOpen = false, tvOn = true, lampOn = true;
+let seated = null, seatTransition = null;
 let pointer = null, hover = null, lastPointer = null, modalPreviousFocus;
 const keys = new Set(), raycaster = new T.Raycaster(), mouse = new T.Vector2();
 const motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,12 +46,12 @@ function enter(silent = false) {
 }
 function lookAt(point, immediate = false) {
   const dx = point[0] - camera.position.x, dz = point[2] - camera.position.z;
-  destinationYaw = Math.atan2(-dx, -dz); destinationPitch = Math.atan2(point[1] - EYE_HEIGHT, Math.hypot(dx, dz));
+  destinationYaw = Math.atan2(-dx, -dz); destinationPitch = Math.atan2(point[1] - camera.position.y, Math.hypot(dx, dz));
   if (immediate) { yaw = destinationYaw; pitch = destinationPitch; destinationYaw = destinationPitch = undefined; }
 }
 function navigate(id) {
   if (!camera) return;
-  enter(true); closeDetail(); clearHover();
+  enter(true); closeDetail(); standUp(); clearHover();
   const view = VIEWS[id];
   const route = findPath(camera.position, { x: view.x, z: view.z });
   if (!route) { toast('There is furniture in the way. Try another spot.'); return; }
@@ -61,6 +62,37 @@ function navigate(id) {
   if (motionReduced) { camera.position.x = view.x; camera.position.z = view.z; path = []; lookAt(view.look, true); }
   else toast(`On your way to ${view.title.toLowerCase()}. Take your time.`);
 }
+function standUp() {
+  if (!seated) return;
+  const saved = seated.standing;
+  let spot = { x: saved[0], z: saved[2] };
+  if (!canWalk(spot.x, spot.z)) {
+    const candidates = [];
+    for (let x = -3.4; x <= 3.4; x += .2) for (let z = -3.3; z <= 3.3; z += .2) if (canWalk(x, z)) candidates.push({ x, z });
+    spot = candidates.sort((a,b)=>Math.hypot(a.x-saved[0],a.z-saved[2])-Math.hypot(b.x-saved[0],b.z-saved[2]))[0] || VIEWS.room;
+  }
+  room.interactives.get(seated.id).userData.occupied = false;
+  seated = seatTransition = null; camera.position.set(spot.x, EYE_HEIGHT, spot.z);
+  destinationYaw = destinationPitch = undefined; path = []; keys.clear();
+  $('#stand-up').hidden = true;
+}
+function sitOn(id) {
+  if (seated?.id === id) return;
+  closeDetail(); standUp(); mover.end(); clearHover(); keys.clear(); path = [];
+  const object = room.interactives.get(id);
+  const target = object.localToWorld(new T.Vector3(...(id === 'bed' ? [.45,1.4,1.12] : [0,1.32,.1])));
+  const look = id === 'bed' ? object.localToWorld(new T.Vector3(.02,.8,.2)) : room.interactives.get('laptop').getWorldPosition(new T.Vector3()).add(new T.Vector3(0,.12,0));
+  seated = { id, standing: camera.position.toArray(), eyeHeight: target.y };
+  object.userData.occupied = true;
+  const dx=look.x-target.x, dz=look.z-target.z, targetYaw=Math.atan2(-dx,-dz);
+  const turn=Math.atan2(Math.sin(targetYaw-yaw),Math.cos(targetYaw-yaw));
+  seatTransition = { from: camera.position.clone(), to: target, yaw, turn, pitch, targetPitch: Math.atan2(look.y-target.y,Math.hypot(dx,dz)), elapsed:0 };
+  destinationYaw = destinationPitch = undefined; activeView = null; room.destination.visible = false;
+  document.querySelectorAll('[data-view]').forEach(button=>{button.classList.remove('active');button.setAttribute('aria-pressed','false');});
+  $('#stand-up').hidden = false; canvas.focus({preventScroll:true});
+  if (motionReduced) { camera.position.copy(target); yaw += turn; pitch=seatTransition.targetPitch; seatTransition=null; }
+}
+$('#stand-up').addEventListener('click',()=>{standUp();canvas.focus({preventScroll:true});});
 function showDetail(tag, title, content) {
   if (photoMode) setPhotoMode(false);
   path = []; keys.clear(); room.destination.visible = false; hover = null;
@@ -96,14 +128,13 @@ function openObject(id) {
   enter(true);
   if (exploration?.open(id)) return;
   if (id === 'door') { showDetail('HER LITTLE WORLD', 'A door to another Saturday.', '<p>This was where Mom listened to music, covered the walls with her favorites, and dreamed about the world outside.</p>'); return; }
-  if (id === 'swivelChair') { room.afternoonProps.spinChair(); toast('Round and round!'); return; }
+  if (id === 'swivelChair' || id === 'bed') { sitOn(id); return; }
   const object = room.interactives.get(id), exhibit = object?.userData.exhibit;
   if (exhibit) { showDetail('A LITTLE PIECE OF HER WORLD', exhibit.title, `<div class="exhibit-preview">${exhibitPreview(object)}</div><p>${exhibit.story}</p>`); return; }
   if (id === 'wardrobeCurtain') { room.wardrobe.toggle(); return; }
   if (id === 'wardrobe') { if (!room.wardrobe.open) room.wardrobe.toggle(); return; }
   if (object?.userData.decorPhoto) { const photo = object.userData.decorPhoto; showDetail('ON MOM’S WALL', photo.caption, textureImage(photo.texture, photo.caption)); return; }
   const content = {
-    bed: () => showDetail('A SUNNY LITTLE CORNER', 'Just five more minutes.', '<p>Pink pillows, a patterned quilt, and a magazine you left halfway through. There is no hurry today. Stay in the sunshine a little longer.</p><button class="detail-action" data-action="blinds">Raise / lower the blinds</button>'),
     posters: () => showDetail('ALL THE THINGS I LOVE', 'All my favorites, right here.', `${textureImage(room.refs.posters[0], 'Music poster from the room reference')}<p>Music, movies, and magazine cutouts. Whenever you find a new favorite, there is always a little space left on the wall.</p>`),
     summer: () => showDetail('2013, FOREVER', 'The beach, next time.', `${textureImage(room.refs.summer, 'Summer collage poster')}<p>Put the places you dream of on the wall. One sunny afternoon, you will actually go.</p>`),
     collection: () => showDetail('MY VERY IMPORTANT COLLECTION', 'A weekend on every shelf.', '<p>Color-coded DVDs, treasured CD cases, and little dolls. Rearranging them could easily take a whole afternoon.</p><div class="playlist"><div>Movies & shows <span>ON REPEAT</span></div><div>CDs & players <span>MY FAVORITES</span></div><div>Dolls & keepsakes <span>KEEP FOREVER</span></div></div>'),
@@ -117,7 +148,7 @@ function openObject(id) {
 }
 function toggleBlinds() { blindsOpen = !blindsOpen; toast(blindsOpen ? 'Blinds up. What a lovely day.' : 'A little softer light.'); }
 function showLaptop(selectedId) { showDetail('SUMMER / 2016', 'Mom’s computer', gameDesktop(room.refs, selectedId)); }
-function help() { showDetail('MAKE YOURSELF AT HOME', 'Room controls', '<ul><li>WASD: walk around</li><li>Drag empty space to look around</li><li>Click objects to see what they do</li><li>Drag objects to move them</li><li>Click the floor to walk there</li><li>The four small buttons on the right visit different corners</li><li>Esc: close a window or stop walking</li></ul><p>There is no checklist, timer, or order to follow.</p>'); }
+function help() { showDetail('MAKE YOURSELF AT HOME', 'Room controls', '<ul><li>WASD: walk around</li><li>Drag empty space to look around</li><li>Click objects to see what they do</li><li>Click the desk chair or bed to sit down</li><li>Stand up: use the button, WASD, or click the floor</li><li>Drag small objects to move them; the bed stays in place</li><li>Click the floor to walk there</li><li>The four small buttons on the right visit different corners</li><li>Esc: close a window or stop walking</li></ul><p>There is no checklist, timer, or order to follow.</p>'); }
 async function capture() {
   if (!renderer || capturing) return;
   capturing = true;
@@ -196,7 +227,7 @@ window.addEventListener('keydown', event => {
     }
     return;
   }
-  if (event.key === 'Escape') { closeDetail(); if (photoMode) setPhotoMode(false); pointer = null; mover?.end(); path = []; keys.clear(); if (room) room.destination.visible = false; }
+  if (event.key === 'Escape') { const hadDetail = !$('#modal-backdrop').hidden; closeDetail(); if (!hadDetail) standUp(); if (photoMode) setPhotoMode(false); pointer = null; mover?.end(); path = []; keys.clear(); if (room) room.destination.visible = false; }
   if (photoMode && event.code === 'Space') { event.preventDefault(); capture(); return; }
   if (!$('#modal-backdrop').hidden) {
     if (event.key === 'Tab') {
@@ -208,7 +239,7 @@ window.addEventListener('keydown', event => {
     return;
   }
   if (/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(event.code) && !['INPUT', 'TEXTAREA', 'BUTTON', 'A'].includes(document.activeElement.tagName)) {
-    event.preventDefault(); enter(true); path = []; destinationYaw = destinationPitch = undefined; keys.add(event.code);
+    event.preventDefault(); enter(true); if (/^(Key[WASD]|Arrow(Up|Down))$/.test(event.code)) standUp(); path = []; destinationYaw = destinationPitch = undefined; keys.add(event.code);
   }
 });
 window.addEventListener('keyup', event => keys.delete(event.code)); window.addEventListener('blur', () => { keys.clear(); pointer = null; mover?.end(); });
@@ -253,6 +284,7 @@ canvas.addEventListener('pointerup', event => {
   const item = interactionFor(hit.object);
   if (item) { openObject(item.id); return; }
   if (hit.object === room.floor) {
+    standUp();
     const route = findPath(camera.position, hit.point);
     if (route) { path = route; activeView = null; destinationYaw = destinationPitch = undefined; document.querySelectorAll('[data-view]').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); }); }
   }
@@ -261,7 +293,7 @@ canvas.addEventListener('pointercancel', () => { pointer = null; mover?.end(); c
 canvas.addEventListener('pointerleave', clearHover);
 canvas.addEventListener('wheel', event => {
   event.preventDefault(); if (!entered || !camera || !$('#modal-backdrop').hidden) return;
-  enter(true); path = []; destinationYaw = destinationPitch = undefined;
+  enter(true); standUp(); path = []; destinationYaw = destinationPitch = undefined;
   const amount = T.MathUtils.clamp(event.deltaY * -.002, -.4, .4);
   const next = moveWithCollision(camera.position, -Math.sin(yaw) * amount, -Math.cos(yaw) * amount); camera.position.x = next.x; camera.position.z = next.z;
 }, { passive: false });
@@ -290,7 +322,13 @@ async function boot() {
       const dt = Math.min((now - lastTime) / 1000, .04); lastTime = now;
       if (document.hidden) return;
       walking = false;
-      if (entered && $('#modal-backdrop').hidden && !mover.active) {
+      if (seatTransition) {
+        const transition=seatTransition; transition.elapsed=Math.min(1,transition.elapsed+dt/.7);
+        const t=transition.elapsed*transition.elapsed*(3-2*transition.elapsed);
+        camera.position.lerpVectors(transition.from,transition.to,t); yaw=transition.yaw+transition.turn*t; pitch=transition.pitch+(transition.targetPitch-transition.pitch)*t;
+        if(transition.elapsed===1)seatTransition=null;
+      }
+      if (entered && $('#modal-backdrop').hidden && !mover.active && !seatTransition) {
         if (keys.has('ArrowLeft')) yaw += dt * 1.1;
         if (keys.has('ArrowRight')) yaw -= dt * 1.1;
         const forward = Number(keys.has('KeyW') || keys.has('ArrowUp')) - Number(keys.has('KeyS') || keys.has('ArrowDown'));
@@ -311,7 +349,7 @@ async function boot() {
           if (Math.abs(delta) < .001 && Math.abs(destinationPitch - pitch) < .001) destinationYaw = destinationPitch = undefined;
         }
       }
-      camera.position.y = EYE_HEIGHT + (walking && !motionReduced ? Math.sin(now * .009) * .007 : 0);
+      if (!seatTransition) camera.position.y = (seated?.eyeHeight || EYE_HEIGHT) + (walking && !motionReduced ? Math.sin(now * .009) * .007 : 0);
       camera.rotation.set(pitch, yaw, 0, 'YXZ'); room.animate(now / 1000, blindsOpen);
       if (room.destination.visible) room.destination.scale.setScalar(1 + Math.sin(now * .004) * .07);
       const mapX = 10 + (camera.position.x + 3.8) / 7.6 * 160, mapY = 10 + (camera.position.z + 3.7) / 7.4 * 160;
@@ -320,7 +358,7 @@ async function boot() {
     });
     // Read-only scene diagnostics for local QA; omitted from production builds.
     if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__roomDebug = {
-      snapshot: () => ({ ready: true, position: camera.position.toArray(), yaw, pitch, pathLength: path.length, canWalk: canWalk(camera.position.x, camera.position.z), blindsOpen, wardrobeOpen: room.wardrobe.open, tvOn, entered, photoMode, chairRotation: room.afternoonProps.chairRotation, exploring: { song: exploration.state.song, packed: exploration.state.packed, photoCount: exploration.state.photoCount, headphonesOn: exploration.state.headphonesOn }, storyPage: onboarding.page, dragging: mover.active?.id || null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
+      snapshot: () => ({ ready: true, position: camera.position.toArray(), yaw, pitch, pathLength: path.length, canWalk: canWalk(camera.position.x, camera.position.z), seated: seated?.id || null, seatTransition: !!seatTransition, blindsOpen, wardrobeOpen: room.wardrobe.open, tvOn, entered, photoMode, chairRotation: room.afternoonProps.chairRotation, exploring: { song: exploration.state.song, packed: exploration.state.packed, photoCount: exploration.state.photoCount, headphonesOn: exploration.state.headphonesOn }, storyPage: onboarding.page, dragging: mover.active?.id || null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
       objects: () => [...room.interactives].map(([id, object]) => { const box = new T.Box3().setFromObject(object), anchor = object.userData.pickAnchor ? object.localToWorld(object.userData.pickAnchor.clone()) : object.userData.pickAtOrigin ? object.getWorldPosition(new T.Vector3()) : box.getCenter(new T.Vector3()), point = anchor.project(camera); return { id, x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight, visible: effectivelyVisible(object) && point.z > -1 && point.z < 1 }; }),
       floorPoint: (x, z) => { const point = new T.Vector3(x, .01, z).project(camera); return { x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight }; },
       objectPositions: () => [...room.interactives].map(([id, object]) => ({ id, world: object.getWorldPosition(new T.Vector3()).toArray() })),

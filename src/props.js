@@ -90,8 +90,8 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
     packed.position.set((i % 3 - 1) * .12, .61, i < 3 ? -.055 : .065); packed.rotation.set(0, (i - 2) * .07, (i % 2 - .5) * .1); packed.scale.setScalar(.42); packed.visible = false; bag.add(packed); packedObjects.set(id, packed);
   });
 
-  // A swivel chair faces the desk. Its upper half turns while the caster base stays put.
-  const swivelChair = interactive(group(scene), 'swivelChair', 'Desk chair · Give it a little spin'); swivelChair.position.set(-2.23, 0, 1.94);
+  // A swivel chair faces the desk. The kid can sit here to explore the desktop.
+  const swivelChair = interactive(group(scene), 'swivelChair', 'Desk chair · Sit at the desk'); swivelChair.position.set(-2.23, 0, 1.94);
   cylinder(.035, .06, .45, 0, .28, 0, silver, swivelChair);
   for (let i = 0; i < 5; i++) {
     const a = i * Math.PI * .4, x = Math.cos(a) * .39, z = Math.sin(a) * .39;
@@ -104,8 +104,8 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
   for (const x of [-.19, .19]) tube([[x, .53, -.12], [x, .74, -.28], [x, .94, -.28]], .016, silver, seat);
   for (const x of [-.31, .31]) { tube([[x, .53, -.08], [x, .73, -.08], [x, .73, .12]], .016, silver, seat); box(.07, .04, .27, x, .75, .03, barbie, seat, .02); }
 
-  let chairAngle = .18, zipped = false, lastSong;
-  seat.rotation.y = chairAngle;
+  let zipped = false, lastSong;
+  seat.rotation.y = 0;
   return {
     get chairRotation() { return seat.rotation.y; },
     setPacking(state) {
@@ -117,7 +117,6 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
       }
 
     },
-    spinChair() { chairAngle += Math.PI * 1.5; },
-    animate() { seat.rotation.y += (chairAngle - seat.rotation.y) * .045; flap.rotation.x += ((zipped ? 0 : -.9) - flap.rotation.x) * .08; },
+    animate() { flap.rotation.x += ((zipped ? 0 : -.9) - flap.rotation.x) * .08; },
   };
 }
