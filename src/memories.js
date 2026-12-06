@@ -25,4 +25,4 @@ export const ITEMS = [
   { id: 'camera', name: 'Camera', location: 'On the desk' },
 ];
 
-export function freshExploration() { return { song: null, headphonesOn: false, volume: .55, photo: null, photoCount: 0, packed: [], closed: false }; }
+export function freshExploration() { return { song: null, headphonesOn: false, volume: .55, packed: [], closed: false }; }

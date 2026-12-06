@@ -183,9 +183,11 @@ export function labelTexture(title, subtitle, background = '#d88fa9', foreground
 export async function loadReferenceTextures() {
   const load = (name) => new Promise((resolve, reject) => {
     const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error(`Could not load reference asset ${name}`));
-    image.src = new URL(`../references/${name}.jpg`, import.meta.url).href;
+    image.src = new URL(`../references/${name.includes('.')?name:name+'.jpg'}`, import.meta.url).href;
   });
   const [room, collection, tv, summer, tvStage, ...newImages] = await Promise.all(['room', 'collection', 'tv', 'summer', 'tv-stage', 'pop-justin-1', 'pop-justin-2', 'pop-justin-3', 'pop-justin-4', 'pop-selena-1', 'pop-selena-2', 'pop-selena-3', 'tumblr-collage', 'games-collage'].map(load));
+  const flippedImage=await load('flipped-cover.png');
+  const flippedCover=canvasTexture(512,768,(ctx,w,h)=>ctx.drawImage(flippedImage,0,0,w,h));
   const crop = (image, x, y, w, h) => canvasTexture(512, Math.round(512 * h / w), (ctx, cw, ch) => ctx.drawImage(image, x, y, w, h, 0, 0, cw, ch));
   // Only the photographed artwork is projected into the room, not the surrounding phone UI.
   const posters = [
@@ -208,7 +210,7 @@ export async function loadReferenceTextures() {
     c.textAlign='center'; c.font='43px DotGothic16'; c.fillStyle='#fff8ef'; c.fillText('hello, weekend!',675,260); c.font='20px DotGothic16'; c.fillText('SUMMER / 2016',675,300);
     GAMES.forEach((game,i)=>{const x=45+(i%2)*194,y=70+Math.floor(i/2)*230; c.fillStyle='#fff5ea'; c.fillRect(x-5,y-5,138,138); c.drawImage(gameIcons[game.id].image,x,y,128,128); c.fillStyle='#594562'; c.font='21px DotGothic16'; c.fillText(game.title,x+64,y+163);});
   });
-  return { posters, popPhotos, tumblrPhotos, gameIcons, laptopDesktop, tvStage: canvasTexture(1024,576,(ctx,w,h)=>ctx.drawImage(tvStage,0,0,w,h)), summer: crop(summer, 0, 518, 1040, 1198), tv: crop(tv, 785, 414, 255, 355),
+  return { flippedCover, posters, popPhotos, tumblrPhotos, gameIcons, laptopDesktop, tvStage: canvasTexture(1024,576,(ctx,w,h)=>ctx.drawImage(tvStage,0,0,w,h)), summer: crop(summer, 0, 518, 1040, 1198), tv: crop(tv, 785, 414, 255, 355),
     cd: crop(collection, 535, 919, 110, 111), room, collection };
 }
 

@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createInteractiveProps } from './props.js';
 import { quiltGeometry } from './quilt.js';
 import { createWallDecor } from './wall-decor.js';
+import { createBedside } from './bedside.js';
 import { createDeskDetails } from './desk-details.js';
 import { createWardrobe } from './wardrobe.js';
 import { random, noiseTexture, woodFloorTextures, crochetRugTextures, duvetTexture, knitTexture, flowerTexture, labelTexture, outsideTexture } from './textures.js';
@@ -135,8 +136,9 @@ export function createRoom(renderer, refs) {
   const pillow1 = box(.8, .66, .23, -.45, 1.01, -1.22, mat('#fff', { map: knitTexture(), bumpMap: knitTexture(), bumpScale: .015 }), bed, .105); pillow1.rotation.set(-.23, -.05, -.12);
   const pillow2 = box(.7, .7, .24, .31, 1.02, -1.3, mat('#fff', { map: flowerTexture(), roughness: 1 }), bed, .11); pillow2.rotation.set(-.2, .08, .16);
   const pillow3 = box(.39, .15, .35, -.66, .78, -.68, mat('#b9bc78'), bed, .07); pillow3.rotation.y = -.4;
-  const magazine = group(bed); magazine.position.set(-.3, .775, .95); magazine.rotation.set(-PI / 2, 0, -.18);
-  picture(labelTexture('SUMMER\nPLAYLIST', 'THE BEST DAYS ARE STILL AHEAD', '#9c6889'), .48, .64, 0, 0, 0, 0, magazine);
+  const flippedBook = interactive(group(bed),'flippedBook','Flipped · A book she loved'); flippedBook.position.set(-.3,.795,.95); flippedBook.rotation.set(-PI/2,0,-.18); flippedBook.userData.loose=true; flippedBook.userData.pickAtOrigin=true;
+  box(.44,.66,.034,0,0,0,mat('#e4d1a1'),flippedBook,.006);box(.423,.64,.025,.004,0,.009,mat('#f1e6cf'),flippedBook,.003);
+  picture(refs.flippedCover,.44,.66,0,0,.025,0,flippedBook);
   contactShadow(2.4, 4.1, -2.5, -1.52, .25, .025);
 
   // Dense, slightly irregular poster wall, borrowed from the supplied visual references.
@@ -285,9 +287,7 @@ export function createRoom(renderer, refs) {
   contactShadow(1.65, 1.65, -.08, .43, .2);
 
   // Bedside drawers and glowing flower wall light.
-  const bedside = group(); bedside.position.set(-3.03, 0, 1.04);
-  box(.7, .65, .65, 0, .33, 0, barbie, bedside, .025);
-  for (let i = 0; i < 2; i++) { box(.61, .25, .03, 0, .19 + i * .29, .34, barbie, bedside, .008); sphere(.022, 0, .19 + i * .29, .365, silver, bedside); }
+  const bedsideDetails=createBedside({group,box,sphere,cylinder,tube,interactive,mat,barbie,silver,quiltMap});
   const flowerLamp = interactive(group(), 'lamp', 'Flower lamp · A little pink light'); flowerLamp.position.set(-3.65, 2.53, 1.51); flowerLamp.rotation.y = PI / 2;
   const glowMat = mat('#e7769c', { emissive: '#eb6e93', emissiveIntensity: .45, roughness: .45 });
   for (let i = 0; i < 5; i++) { const a = i * PI * .4; const petal = sphere(.15, Math.sin(a) * .2, Math.cos(a) * .2, 0, glowMat, flowerLamp, [.75, 1.45, .4]); petal.rotation.z = -a; }
@@ -330,12 +330,12 @@ export function createRoom(renderer, refs) {
   const destination = mesh(new T.RingGeometry(.12, .14, 40), new T.MeshBasicMaterial({ color: '#fff3dc', transparent: true, opacity: .7, side: T.DoubleSide, depthWrite: false }), 0, .018, 0, scene, false);
   destination.rotation.x = -PI / 2; destination.visible = false;
 
-  return { scene, floor, interactives, destination, screenMaterial, tvTexture, blinds, wardrobe, sun, flowerLight, glowMat, envTarget, afternoonProps, deskDetails,
+  return { scene, floor, interactives, destination, screenMaterial, tvTexture, blinds, wardrobe, sun, flowerLight, glowMat, envTarget, afternoonProps, deskDetails, bedsideDetails,
     animate(time, blindsOpen) {
       dust.rotation.y = Math.sin(time * .025) * .03;
       afternoonProps.animate();
       wardrobe.animate();
-      deskDetails.animate(time);
+      deskDetails.animate(time); bedsideDetails.animate(time);
       blinds.children.forEach((slat, i) => { const goal = blindsOpen ? 3.13 - (27 - i) * .019 : slat.userData.originalY; slat.position.y = T.MathUtils.lerp(slat.position.y, goal, .065); });
     },
   };
