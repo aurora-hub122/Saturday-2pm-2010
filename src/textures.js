@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GAMES } from './games.js';
 
 let seed = 21;
 export function random() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
@@ -184,7 +185,7 @@ export async function loadReferenceTextures() {
     const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error(`Could not load reference asset ${name}`));
     image.src = new URL(`../references/${name}.jpg`, import.meta.url).href;
   });
-  const [room, collection, tv, summer, loveStory, tvStage] = await Promise.all(['room', 'collection', 'tv', 'summer', 'love-story', 'tv-stage'].map(load));
+  const [room, collection, tv, summer, tvStage, ...newImages] = await Promise.all(['room', 'collection', 'tv', 'summer', 'tv-stage', 'pop-justin-1', 'pop-justin-2', 'pop-justin-3', 'pop-justin-4', 'pop-selena-1', 'pop-selena-2', 'pop-selena-3', 'tumblr-collage', 'games-collage'].map(load));
   const crop = (image, x, y, w, h) => canvasTexture(512, Math.round(512 * h / w), (ctx, cw, ch) => ctx.drawImage(image, x, y, w, h, 0, 0, cw, ch));
   // Only the photographed artwork is projected into the room, not the surrounding phone UI.
   const posters = [
@@ -194,15 +195,20 @@ export async function loadReferenceTextures() {
     crop(room, 444, 737, 72, 189), crop(room, 264, 658, 88, 133),
     crop(collection, 379, 602, 239, 374),
   ];
-  // The supplied MV still has pillarboxing; sample only its picture area.
-  const musicVideo = canvasTexture(1024, 576, (ctx, w, h) => ctx.drawImage(loveStory, 198, 0, loveStory.width - 396, loveStory.height - 4, 0, 0, w, h));
-  const laptopVideo = canvasTexture(1024, 606, (ctx, w, h) => {
-    ctx.drawImage(musicVideo.image, 0, 0, w, 576);
-    ctx.fillStyle = '#edc9d9'; ctx.fillRect(0, 576, w, 30);
-    ctx.fillStyle = '#755169'; ctx.font = '16px DotGothic16'; ctx.fillText('▶  Taylor Swift · Love Story', 22, 597);
-    ctx.fillStyle = '#b27093'; ctx.fillRect(440, 589, 540, 3);
+  const [j1,j2,j3,j4,s1,s2,s3,tumblr,games] = newImages;
+  const popPhotos = [crop(j1,0,735,1206,1150), crop(j2,0,553,1206,1517), crop(j3,0,728,1206,1168), crop(j4,0,726,1206,1171), crop(s1,0,507,603,803), crop(s1,603,507,603,803), crop(s2,0,447,1206,1730), crop(s3,0,405,1206,1812)];
+  // Pick picture-only regions, avoiding captions, counters and social-app controls.
+  const tumblrPhotos = [crop(tumblr,25,535,550,530), crop(tumblr,625,535,440,530), crop(tumblr,25,1190,550,500), crop(tumblr,625,1180,430,500)];
+  const iconRects = [[20,530,560,540],[635,545,430,430],[40,1170,520,520],[650,1190,410,410]];
+  const gameIcons = Object.fromEntries(GAMES.map((game,i)=>[game.id,crop(games,...iconRects[i])]));
+  const laptopDesktop = canvasTexture(1024,606,(c,w,h)=>{
+    const gradient=c.createLinearGradient(0,0,w,h); gradient.addColorStop(0,'#e8bfda'); gradient.addColorStop(.5,'#cac6ed'); gradient.addColorStop(1,'#acd8d4'); c.fillStyle=gradient; c.fillRect(0,0,w,h);
+    c.fillStyle='#fff7ea99'; c.fillRect(0,0,w,34); c.fillRect(0,h-38,w,38);
+    c.fillStyle='#66516f'; c.font='20px DotGothic16'; c.fillText('✿ Mom’s computer',20,25); c.fillText('Saturday · 14:00',810,25); c.fillText('✿ Start     My games',20,h-12);
+    c.textAlign='center'; c.font='43px DotGothic16'; c.fillStyle='#fff8ef'; c.fillText('hello, weekend!',675,260); c.font='20px DotGothic16'; c.fillText('SUMMER / 2016',675,300);
+    GAMES.forEach((game,i)=>{const x=45+(i%2)*194,y=70+Math.floor(i/2)*230; c.fillStyle='#fff5ea'; c.fillRect(x-5,y-5,138,138); c.drawImage(gameIcons[game.id].image,x,y,128,128); c.fillStyle='#594562'; c.font='21px DotGothic16'; c.fillText(game.title,x+64,y+163);});
   });
-  return { posters, musicVideo, laptopVideo, tvStage: canvasTexture(1024,576,(ctx,w,h)=>ctx.drawImage(tvStage,0,0,w,h)), summer: crop(summer, 0, 518, 1040, 1198), tv: crop(tv, 785, 414, 255, 355),
+  return { posters, popPhotos, tumblrPhotos, gameIcons, laptopDesktop, tvStage: canvasTexture(1024,576,(ctx,w,h)=>ctx.drawImage(tvStage,0,0,w,h)), summer: crop(summer, 0, 518, 1040, 1198), tv: crop(tv, 785, 414, 255, 355),
     cd: crop(collection, 535, 919, 110, 111), room, collection };
 }
 

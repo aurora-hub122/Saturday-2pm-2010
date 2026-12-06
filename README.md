@@ -12,6 +12,8 @@ Inside the room, the camera sits at 1.12 scene units for a kid’s eye view. Pal
 
 There are no object glows, hover hints, guide buttons, progress counters or to-do lists. Clicking objects opens their memories or controls. Music, headphones, mall floors, city lines, old messages, photos and packing are independent, optional interactions. The schoolbag accepts any of its six objects immediately, and you can take them out or close and reopen it. Mom’s phone shows a saved conversation rather than asking the child to reply to a friend.
 
+A softly glowing rainbow string-light loop follows the upper edges of all four walls. Colorful magazine-style English letters sit near the door and flower lamp. Justin Bieber and Selena Gomez clippings alternate across the wall opposite the window, with smaller photos and Tumblr-style prints continuing around the other walls. Only the picture regions of the supplied screenshots are used; phone controls and black margins are excluded. Each new photo can be clicked for a closer look or dragged along its wall.
+
 ## Controls
 
 | Input | Action |
@@ -27,7 +29,7 @@ There are no object glows, hover hints, guide buttons, progress counters or to-d
 
 Small objects can move between the bed, desk and floor. Movable furniture updates its walking collision and cannot be placed over the viewer or other furniture. Wall artwork stays on its wall. The window, door and wall-mounted flower lamp stay attached and retain their click actions. Click the window to raise or lower its blinds, including when the window is fully open. Dolls, CD cases, frames and other small cabinet objects can be selected and moved independently of their cabinets. The wardrobe has a sliding two-panel fabric curtain. Click its fabric to open or close it. Inside are distinct sundress, camisole, denim shorts, long party dress and T-shirt models, plus a schoolbag, shoulder bag and tote on the lower shelf. Each item opens a close-up rendered from its actual 3D model. The pink TV displays the supplied AGT stage screenshot and can be switched on or off.
 
-The camera photographs the virtual room; it does not request the device camera. The laptop uses a cropped Love Story still and loads the official YouTube video only when Play is clicked; closing its window stops playback.
+The camera photographs the virtual room; it does not request the device camera. The laptop displays a pastel computer desktop with four illustrated icons: Temple Run, Jetpack Joyride, Fruit Ninja and Subway Surfers. Click the laptop, then any icon to open an English introduction. Close the introduction or use Back to desktop to browse the other games. These are memories of the games, rather than playable copies. No external video or game service is loaded.
 
 All changes live only in the current page. Refreshing restores the room and restarts the storybook. There is no MediaPipe integration in this version.
 
@@ -48,9 +50,11 @@ Open the printed local URL. Source changes reload the preview automatically.
 npm test
 npm run build
 npm run test:browser
+npm run test:wardrobe
+npm run test:games
 ~~~
 
-Browser checks use an installed Chromium browser. Set CHROME_PATH if necessary. Checks cover story paging and back navigation, keyboard focus, kid height, the absence of hints and tasks, optional object interactions, real prop dragging, photography, walking, fresh reloads and 320px / 390px mobile controls. Unit checks cover walking collision, furniture collision updates and stable dragging above a child’s eye line. Temporary screenshots are written to the ignored artifacts directory.
+Browser checks use an installed Chromium browser. Set CHROME_PATH if necessary. Checks cover story paging and back navigation, keyboard focus, kid height, the absence of hints and tasks, optional object interactions, real prop dragging, photography, walking, fresh reloads and 320px / 390px mobile controls. Unit checks cover walking collision, furniture collision updates and stable dragging above a child’s eye line. Additional checks cover the curtain, individual shelf and wardrobe objects, all four game introductions, keyboard return to the desktop, new wall-photo dragging, and narrow-screen game windows. Temporary screenshots are written to the ignored artifacts directory.
 
 GitHub Pages builds and publishes changes to main through the repository’s Actions workflow.
 
@@ -61,6 +65,8 @@ GitHub Pages builds and publishes changes to main through the repository’s Act
 - src/exploration.js: independent object memories and controls.
 - src/object-drag.js: prop and furniture movement with surface placement and collision updates.
 - src/memories.js: music, mall places, objects and fresh in-memory state.
+- src/games.js and src/games.css: the computer desktop and four game introductions.
+- src/wall-decor.js: perimeter string lights, magazine lettering and movable wall prints.
 - src/wardrobe.js: curtain animation and individually clickable clothing and bags.
 - src/room.js and src/props.js: the bedroom and its physical objects.
 - src/navigation.js: walking bounds and furniture collision.

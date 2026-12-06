@@ -3,6 +3,7 @@ import { loadReferenceTextures } from './textures.js';
 import { createRoom } from './room.js';
 import { canWalk, moveWithCollision, findPath } from './navigation.js';
 import { Exploration } from './exploration.js';
+import { gameDesktop } from './games.js';
 import { ObjectDrag } from './object-drag.js';
 import { createOnboarding } from './onboarding.js';
 
@@ -69,7 +70,6 @@ function showDetail(tag, title, content) {
 }
 function closeDetail() {
   if ($('#modal-backdrop').hidden) return;
-  if ($('#mv-stage')) $('#detail-content').replaceChildren();
   $('#modal-backdrop').hidden = true;
   if (exploration) exploration.active = null;
   (modalPreviousFocus?.isConnected && modalPreviousFocus.offsetParent !== null ? modalPreviousFocus : canvas).focus({ preventScroll: true });
@@ -101,6 +101,7 @@ function openObject(id) {
   if (exhibit) { showDetail('A LITTLE PIECE OF HER WORLD', exhibit.title, `<div class="exhibit-preview">${exhibitPreview(object)}</div><p>${exhibit.story}</p>`); return; }
   if (id === 'wardrobeCurtain') { room.wardrobe.toggle(); return; }
   if (id === 'wardrobe') { if (!room.wardrobe.open) room.wardrobe.toggle(); return; }
+  if (object?.userData.decorPhoto) { const photo = object.userData.decorPhoto; showDetail('ON MOM’S WALL', photo.caption, textureImage(photo.texture, photo.caption)); return; }
   const content = {
     bed: () => showDetail('A SUNNY LITTLE CORNER', 'Just five more minutes.', '<p>Pink pillows, a patterned quilt, and a magazine you left halfway through. There is no hurry today. Stay in the sunshine a little longer.</p><button class="detail-action" data-action="blinds">Raise / lower the blinds</button>'),
     posters: () => showDetail('ALL THE THINGS I LOVE', 'All my favorites, right here.', `${textureImage(room.refs.posters[0], 'Music poster from the room reference')}<p>Music, movies, and magazine cutouts. Whenever you find a new favorite, there is always a little space left on the wall.</p>`),
@@ -110,11 +111,12 @@ function openObject(id) {
     chair: () => showDetail('THE BEST SEAT IN THE ROOM', 'Saved you a seat.', '<p>An inflatable armchair, a purple throw, and a flower pillow. Put your headphones on. You could stay here for hours.</p><button class="detail-action" data-action="ambience">Toggle ambient sound</button>'),
     lamp: () => { lampOn = !lampOn; room.flowerLight.intensity = lampOn ? .7 : 0; room.glowMat.emissiveIntensity = lampOn ? .45 : 0; toast(lampOn ? 'The flower lamp is on. A little pink sunshine.' : 'Let the sunshine do its thing.'); },
     window: () => toggleBlinds(),
-    laptop: () => showDetail('NOW PLAYING / AFTERNOON FAVORITES', 'Taylor Swift · Love Story', `<div class="mv-player"><div class="mv-toolbar"><span>Saturday video club</span><span>♡ Favorites</span></div><div id="mv-stage" class="mv-stage">${textureImage(room.refs.musicVideo, 'Taylor Swift in the Love Story music video')}<button class="mv-play" data-action="music-video" aria-label="Play Taylor Swift Love Story music video">▶<span>Play music video</span></button></div><div class="mv-caption"><strong>Love Story</strong><span>Taylor Swift · Official music video</span></div></div><p>One of the music videos Mom used to watch again and again.</p><a class="task-secondary official-link" href="https://www.youtube.com/watch?v=8xg3vE8Ie_E" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>`),
+    laptop: () => showLaptop(),
   };
   content[id]?.();
 }
 function toggleBlinds() { blindsOpen = !blindsOpen; toast(blindsOpen ? 'Blinds up. What a lovely day.' : 'A little softer light.'); }
+function showLaptop(selectedId) { showDetail('SUMMER / 2016', 'Mom’s computer', gameDesktop(room.refs, selectedId)); }
 function help() { showDetail('MAKE YOURSELF AT HOME', 'Room controls', '<ul><li>WASD: walk around</li><li>Drag empty space to look around</li><li>Click objects to see what they do</li><li>Drag objects to move them</li><li>Click the floor to walk there</li><li>The four small buttons on the right visit different corners</li><li>Esc: close a window or stop walking</li></ul><p>There is no checklist, timer, or order to follow.</p>'); }
 async function capture() {
   if (!renderer || capturing) return;
@@ -173,14 +175,12 @@ document.querySelectorAll('[data-view]').forEach(button => button.addEventListen
 $('#close-detail').addEventListener('click', closeDetail);
 $('#modal-backdrop').addEventListener('click', event => { if (event.target === event.currentTarget) closeDetail(); });
 $('#detail-content').addEventListener('click', event => {
+  const game = event.target.closest('[data-game]')?.dataset.game;
+  if (game) { showLaptop(game === 'desktop' ? null : game); (game === 'desktop' ? document.querySelector('.desktop-icon') : document.querySelector('.game-window-bar button'))?.focus(); return; }
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (action === 'blinds') toggleBlinds();
   if (action === 'capture') capture();
   if (action === 'ambience') toggleSound();
-  if (action === 'music-video') {
-    $('#mv-stage').innerHTML = '<iframe title="Taylor Swift - Love Story official music video" src="https://www.youtube-nocookie.com/embed/8xg3vE8Ie_E?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
-    $('#mv-stage iframe').focus();
-  }
   if (action === 'tv') { tvOn = !tvOn; room.screenMaterial.map = tvOn ? room.tvTexture : null; room.screenMaterial.color.set(tvOn ? '#ffffff' : '#29242e'); room.screenMaterial.emissiveIntensity = tvOn ? .22 : 0; room.screenMaterial.needsUpdate = true; openObject('tv'); }
 });
 function toggleMap(value = $('#room-map').hidden) { $('#room-map').hidden = !value; $('#map-toggle').setAttribute('aria-expanded', String(value)); }

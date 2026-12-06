@@ -18,10 +18,10 @@ export class ObjectDrag {
     const world = object.getWorldPosition(new T.Vector3()), bounds = new T.Box3().setFromObject(object);
     const small = SMALL.has(id) || object.userData.loose === true;
     if (small) this.room.scene.attach(object);
-    const wall = WALL.has(id);
+    const wall = WALL.has(id) || object.userData.wall === true;
     // A raised laptop screen can sit above a child's eye line. A view-facing
     // plane prevents its drag from exploding near a horizontal ray's horizon.
-    const wallAxis = Math.abs(world.x) > 3.2 ? 'x' : 'z';
+    const wallAxis = object.userData.wallAxis || (Math.abs(world.x) > 3.2 ? 'x' : 'z');
     const normal = wall ? new T.Vector3(wallAxis === 'x' ? 1 : 0, 0, wallAxis === 'z' ? 1 : 0) : hit.y > this.camera.position.y - .14 ? this.camera.getWorldDirection(new T.Vector3()) : new T.Vector3(0, 1, 0);
     this.plane.setFromNormalAndCoplanarPoint(normal, hit);
     this.active = { id, object, start: world.clone(), hit: hit.clone(), bottom: world.y - bounds.min.y, wall, wallAxis, small };

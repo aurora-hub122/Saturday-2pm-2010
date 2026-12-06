@@ -2,6 +2,7 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createInteractiveProps } from './props.js';
+import { createWallDecor } from './wall-decor.js';
 import { createWardrobe } from './wardrobe.js';
 import { random, noiseTexture, woodFloorTextures, crochetRugTextures, duvetTexture, knitTexture, flowerTexture, labelTexture, outsideTexture } from './textures.js';
 
@@ -308,14 +309,14 @@ export function createRoom(renderer, refs) {
   for (const x of [-1.02, 1.02]) for (const z of [-.31, .31]) box(.065, .8, .065, x, .41, z, trim, desk);
   box(.61, .57, .7, .75, .5, 0, barbie, desk, .025);
   for (let i = 0; i < 3; i++) { box(.56, .15, .025, .75, .32 + i * .17, .365, barbie, desk, .008); box(.1, .012, .022, .75, .32 + i * .17, .385, silver, desk); }
-  const laptop = interactive(group(desk), 'laptop', 'Laptop · Taylor Swift music video'); laptop.position.set(-.1, .92, -.02);
+  const laptop = interactive(group(desk), 'laptop', 'Laptop · Mom’s game desktop'); laptop.position.set(-.1, .92, -.02);
   box(.65, .025, .44, 0, 0, 0, silver, laptop, .015);
   for (let row = 0; row < 5; row++) for (let col = 0; col < 11; col++) box(.043, .006, .03, -.26 + col * .052, .016, -.13 + row * .039, dark, laptop, .003);
   box(.17, .003, .08, 0, .016, .15, mat('#d0cecc'), laptop, .004);
   const display = group(laptop); display.position.set(0, .015, -.21); display.rotation.x = -.18;
   box(.66, .43, .025, 0, .215, 0, silver, display, .018);
-  const laptopScreen = plane(.6, .355, 0, .22, .019, new T.MeshBasicMaterial({ map: refs.laptopVideo, toneMapped: false }), display);
-  laptopScreen.name = 'laptop-video-screen';
+  const laptopScreen = plane(.6, .355, 0, .22, .019, new T.MeshBasicMaterial({ map: refs.laptopDesktop, toneMapped: false }), display);
+  laptopScreen.name = 'laptop-game-desktop';
   cylinder(.075, .055, .13, -1, .99, -.23, mat('#b2b58a'), desk);
   for (let i = 0; i < 6; i++) { const a = i * PI / 3; const leaf = sphere(.07, -1 + Math.cos(a) * .05, 1.13, -.23 + Math.sin(a) * .05, mat('#73956b'), desk, [.5, 1.8, .35]); leaf.rotation.z = Math.cos(a) * .5; }
   contactShadow(2.6, 1.3, -2.28, 3.13, .17);
@@ -328,10 +329,7 @@ export function createRoom(renderer, refs) {
   for (const x of [-.62, .62]) box(.07, 2.68, .13, x, 1.34, 0, trim, door);
   box(1.3, .07, .13, 0, 2.7, 0, trim, door);
   sphere(.045, -.43, 1.2, .09, mat('#a18a6c', { metalness: .7, roughness: .3 }), door);
-  const pinboard = group(); pinboard.position.set(-2.35, 2.1, 3.58); pinboard.rotation.y = PI;
-  box(1.42, .87, .025, 0, 0, 0, wood, pinboard);
-  const notes = [labelTexture('NEW\nOPENING', 'SUNNY PLAZA · THIS WEEKEND', '#df9baf'), labelTexture('meet me\nat three', 'DON’T FORGET YOUR CAMERA', '#efe2af'), refs.summer];
-  notes.forEach((tex, i) => { const note = picture(tex, .34, .43, -.47 + i * .47, .02 + (i % 2) * .09, .025, 0, pinboard); note.rotation.z = (i - 1) * .08; sphere(.014, 0, .2, .01, mat(palette[i]), note); });
+  createWallDecor({ scene, group, box, sphere, plane, tube, picture, interactive }, refs);
 
   // Sunlit floating dust, deliberately subtle.
   const dustGeometry = new T.BufferGeometry(); const dustPositions = new Float32Array(100 * 3);
