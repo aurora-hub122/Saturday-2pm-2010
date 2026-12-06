@@ -64,7 +64,7 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
   sphere(.011, 0, -.145, .014, trim, phone, [1, 1, .2]);
   box(.038, .005, .003, 0, .145, .015, dark, phone, .002);
 
-  const camera = register(desk, 'camera', 'Camera · Take your first photo', [.85, 1.005, .16]); camera.rotation.y = -.2;
+  const camera = register(desk, 'camera', 'Camera · Mom’s old photographs', [.85, 1.005, .16]); camera.rotation.y = -.2;
   box(.28, .17, .08, 0, 0, 0, silver, camera, .025);
   for (const [r, depth, z, material] of [[.06, .04, .055, silver], [.049, .008, .08, dark], [.032, .009, .086, mat('#587886', { metalness: .5, roughness: .1 })]]) { const lens = cylinder(r, r, depth, -.035, 0, z, material, camera); lens.rotation.x = Math.PI / 2; }
   box(.04, .02, .003, .085, .045, .042, trim, camera); cylinder(.018, .018, .012, .08, .09, 0, dark, camera);

@@ -200,7 +200,7 @@ async function toggleSound() {
   } catch { toast('Ambient sound is unavailable in this browser. You can keep exploring.'); }
 }
 
-$('#help').addEventListener('click', help); $('#capture').addEventListener('click', capture); $('#sound').addEventListener('click', toggleSound);
+$('#help').addEventListener('click', help); $('#capture').addEventListener('click', () => setPhotoMode(true)); $('#sound').addEventListener('click', toggleSound);
 $('#photo-shutter').addEventListener('click', capture); $('#cancel-photo').addEventListener('click', () => setPhotoMode(false));
 document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.view)));
 $('#close-detail').addEventListener('click', closeDetail);
@@ -314,7 +314,7 @@ async function boot() {
     camera = new T.PerspectiveCamera(66, innerWidth / innerHeight, .035, 60); camera.rotation.order = 'YXZ';
     camera.position.set(VIEWS.room.x, EYE_HEIGHT, VIEWS.room.z); lookAt(VIEWS.room.look, true); resize();
     mover = new ObjectDrag(room, camera);
-    exploration = new Exploration({ show: showDetail, onAudio: setListening, onCompose: () => setPhotoMode(true), onChange: state => room.afternoonProps.setPacking(state) });
+    exploration = new Exploration({ show: showDetail, onAudio: setListening, onChange: state => room.afternoonProps.setPacking(state) });
     $('#welcome').focus({ preventScroll: true });
     $('#loading').style.opacity = 0; setTimeout(() => $('#loading').hidden = true, 550);
     let lastTime = performance.now();
