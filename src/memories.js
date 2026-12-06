@@ -1,8 +1,8 @@
 export const SONGS = [
-  { id: 'balloon', title: 'Love Confession', artist: 'Jay Chou', color: '#c86e92', video: 'bu7nU9Mhpyo', mood: 'Something sweet for the way there.' },
-  { id: 'letsgo', title: "Let’s Go", artist: 'Jay Chou', color: '#b28c5c', video: 'NH43WjeoVgs', mood: 'Take the long way. There is time.' },
-  { id: 'closer', title: 'Closer', artist: 'The Chainsmokers ft. Halsey', color: '#899abc', video: 'PT2_F-1esPk', mood: 'A familiar song for a brand-new afternoon.' },
-  { id: 'feeling', title: "Can’t Stop the Feeling!", artist: 'Justin Timberlake', color: '#cba25b', video: 'ru0K8uYEZWw', mood: 'A little sunshine in your headphones.' },
+  { id: 'lovestory', title: 'Love Story', artist: 'Taylor Swift', color: '#cba25b', src: 'audio/love-story.mp3', mood: 'A favorite story, one more time.' },
+  { id: 'lonelygirl', title: 'One Less Lonely Girl', artist: 'Justin Bieber', color: '#b28c5c', src: 'audio/one-less-lonely-girl.mp3', mood: 'A familiar voice from her teenage years.' },
+  { id: 'closer', title: 'Closer', artist: 'The Chainsmokers ft. Halsey', color: '#899abc', src: 'audio/closer.mp3', mood: 'A familiar song for a brand-new afternoon.' },
+  { id: 'balloon', title: 'Love Confession', artist: 'Jay Chou', color: '#c86e92', src: 'audio/love-confession.mp3', mood: 'Something sweet for the way there.' },
 ];
 export const PLACES = [
   { id: 'soda', name: 'Soda Club', floor: '1F', unit: '101', category: 'Drinks & window seats', color: '#df9c9d', icon: '◡', description: 'Peach soda, opening-week stickers, and a table by the window. Our new after-school meeting place.' },

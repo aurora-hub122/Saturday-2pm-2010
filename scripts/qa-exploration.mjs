@@ -23,7 +23,6 @@ async function drag(id, dx, dy) {
   assert.equal(await page.locator('#modal-backdrop').isVisible(), false, 'dragging is not a click');
 }
 try {
-  await page.route('**/iframe_api',route=>route.fulfill({contentType:'text/javascript',body:'window.YT={Player:class{constructor(host){this.frame=document.createElement("iframe");host.replaceWith(this.frame);}getIframe(){return this.frame;}pauseVideo(){}destroy(){this.frame.remove();}}};window.onYouTubeIframeAPIReady();'}));
   await page.goto('http://127.0.0.1:5173/', { waitUntil: 'domcontentloaded' }); await page.locator('#loading').waitFor({ state: 'hidden' });
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => document.fonts.check('80px "Berkshire Swash"') && document.fonts.check('16px DotGothic16')));
@@ -51,7 +50,7 @@ try {
   await click('camera'); await page.locator('.ccd-photo').waitFor(); await close(); assert.equal(await page.locator('#capture,#photo-mode,#flash').count(),0);
   for (const id of ['phone', 'foldedMap', 'camera', 'laptop']) await drag(id, 48, 8);
   await page.screenshot({ path: 'artifacts/exploration/moved-desk.png' });
-  await view('bed'); await click('player'); await page.locator('[data-explore="song"][data-id="feeling"]').click(); assert.equal((await state()).exploring.song, 'feeling'); await close();
+  await view('bed'); await click('player'); await page.locator('[data-explore="song"][data-id="lovestory"]').click(); assert.equal((await state()).exploring.song, 'lovestory'); await close();
   await click('headphones'); assert.ok(await page.locator('#listening-volume').isVisible()); assert.equal(await page.locator('a[href*=youtube]').count(),0); await close();
   await view('room'); await page.locator('#room').focus(); const before = (await state()).position; await page.keyboard.down('w'); await page.waitForTimeout(350); await page.keyboard.up('w'); assert.ok(Math.hypot((await state()).position[0] - before[0], (await state()).position[2] - before[2]) > .1); assert.equal((await state()).canWalk, true);
   await page.reload(); await page.locator('#loading').waitFor({ state: 'hidden' }); assert.equal((await state()).storyPage, 0); assert.equal((await state()).exploring.song, null);
