@@ -9,12 +9,13 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
   const surface = (texture, width, height, parent, z) => plane(width, height, 0, 0, z, mat('#fff', { map: texture, roughness: .9 }), parent);
 
   // A player and matching headphones are left on the quilt, within easy reach.
-  const player = register(bed, 'player', 'Music player · Choose today’s song', [.42, .79, .55]); player.rotation.set(-Math.PI / 2, 0, .16);
+  const musicSet=group(bed);musicSet.userData.loose=true;
+  const player = register(musicSet, 'player', 'Music player · Choose today’s song', [.42, .79, .55]); player.rotation.set(-Math.PI / 2, 0, .16);
   box(.25, .38, .035, 0, 0, 0, pink, player, .025);
   const playerScreen = surface(labelTexture('AFTERNOON', 'PICK YOUR SONG', '#759b9e'), .205, .16, player, .021); playerScreen.position.y = .075;
   const wheel = cylinder(.075, .075, .007, 0, -.09, .023, trim, player); wheel.rotation.x = Math.PI / 2;
   const center = cylinder(.027, .027, .009, 0, -.09, .028, mat('#d3a1b6'), player); center.rotation.x = Math.PI / 2;
-  const headphones = register(bed, 'headphones', 'Headphones · Try them on', [-.23, .81, .25]); headphones.rotation.set(-Math.PI / 2, 0, -.25);
+  const headphones = register(musicSet, 'headphones', 'Headphones · Her afternoon mix', [-.23, .81, .25]); headphones.rotation.set(-Math.PI / 2, 0, -.25);
   headphones.userData.pickAnchor = new T.Vector3(0, .22, 0);
   const bandPoints = [];
   for (let i = 0; i <= 20; i++) { const angle = i / 20 * Math.PI; bandPoints.push([Math.cos(angle) * .22, Math.sin(angle) * .23, 0]); }
@@ -25,7 +26,10 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
     box(.07, .13, .07, sign * .15, -.04, 0, mat('#a16a91', { roughness: .95 }), headphones, .03);
     box(.018, .12, .025, sign * .22, .06, 0, silver, headphones, .005);
   }
-  tube([[.23, -.1, 0], [.35, -.19, -.015], [.13, -.3, -.015], [-.03, -.3, -.015]], .004, mat('#e9dce2'), headphones);
+  musicSet.updateWorldMatrix(true,true);
+  const jack=musicSet.worldToLocal(player.localToWorld(new T.Vector3(.12,.14,0))),cup=musicSet.worldToLocal(headphones.localToWorld(new T.Vector3(.23,-.1,0)));
+  tube([jack.toArray(),[.63,.795,.35],[.36,.795,.1],[.1,.795,.48],cup.toArray()],.005,mat('#c994af'),musicSet);
+  sphere(.009,...jack.toArray(),silver,musicSet);
 
   const flyerTexture = new T.TextureLoader().load('illustrations/sunny-plaza.svg');
   flyerTexture.colorSpace = T.SRGBColorSpace; flyerTexture.anisotropy = 4;
@@ -105,9 +109,10 @@ export function createInteractiveProps({ scene, bed, desk, group, box, sphere, c
   let zipped = false, lastSong;
   seat.rotation.y = 0;
   return {
+    musicSet,
     get chairRotation() { return seat.rotation.y; },
     setPacking(state) {
-      zipped = state.closed;
+      zipped = state.closed;musicSet.visible=!state.packed.includes('player')&&!state.packed.includes('headphones');
       for (const [id, object] of props) if (id !== 'bag') { object.visible = !state.packed.includes(id); packedObjects.get(id).visible = state.packed.includes(id) && !state.closed; }
       if (lastSong !== state.song) {
         const song = SONGS.find(item => item.id === state.song); const texture = labelTexture(song?.title || 'AFTERNOON', song?.artist || 'PICK YOUR SONG', '#759b9e');

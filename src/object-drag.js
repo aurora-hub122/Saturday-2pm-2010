@@ -10,6 +10,7 @@ export class ObjectDrag {
   begin(id, hit, hitMesh) {
     if (FIXED.has(id)) return false;
     let object = this.room.interactives.get(id); if (!object) return false;
+    if (id==='player'||id==='headphones') object=this.room.afternoonProps.musicSet;
     if (object.userData.fixed || object.userData.occupied) return false;
     // Each taped poster is its own picture group, even though clicking any of
     // them opens the collection. Move the touched picture, not the whole wall.
