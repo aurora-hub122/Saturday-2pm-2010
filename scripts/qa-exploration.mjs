@@ -47,7 +47,7 @@ try {
   await view('desk'); await click('phone'); assert.match(await page.locator('.phone-chat').innerText(), /Sarah & Mom/); assert.equal(await page.locator('[data-task="reply"]').count(), 0); await close();
   await click('flyer'); await page.locator('[data-task="mallFloor"][data-id="4F"]').click(); await page.locator('[data-task="inspectPlace"][data-id="cinema"]').click(); assert.match(await page.locator('.mall-shop-detail').innerText(), /Saturday Cinema/); assert.equal(await page.locator('[data-task="destination"]').count(), 0); await close();
   await click('foldedMap'); await page.locator('[data-explore="future"]').click(); assert.equal(await page.locator('[data-extension="green"]').getAttribute('stroke-dasharray'), 'none'); await close();
-  await click('camera'); await page.locator('[data-explore="compose"]').click(); const photo = page.waitForEvent('download'); await page.locator('#photo-shutter').click(); assert.match((await photo).suggestedFilename(), /\.png$/); assert.equal((await state()).exploring.photoCount, 1);
+  await click('camera'); await page.locator('.ccd-photo').waitFor(); await close(); await page.locator('#capture').click(); const photo = page.waitForEvent('download'); await page.locator('#photo-shutter').click(); assert.match((await photo).suggestedFilename(), /\.png$/); assert.equal((await state()).exploring.photoCount, 1);
   for (const id of ['phone', 'foldedMap', 'camera', 'laptop']) await drag(id, 48, 8);
   await page.screenshot({ path: 'artifacts/exploration/moved-desk.png' });
   await view('bed'); await click('player'); await page.locator('[data-explore="song"][data-id="feeling"]').click(); assert.equal((await state()).exploring.song, 'feeling'); await close();

@@ -31,7 +31,7 @@ Click the desk chair to sit at the computer, or click the bed to sit on the quil
 
 Small objects can move between the bed, desk and floor. Movable furniture updates its walking collision and cannot be placed over the viewer or other furniture. The bed stays fixed. Wall artwork stays on its wall. The window, door and wall-mounted flower lamp stay attached and retain their click actions. Click the window to raise or lower its blinds, including when the window is fully open. Dolls, CD cases, frames and other small cabinet objects can be selected and moved independently of their cabinets. The wardrobe has a sliding two-panel fabric curtain. Click its fabric to open or close it. Inside are distinct sundress, camisole, denim shorts, long party dress and T-shirt models, plus a schoolbag, shoulder bag and tote on the lower shelf. Each item opens a close-up rendered from its actual 3D model. The pink TV displays the supplied AGT stage screenshot and can be switched on or off.
 
-The camera photographs the virtual room; it does not request the device camera. The laptop displays a pastel computer desktop with four illustrated icons: Temple Run, Jetpack Joyride, Fruit Ninja and Subway Surfers. Click the laptop, then any icon to open an English introduction. Close the introduction or use Back to desktop to browse the other games. These are memories of the games, rather than playable copies. No external video or game service is loaded.
+The little camera opens a Canon CCD-inspired playback interface with a silver body, LCD, direction pad, file numbers, battery indicator and memory-card menu. The five supplied screenshots are split into 24 individual photographs. Crop windows exclude social-app controls, collage seams and overlaid captions; every image keeps its own aspect ratio. Browse one photo at a time with the left/right buttons, arrow keys or a horizontal swipe. Home/End go to the first/last image. SET shows the caption, DISP. toggles screen information, and MENU opens the memory-card page. The current image is remembered while exploring, and refreshing starts again at the first photo. Camera assets load only when the camera is first opened. The toolbar camera button still opens the virtual-room viewfinder for taking a new picture; it does not request the device camera. The laptop displays a pastel computer desktop with four illustrated icons: Temple Run, Jetpack Joyride, Fruit Ninja and Subway Surfers. Click the laptop, then any icon to open an English introduction. Close the introduction or use Back to desktop to browse the other games. These are memories of the games, rather than playable copies. No external video or game service is loaded.
 
 All changes live only in the current page. Refreshing restores the room and restarts the storybook. There is no MediaPipe integration in this version.
 
@@ -55,9 +55,10 @@ npm run test:browser
 npm run test:wardrobe
 npm run test:games
 npm run test:seating
+npm run test:camera
 ~~~
 
-Browser checks use an installed Chromium browser. Set CHROME_PATH if necessary. Checks cover story paging and back navigation, keyboard focus, kid height, the absence of hints and tasks, optional object interactions, real prop dragging, photography, walking, fresh reloads and 320px / 390px mobile controls. Unit checks cover walking collision, furniture collision updates and stable dragging above a child’s eye line. Additional checks cover the curtain, individual shelf and wardrobe objects, all four game introductions, keyboard return to the desktop, new wall-photo dragging, and narrow-screen game windows. Seating checks exercise chair and bed viewpoints, all desk props, music and headphones from the bed, fixed-bed dragging, standing and safe floor return, narrow-screen controls, and the smooth camera transition. Temporary screenshots are written to the ignored artifacts directory.
+Browser checks use an installed Chromium browser. Set CHROME_PATH if necessary. Checks cover story paging and back navigation, keyboard focus, kid height, the absence of hints and tasks, optional object interactions, real prop dragging, photography, walking, fresh reloads and 320px / 390px mobile controls. Unit checks cover walking collision, furniture collision updates and stable dragging above a child’s eye line. Additional checks cover the curtain, individual shelf and wardrobe objects, all four game introductions, keyboard return to the desktop, new wall-photo dragging, and narrow-screen game windows. Seating checks exercise chair and bed viewpoints, all desk props, music and headphones from the bed, fixed-bed dragging, standing and safe floor return, narrow-screen controls, and the smooth camera transition. Camera checks cover all 24 unique image crops, cyclic previous/next navigation, keyboard controls, screen information, menu return, swipe, narrow layouts and refresh reset. Temporary screenshots are written to the ignored artifacts directory.
 
 GitHub Pages builds and publishes changes to main through the repository’s Actions workflow.
 
@@ -68,6 +69,7 @@ GitHub Pages builds and publishes changes to main through the repository’s Act
 - src/exploration.js: independent object memories and controls.
 - src/object-drag.js: prop and furniture movement with surface placement and collision updates.
 - src/memories.js: music, mall places, objects and fresh in-memory state.
+- src/camera-album.js and src/camera.css: individual memory-photo crops and CCD-style playback.
 - src/games.js and src/games.css: the computer desktop and four game introductions.
 - src/wall-decor.js: perimeter string lights, magazine lettering and movable wall prints.
 - src/wardrobe.js: curtain animation and individually clickable clothing and bags.
