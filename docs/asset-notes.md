@@ -28,3 +28,10 @@ The user explicitly requested uploading these files to GitHub and using them in 
 ## Models
 
 Bedside cabinet, sliding trays, teddy bear, bunny, five tiny plush toys, three folded patterned blankets, book pages and connected music cable are native Three.js geometry, using the room's existing palette and bedding textures. Drawer contents are fixed inside their trays; the two toys on the cabinet can be moved separately.
+
+
+## Homepage, prints and window build / 0.19.0
+
+The cover fills its navigation footer, and its three title lines share the same type size. The plum/gold Next control keeps its contrast on desktop and mobile.
+
+Bedside prints use the previously supplied higher-resolution pop photographs, cropped to picture-only regions up to 1024 pixels wide. Their 3D paper dimensions fit the image aspect ratio instead of stretching images across arbitrary rectangles. The new circular rug and LEGO scene are drawn directly in canvas and Three.js geometry; no generated bitmap, third-party 3D model, or new network asset is used. The user's Millennium Falcon photograph guides the recognizable shape and unfinished construction. The round rug is centered at (0.72, 0, -2.12), below the window and in front of the collection cabinet.

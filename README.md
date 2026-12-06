@@ -6,11 +6,13 @@ You are a kid stepping into your mom’s childhood bedroom. Her music, posters, 
 
 ## The experience
 
-The opening keeps its 800px summer-paper frame, yellow-and-pink Berkshire Swash title with “in 2016”, and colorful animated stars, camera, record, MP3 player, headphones, gamepad and stickers. The circular page controls use centered SVG arrows. Use the lower-right arrow to turn three pages: the title, your role and Mom’s room, then the invitation to explore. Back returns to the previous page. Nothing advances automatically; reduced-motion preferences stop decorative animations.
+The opening keeps its 800px summer-paper frame and colorful animated stars, camera, record, MP3 player, headphones, gamepad and stickers. The artwork extends to the bottom without a cream footer strip. “Saturday”, “at 2 p.m.” and “in 2016” share the same Berkshire Swash type size; the plum Next button and gold arrow stand out against the cover. The circular page controls use centered SVG arrows. Use the lower-right arrow to turn three pages: the title, your role and Mom’s room, then the invitation to explore. Back returns to the previous page. Nothing advances automatically; reduced-motion preferences stop decorative animations.
 
 Inside the room, the camera sits at 1.12 scene units for a kid’s eye view. Pale pink walls, a khaki bed, Barbie-pink cabinetry, warm wood flooring and a crochet rug preserve the room’s visual direction. The four compact corner-view buttons sit on the right; larger WASD keys stay visible at the lower left. The interface uses only the pixel font DotGothic16 and the homepage title font Berkshire Swash. Both fonts and their licenses are hosted locally.
 
 There are no object glows, hover hints, guide buttons, progress counters or to-do lists. Clicking objects opens their memories or controls. Music, headphones, mall floors, city lines, old messages, photos and packing are independent, optional interactions. The schoolbag accepts any of its keepsakes immediately, and you can take them out or close and reopen it. Mom’s phone shows a saved conversation rather than asking the child to reply to a friend.
+
+Bedside prints now use the larger supplied Justin Bieber and Selena Gomez photographs in place of tiny crops from the room screenshot. Prints fit their original image aspect ratios, and oblique views use the renderer’s supported anisotropic filtering. Clicking a bedside print opens the specific image that was touched.
 
 A softly glowing rainbow string-light loop follows the upper edges of all four walls. Colorful magazine-style English letters sit near the door and flower lamp. Justin Bieber and Selena Gomez clippings alternate across the wall opposite the window, with smaller photos and Tumblr-style prints continuing around the other walls. Only the picture regions of the supplied screenshots are used; phone controls and black margins are excluded. Each new photo can be clicked for a closer look or dragged along its wall.
 
@@ -23,6 +25,8 @@ Click a desk drawer to slide it out and inspect the actual 3D tray from above. O
 A teddy bear and a long-eared plush bunny sit on the pink bedside cabinet. Its two drawers slide open independently: the top holds five tiny plush friends, and the bottom holds three folded blankets with quilt, flower and knitted patterns. Each can be inspected; open trays extend the walking collision. The booklet on the quilt is now *Flipped*, with an English-only golden-tree cover and a short original synopsis. See [asset notes](docs/asset-notes.md) for the supplied reference and cover production details.
 
 The bed’s pink music player and headphones are joined by a cable and move or pack as one set. Clicking either opens the same four songs: Love Story (Taylor Swift), One Less Lonely Girl (Justin Bieber), Closer (The Chainsmokers ft. Halsey), and Love Confession (Jay Chou). The user-supplied MP3 files live in `public/audio/` and are copied into the static site. A native HTML audio element plays the chosen song directly, with pause/resume, headphone volume and a seekable progress bar. There is no video frame, advertising integration, external music service or third-party request. Audio loads only after selecting a song. Closing the object window stops and releases playback; reopening keeps the selected song and volume. An unavailable file or browser playback block has an inline retry/play action.
+
+A small round crochet rug sits in the open space below the window, beside the collection cabinet. Cream, rose and teal yarn colors echo the bedside rug, with concentric scalloped rings and small floral rosettes. On it is a stylized, unfinished Star Wars LEGO Millennium Falcon: studded hull plates, twin mandibles, side cockpit, radar dish, rear vents, exposed framing, twelve loose bricks and an instruction booklet. Click the build or its loose pieces to inspect the 3D model and read that it is still being assembled. The rug is walkable; the ship has its own small collision footprint.
 
 ## Controls
 
@@ -65,6 +69,7 @@ npm run test:games
 npm run test:seating
 npm run test:camera
 npm run test:desk
+npm run test:finish
 npm run test:cozy
 npm run test:music
 ~~~

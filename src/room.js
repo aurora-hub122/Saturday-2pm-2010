@@ -1,19 +1,22 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createLegoCorner } from './lego-corner.js';
 import { createInteractiveProps } from './props.js';
 import { quiltGeometry } from './quilt.js';
 import { createWallDecor } from './wall-decor.js';
 import { createBedside } from './bedside.js';
 import { createDeskDetails } from './desk-details.js';
 import { createWardrobe } from './wardrobe.js';
-import { random, noiseTexture, woodFloorTextures, crochetRugTextures, duvetTexture, knitTexture, flowerTexture, labelTexture, outsideTexture } from './textures.js';
+import { random, fitPrint, noiseTexture, woodFloorTextures, crochetRugTextures, duvetTexture, knitTexture, flowerTexture, labelTexture, outsideTexture } from './textures.js';
 
 const PI = Math.PI;
 const palette = ['#c85c8d', '#f1b548', '#7dbdbd', '#a4b260', '#9e70ae'];
 const mat = (color, opts = {}) => new T.MeshStandardMaterial({ color, roughness: .75, ...opts });
 
 export function createRoom(renderer, refs) {
+  const photoMaps=[...refs.posters,...refs.popPhotos,...refs.tumblrPhotos,refs.summer];
+  for(const map of photoMaps){map.anisotropy=renderer.capabilities.getMaxAnisotropy();map.needsUpdate=true;}
   const scene = new T.Scene(); scene.background = new T.Color('#d8d1c9');
   scene.fog = new T.Fog('#e1d8cc', 14, 30);
   const pmrem = new T.PMREMGenerator(renderer);
@@ -141,6 +144,8 @@ export function createRoom(renderer, refs) {
   picture(refs.flippedCover,.44,.66,0,0,.025,0,flippedBook);
   contactShadow(2.4, 4.1, -2.5, -1.52, .25, .025);
 
+  const legoCorner=createLegoCorner({group,box,cylinder,tube,plane,mat,interactive});
+
   // Dense, slightly irregular poster wall, borrowed from the supplied visual references.
   const posterWall = interactive(group(), 'posters', 'Poster wall · All my favorites');
   const arrangements = [
@@ -149,12 +154,14 @@ export function createRoom(renderer, refs) {
     [1.1, -2.93, .58, .72, 4], [1.03, -2.19, .64, .8, 2], [1.02, -1.35, .57, .69, 5], [1.01, -.57, .55, .73, 1],
   ];
   arrangements.forEach(([y, z, w, h, index], i) => {
-    const p = picture(refs.posters[index], w, h, -3.705, y, z, PI / 2, posterWall); p.rotateZ((i % 3 - 1) * .022);
+    const size=fitPrint(refs.posters[index],w,h);w=size.width;h=size.height;
+    const p = picture(refs.posters[index], w, h, -3.705, y, z, PI / 2, posterWall); p.rotateZ((i % 3 - 1) * .022); p.userData.printSize={width:w,height:h};p.userData.decorPhoto={texture:refs.posters[index],caption:'A favorite from Mom’s bedside photo wall'};
     for (const xx of [-w * .35, w * .35]) {
       const tape = box(.12, .045, .002, xx, h / 2 - .01, .006, mat('#ede2c7', { transparent: true, opacity: .68 }), p); tape.rotation.z = -.15;
     }
   });
-  picture(refs.posters[6], .53, 1.07, -2.35, 2.12, -3.6, 0, posterWall);
+  const windowPrint=fitPrint(refs.posters[6],.53,1.07);
+  const bedsidePrint=picture(refs.posters[6],windowPrint.width,windowPrint.height,-2.35,2.12,-3.6,0,posterWall);bedsidePrint.userData.printSize=windowPrint;bedsidePrint.userData.decorPhoto={texture:refs.posters[6],caption:'A favorite beside the window'};
   const summer = picture(refs.summer, .91, 1.05, -3.7, 2.16, .68, PI / 2, scene, true);
   interactive(summer, 'summer', 'Summer poster · 2013, forever'); summer.rotation.z = -.025;
   const postcard = picture(labelTexture('let’s go\nsomewhere', 'SATURDAY CLUB', '#9abeb7'), .39, .46, -3.7, 1.25, .65, PI / 2, scene, true); postcard.rotation.z = .06;
@@ -330,7 +337,7 @@ export function createRoom(renderer, refs) {
   const destination = mesh(new T.RingGeometry(.12, .14, 40), new T.MeshBasicMaterial({ color: '#fff3dc', transparent: true, opacity: .7, side: T.DoubleSide, depthWrite: false }), 0, .018, 0, scene, false);
   destination.rotation.x = -PI / 2; destination.visible = false;
 
-  return { scene, floor, interactives, destination, screenMaterial, tvTexture, blinds, wardrobe, sun, flowerLight, glowMat, envTarget, afternoonProps, deskDetails, bedsideDetails,
+  return { scene, floor, interactives, destination, screenMaterial, tvTexture, blinds, wardrobe, sun, flowerLight, glowMat, envTarget, afternoonProps, deskDetails, bedsideDetails, legoCorner,
     animate(time, blindsOpen) {
       dust.rotation.y = Math.sin(time * .025) * .03;
       afternoonProps.animate();

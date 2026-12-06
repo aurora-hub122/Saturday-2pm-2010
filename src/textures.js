@@ -180,6 +180,12 @@ export function labelTexture(title, subtitle, background = '#d88fa9', foreground
   });
 }
 
+export function fitPrint(texture,maxWidth,maxHeight){
+  const aspect=texture.image.width/texture.image.height;
+  const width=Math.min(maxWidth,maxHeight*aspect);
+  return {width,height:width/aspect};
+}
+
 export async function loadReferenceTextures() {
   const load = (name) => new Promise((resolve, reject) => {
     const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error(`Could not load reference asset ${name}`));
@@ -188,17 +194,10 @@ export async function loadReferenceTextures() {
   const [room, collection, tv, summer, tvStage, ...newImages] = await Promise.all(['room', 'collection', 'tv', 'summer', 'tv-stage', 'pop-justin-1', 'pop-justin-2', 'pop-justin-3', 'pop-justin-4', 'pop-selena-1', 'pop-selena-2', 'pop-selena-3', 'tumblr-collage', 'games-collage'].map(load));
   const flippedImage=await load('flipped-cover.png');
   const flippedCover=canvasTexture(512,768,(ctx,w,h)=>ctx.drawImage(flippedImage,0,0,w,h));
-  const crop = (image, x, y, w, h) => canvasTexture(512, Math.round(512 * h / w), (ctx, cw, ch) => ctx.drawImage(image, x, y, w, h, 0, 0, cw, ch));
-  // Only the photographed artwork is projected into the room, not the surrounding phone UI.
-  const posters = [
-    crop(room, 158, 390, 90, 170), crop(room, 262, 400, 114, 245),
-    crop(room, 400, 480, 122, 213), crop(room, 147, 585, 112, 202),
-    crop(room, 87, 811, 102, 183), crop(room, 208, 995, 57, 101),
-    crop(room, 444, 737, 72, 189), crop(room, 264, 658, 88, 133),
-    crop(collection, 379, 602, 239, 374),
-  ];
+  const crop = (image, x, y, w, h) => { const width=Math.min(1024,w);return canvasTexture(width,Math.round(width*h/w),(ctx,cw,ch)=>{ctx.imageSmoothingQuality='high';ctx.drawImage(image,x,y,w,h,0,0,cw,ch);}); };
   const [j1,j2,j3,j4,s1,s2,s3,tumblr,games] = newImages;
   const popPhotos = [crop(j1,0,735,1206,1150), crop(j2,0,553,1206,1517), crop(j3,0,728,1206,1168), crop(j4,0,726,1206,1171), crop(s1,0,507,603,803), crop(s1,603,507,603,803), crop(s2,0,447,1206,1730), crop(s3,0,405,1206,1812)];
+  const posters=[popPhotos[0],popPhotos[4],popPhotos[1],popPhotos[6],popPhotos[2],popPhotos[7],popPhotos[3],popPhotos[5],popPhotos[4]];
   // Pick picture-only regions, avoiding captions, counters and social-app controls.
   const tumblrPhotos = [crop(tumblr,25,535,550,530), crop(tumblr,625,535,440,530), crop(tumblr,25,1190,550,500), crop(tumblr,625,1180,430,500)];
   const iconRects = [[20,530,560,540],[635,545,430,430],[40,1170,520,520],[650,1190,410,410]];

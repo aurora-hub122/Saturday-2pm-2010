@@ -114,7 +114,7 @@ function exhibitPreview(object, above = false) {
   const bounds = new T.Box3().setFromObject(copy), center = bounds.getCenter(new T.Vector3()), size = bounds.getSize(new T.Vector3()); copy.position.sub(center);
   scene.add(new T.HemisphereLight('#fff5ef', '#b895a9', .65));
   const light = new T.DirectionalLight('#fff6e8', above ? 1.3 : 1.1); light.position.set(-2, 3, 4); scene.add(light);
-  const length = Math.max(size.x, size.y, size.z, .1), lens = new T.PerspectiveCamera(35, 1, .001, 50); if (above) lens.position.set(length * .25,length * 1.65,length * 1.45); else lens.position.set(length * .12, length * .08, length * 2.3); lens.lookAt(0, 0, 0);
+  const length = Math.max(size.x, size.y, size.z, .1), lens = new T.PerspectiveCamera(35, 1, .001, 50); if (above) lens.position.set(length * .25,length * 1.65,length * 1.45); else lens.position.set(length * .12, length * .08, length * 2.3); if(object.userData.exhibit?.wide)lens.position.multiplyScalar(.83);lens.lookAt(0, 0, 0);
   const target = new T.WebGLRenderTarget(384, 384), previous = renderer.getRenderTarget();
   target.texture.colorSpace = T.SRGBColorSpace;
   try {
@@ -125,9 +125,10 @@ function exhibitPreview(object, above = false) {
     ctx.putImageData(data, 0, 0); return `<img src="${output.toDataURL('image/png')}" alt="A closer look at this object">`;
   } finally { renderer.setRenderTarget(previous); target.dispose(); }
 }
-function openObject(id) {
+function openObject(id,hitObject) {
   enter(true);
   if (exploration?.open(id)) return;
+  if(id==='posters'&&hitObject){let print=hitObject;while(print&&!print.userData.decorPhoto)print=print.parent;if(print){const photo=print.userData.decorPhoto;showDetail('ON MOM’S WALL',photo.caption,textureImage(photo.texture,photo.caption));return;}}
   if (id === 'door') { showDetail('HER LITTLE WORLD', 'A door to another Saturday.', '<p>This was where Mom listened to music, covered the walls with her favorites, and dreamed about the world outside.</p>'); return; }
   if (id === 'swivelChair' || id === 'bed' || id === 'chair') { sitOn(id); return; }
   if (id === 'deskLamp') { room.deskDetails.toggleLamp(); return; }
@@ -135,7 +136,7 @@ function openObject(id) {
   if (id === 'flippedBook') { showDetail('A BOOK SHE KEPT CLOSE', 'Flipped', `<div class="book-reader"><img src="references/flipped-cover.png" alt="Flipped: a golden tree with two young characters sitting on a branch"><div><small>WENDELIN VAN DRAANEN</small><p>Juli Baker has liked Bryce Loski since the day they met. Bryce, meanwhile, would rather keep his distance.</p><p>Told through their alternating points of view, this coming-of-age story follows two neighbors as friendship, family, and a beloved tree begin to change the way they see each other.</p><p>A warm story about first impressions, growing up, and discovering that there is more to someone than you first thought.</p></div></div>`); return; }
   const object = room.interactives.get(id), exhibit = object?.userData.exhibit;
   if (object?.userData.newspaper) { const paper=object.userData.newspaper; showDetail('SUMMER / 2016',paper.headline,`<article class="newspaper-reader"><header>${exhibit.title}<small>SUMMER EDITION · 2016</small></header><div class="newspaper-city" aria-hidden="true">${newspaperIllustration}</div><h3>${paper.headline}</h3><div class="newspaper-columns">${paper.article.map(paragraph=>`<p>${paragraph}</p>`).join('')}</div><footer>A little piece of Mom’s neighborhood.</footer></article><button class="detail-action" data-desk-inspect="desk-drawer-newspapers">Back to the newspaper drawer</button>`);return; }
-  if (exhibit) { showDetail('A LITTLE PIECE OF HER WORLD', exhibit.title, `<div class="exhibit-preview">${exhibitPreview(object,exhibit.previewAbove)}</div><p>${exhibit.story}</p>${allDrawers().some(d=>d.itemIds.includes(id)) ? `<button class="detail-action" data-desk-inspect="${allDrawers().find(d=>d.itemIds.includes(id))?.id}">Back to the drawer</button>` : ''}${exhibit.details ? `<dl class="clothing-details">${exhibit.details.map(([label,text])=>`<div><dt>${label}</dt><dd>${text}</dd></div>`).join('')}</dl>` : ''}`); return; }
+  if (exhibit) { showDetail('A LITTLE PIECE OF HER WORLD', exhibit.title, `<div class="exhibit-preview ${exhibit.wide?'wide-exhibit':''}">${exhibitPreview(object,exhibit.previewAbove)}</div><p>${exhibit.story}</p>${allDrawers().some(d=>d.itemIds.includes(id)) ? `<button class="detail-action" data-desk-inspect="${allDrawers().find(d=>d.itemIds.includes(id))?.id}">Back to the drawer</button>` : ''}${exhibit.details ? `<dl class="clothing-details">${exhibit.details.map(([label,text])=>`<div><dt>${label}</dt><dd>${text}</dd></div>`).join('')}</dl>` : ''}`); return; }
   if (id === 'wardrobeCurtain') { room.wardrobe.toggle(); return; }
   if (id === 'wardrobe') { if (!room.wardrobe.open) room.wardrobe.toggle(); return; }
   if (object?.userData.decorPhoto) { const photo = object.userData.decorPhoto; showDetail('ON MOM’S WALL', photo.caption, textureImage(photo.texture, photo.caption)); return; }
@@ -264,7 +265,7 @@ canvas.addEventListener('pointerup', event => {
   if (!clicked || !room) return;
   const hit = hitAt(event.clientX, event.clientY); if (!hit) return;
   const item = interactionFor(hit.object);
-  if (item) { openObject(item.id); return; }
+  if (item) { openObject(item.id,hit.object); return; }
   if (hit.object === room.floor) {
     standUp();
     const route = findPath(camera.position, hit.point);
@@ -344,6 +345,8 @@ async function boot() {
       snapshot: () => ({ ready: true, position: camera.position.toArray(), yaw, pitch, pathLength: path.length, canWalk: canWalk(camera.position.x, camera.position.z), seated: seated?.id || null, seatTransition: !!seatTransition, blindsOpen, wardrobeOpen: room.wardrobe.open, deskLampOn: room.deskDetails.lampOn, drawers: allDrawers().map(d=>({id:d.id,open:d.open,offset:d.object.position.z,itemsVisible:d.contents.visible})), tvOn, entered, music:music.snapshot(), chairRotation: room.afternoonProps.chairRotation, exploring: { song: exploration.state.song, packed: exploration.state.packed, headphonesOn: exploration.state.headphonesOn }, storyPage: onboarding.page, dragging: mover.active?.id || null, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
       objects: () => [...room.interactives].map(([id, object]) => { const box = new T.Box3().setFromObject(object), anchor = object.userData.pickAnchor ? object.localToWorld(object.userData.pickAnchor.clone()) : object.userData.pickAtOrigin ? object.getWorldPosition(new T.Vector3()) : box.getCenter(new T.Vector3()), point = anchor.project(camera); return { id, x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight, visible: effectivelyVisible(object) && point.z > -1 && point.z < 1 }; }),
       hitObject: (x,y) => interactionFor(hitAt(x,y)?.object)?.id || null,
+      prints: () => {const prints=[];room.scene.traverse(o=>{if(o.userData.printSize&&o.userData.decorPhoto){const {texture}=o.userData.decorPhoto;prints.push({width:o.userData.printSize.width,height:o.userData.printSize.height,pixels:[texture.image.width,texture.image.height],anisotropy:texture.anisotropy});}});return prints;},
+      legoCorner: () => ({position:room.legoCorner.build.position.toArray(),studs:room.legoCorner.studCount,loosePieces:room.legoCorner.looseCount,rugDiameter:1.94}),
       floorPoint: (x, z) => { const point = new T.Vector3(x, .01, z).project(camera); return { x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight }; },
       objectPositions: () => [...room.interactives].map(([id, object]) => ({ id, world: object.getWorldPosition(new T.Vector3()).toArray() })),
     };

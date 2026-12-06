@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { canvasTexture } from './textures.js';
+import { canvasTexture, fitPrint } from './textures.js';
 
 // Magazine-style lettering is drawn directly into a transparent texture.
 function cutoutWords(lines, photos) {
@@ -47,7 +47,8 @@ export function createWallDecor(api, refs) {
 
   let index=0;
   function print(texture,w,h,x,y,z,ry,caption,tilt=0) {
-    const p=picture(texture,w,h,x,y,z,ry,scene,true); p.rotation.z=tilt;
+    const size=fitPrint(texture,w,h);w=size.width;h=size.height;
+    const p=picture(texture,w,h,x,y,z,ry,scene,true); p.rotation.z=tilt;p.userData.printSize=size;
     const tape = new T.MeshStandardMaterial({ color: ['#f8d5bd','#c1dcd6','#e8c6df'][index%3], transparent:true, opacity:.8, roughness:1 });
     const tab=box(w*.33,.045,.003,0,h/2+.007,.018,tape,p); tab.rotation.z=.1;
     p.userData.wall=true; p.userData.wallAxis=Math.abs(ry)===Math.PI?'z':'x'; p.userData.decorPhoto={texture,caption};
