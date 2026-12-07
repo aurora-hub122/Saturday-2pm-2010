@@ -15,6 +15,8 @@ export async function build() {
     ...['geometries/RoundedBoxGeometry.js', 'environments/RoomEnvironment.js'].map(file => copyFile(path.join(root, 'node_modules/three/examples/jsm', file), path.join(dist, 'vendor/addons', file))),
     copyFile(path.join(root, 'node_modules/three/LICENSE'), path.join(dist, 'vendor/THREE-LICENSE.txt')),
   ]);
+  await mkdir(path.join(dist,'vendor/mediapipe'),{recursive:true});
+  await Promise.all([copyFile(path.join(root,'node_modules/@mediapipe/tasks-vision/vision_bundle.mjs'),path.join(dist,'vendor/mediapipe/vision_bundle.mjs')),cp(path.join(root,'node_modules/@mediapipe/tasks-vision/wasm'),path.join(dist,'vendor/mediapipe/wasm'),{recursive:true})]);
   // A manifest makes it straightforward to audit the small, self-contained static output.
   const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
   await writeFile(path.join(dist, 'version.json'), JSON.stringify({ name: pkg.name, version: pkg.version }));

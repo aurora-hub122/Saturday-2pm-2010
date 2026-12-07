@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="./src/games.css" />
     <link rel="stylesheet" href="./src/camera.css" />
     <link rel="stylesheet" href="./src/music.css" />
+    <link rel="stylesheet" href="./src/lego-workshop.css" />
     <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
   </head>
   <body>
@@ -28,6 +29,8 @@
       </header>
       <section id="welcome" class="welcome" role="dialog" aria-modal="true" aria-labelledby="story-title" tabindex="-1">
         <div class="story-panel story-book">
+          <div class="console-label" aria-hidden="true"><span class="console-led"></span> SATURDAY <span>MEMORY SYSTEM</span></div>
+          <div class="console-screen">
           <article class="story-page story-title-page" data-story-page="0">
             <div class="story-meta"><span>A LITTLE ROOM FROM 2016</span><span>BEFORE SHE WAS MOM</span></div>
             <div class="story-sparkles" aria-hidden="true"><span>✳</span><span>✦</span><span>✧</span><span>✳</span></div>
@@ -57,6 +60,8 @@
             <p>No to-do list. No right order.<br>Just you, her room, and a little imagination.</p>
             <div class="intro-controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk</span><span>Drag empty space to look around</span></div>
           </article>
+          </div>
+          <div class="console-dpad" aria-hidden="true"><i></i><b></b></div><div class="console-speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
           <footer class="story-pagination"><button id="story-back" aria-label="Previous story page" hidden><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></b><span>Back</span></button><div class="story-page-status"><span class="story-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="story-page-count" aria-live="polite">1 / 3</span></div><button id="story-next" aria-label="Next story page"><span>Next</span><b aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></b></button></footer>
         </div>
       </section>

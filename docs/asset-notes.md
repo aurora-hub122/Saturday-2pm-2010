@@ -35,3 +35,12 @@ Bedside cabinet, sliding trays, teddy bear, bunny, five tiny plush toys, three f
 The cover fills its navigation footer, and its three title lines share the same type size. The plum/gold Next control keeps its contrast on desktop and mobile.
 
 Bedside prints use the previously supplied higher-resolution pop photographs, cropped to picture-only regions up to 1024 pixels wide. Their 3D paper dimensions fit the image aspect ratio instead of stretching images across arbitrary rectangles. The new circular rug and LEGO scene are drawn directly in canvas and Three.js geometry; no generated bitmap, third-party 3D model, or new network asset is used. The user's Millennium Falcon photograph guides the recognizable shape and unfinished construction. The round rug is centered at (0.72, 0, -2.12), below the window and in front of the collection cabinet.
+
+
+## Handheld scrapbook screen / 0.20.0
+
+Asset: `public/illustrations/galaxy-scrapbook.png`. Reference: the supplied `e33522be557337839b2b6e63d8b4ae84.jpg`. Created with the built-in image tool in reference-image edit mode; the selected output is saved in the project and visually reviewed. All three console pages use this background. The hardware frame, D-pad, navigation, status light and existing music/game stickers are native HTML, CSS and SVG.
+
+Exact prompt:
+
+> Transform this reference collage into a clean landscape background texture for the screen of a pastel retro handheld game console on a nostalgic 2010s bedroom website. Preserve the soft cloudy lilac, dusty pink and muted blue galaxy paper, tiny grain, faint glitter, iridescent hearts and little star motifs of the reference. Remove all black phone margins, photographs of people, products, logos, crosses, labels, words and numbers. Recompose as a horizontal 3:2 landscape background filling edge to edge. Keep the central 65 percent quiet, pale and uncluttered for readable overlaid website headings. Along the outer edges only, scatter a restrained scrapbook arrangement of a small holographic dolphin, glitter stars, pearly hearts, little pink flower stickers and tiny mint/lavender sparkles. Soft handmade cut-paper scrapbook texture, gently aged early-2010s Tumblr mood, warm cream highlights, harmonized with blush pink cabinetry and teal crochet textiles. No text whatsoever, no interface controls, no console frame, no border, no watermark. This must be a usable full-bleed raster background, not a mockup.

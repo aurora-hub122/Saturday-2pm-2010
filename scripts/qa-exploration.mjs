@@ -27,7 +27,7 @@ try {
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => document.fonts.check('80px "Berkshire Swash"') && document.fonts.check('16px DotGothic16')));
   assert.ok(await page.evaluate(() => [...document.fonts].every(font => ['Berkshire Swash', 'DotGothic16'].includes(font.family.replaceAll("'", '')))));
-  const frame = await page.locator('.story-book').boundingBox(); assert.equal(Math.round(frame.width), 800); assert.equal(Math.round(frame.height), 700);
+  const frame = await page.locator('.story-book').boundingBox(); assert.equal(Math.round(frame.width), 940); assert.equal(Math.round(frame.height), 790);
   assert.equal(await page.locator('[data-story-page]:visible').count(), 1);
   assert.equal(await page.locator('.story-new-message, #plan-toggle, #guides-toggle, #interaction-guides, #guide-note, #hover-label').count(), 0);
   assert.equal((await state()).entered, false); await page.keyboard.press('w'); assert.equal((await state()).entered, false);

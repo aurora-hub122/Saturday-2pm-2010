@@ -6,7 +6,7 @@ You are a kid stepping into your mom’s childhood bedroom. Her music, posters, 
 
 ## The experience
 
-The opening keeps its 800px summer-paper frame and colorful animated stars, camera, record, MP3 player, headphones, gamepad and stickers. The artwork extends to the bottom without a cream footer strip. “Saturday”, “at 2 p.m.” and “in 2016” share the same Berkshire Swash type size; the plum Next button and gold arrow stand out against the cover. The circular page controls use centered SVG arrows. Use the lower-right arrow to turn three pages: the title, your role and Mom’s room, then the invitation to explore. Back returns to the previous page. Nothing advances automatically; reduced-motion preferences stop decorative animations.
+The opening is a pastel retro handheld console: a rounded blush/lilac shell, inset screen, small status light, D-pad, speaker slots and raised navigation controls. All three pages share a soft galaxy scrapbook background adapted from the user's reference, with holographic hearts, stars and a small dolphin around the edges. Floating stickers and the status light respect reduced-motion preferences. “Saturday”, “at 2 p.m.” and “in 2016” keep the same type size. The three-page story still advances only when the user clicks Next.
 
 Inside the room, the camera sits at 1.12 scene units for a kid’s eye view. Pale pink walls, a khaki bed, Barbie-pink cabinetry, warm wood flooring and a crochet rug preserve the room’s visual direction. The four compact corner-view buttons sit on the right; larger WASD keys stay visible at the lower left. The interface uses only the pixel font DotGothic16 and the homepage title font Berkshire Swash. Both fonts and their licenses are hosted locally.
 
@@ -26,7 +26,7 @@ A teddy bear and a long-eared plush bunny sit on the pink bedside cabinet. Its t
 
 The bed’s pink music player and headphones are joined by a cable and move or pack as one set. Clicking either opens the same four songs: Love Story (Taylor Swift), One Less Lonely Girl (Justin Bieber), Closer (The Chainsmokers ft. Halsey), and Love Confession (Jay Chou). The user-supplied MP3 files live in `public/audio/` and are copied into the static site. A native HTML audio element plays the chosen song directly, with pause/resume, headphone volume and a seekable progress bar. There is no video frame, advertising integration, external music service or third-party request. Audio loads only after selecting a song. Closing the object window stops and releases playback; reopening keeps the selected song and volume. An unavailable file or browser playback block has an inline retry/play action.
 
-A small round crochet rug sits in the open space below the window, beside the collection cabinet. Cream, rose and teal yarn colors echo the bedside rug, with concentric scalloped rings and small floral rosettes. On it is a stylized, unfinished Star Wars LEGO Millennium Falcon: studded hull plates, twin mandibles, side cockpit, radar dish, rear vents, exposed framing, twelve loose bricks and an instruction booklet. Click the build or its loose pieces to inspect the 3D model and read that it is still being assembled. The rug is walkable; the ship has its own small collision footprint.
+A small round crochet rug sits in the open space below the window, beside the collection cabinet. Cream, rose and teal yarn colors echo the bedside rug, with concentric scalloped rings and small floral rosettes. On it is a stylized, unfinished Star Wars LEGO Millennium Falcon: studded hull plates, twin mandibles, side cockpit, radar dish, rear vents, exposed framing, twelve loose bricks and an instruction booklet. Click the build to open a live 3D workshop. Select a loose brick and fit it to the ship, or enable camera gestures: hold a fist to pick up the piece nearest the hand cursor, then open the palm to snap it into its position. Twelve pieces can be assembled and reset; assembled pieces remain on the room model. Camera frames are processed locally in a worker. Stop, close, page hide or permission errors release the camera; a late permission response is also stopped. Mouse and touch remain available without a camera. The rug is walkable; the ship has its own small collision footprint.
 
 ## Controls
 
@@ -45,7 +45,7 @@ Small objects can move between the bed, desk and floor. Movable furniture update
 
 The little camera opens a Canon CCD-inspired playback interface with a silver body, LCD, direction pad, file numbers, battery indicator and memory-card menu. The five supplied screenshots are split into 24 individual photographs. Crop windows exclude social-app controls, collage seams and overlaid captions; every image keeps its own aspect ratio. Browse one photo at a time with the left/right buttons, arrow keys or a horizontal swipe. Home/End go to the first/last image. SET shows the caption, DISP. toggles screen information, and MENU opens the memory-card page. The current image is remembered while exploring, and refreshing starts again at the first photo. Camera assets load only when the camera is first opened. The former toolbar camera and room-photo capture have been removed. The laptop displays a pastel computer desktop with four illustrated icons: Temple Run, Jetpack Joyride, Fruit Ninja and Subway Surfers. Click the laptop, then any icon to open an English introduction. Close the introduction or use Back to desktop to browse the other games. These are memories of the games, rather than playable copies. The game introductions do not load an external service.
 
-All changes live only in the current page. Refreshing restores the room and restarts the storybook. There is no MediaPipe integration in this version.
+All changes live only in the current page. Refreshing restores the room and restarts the storybook. MediaPipe gesture recognition is optional and loads only after the user enables the LEGO camera controls. See [the setup and operation guide](docs/MEDIAPIPE.md).
 
 ## Run locally
 
@@ -69,6 +69,7 @@ npm run test:games
 npm run test:seating
 npm run test:camera
 npm run test:desk
+npm run test:gestures
 npm run test:finish
 npm run test:cozy
 npm run test:music

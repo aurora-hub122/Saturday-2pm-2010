@@ -7,7 +7,7 @@ import { build, root } from './build.mjs';
 const preview = process.argv.includes('--preview');
 if (!preview) await build();
 const dist = path.join(root, 'dist');
-const types = { '.mp3':'audio/mpeg', '.m4a':'audio/mp4', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.woff2': 'font/woff2', '.woff': 'font/woff' };
+const types = { '.wasm':'application/wasm', '.mjs':'text/javascript; charset=utf-8', '.task':'application/octet-stream', '.mp3':'audio/mpeg', '.m4a':'audio/mp4', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 const clients = new Set();
 const server = http.createServer(async (req, res) => {
   try {

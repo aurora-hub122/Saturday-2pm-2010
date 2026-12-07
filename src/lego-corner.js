@@ -95,10 +95,27 @@ export function createLegoCorner({group,box,cylinder,tube,plane,mat,interactive}
   studMatrices.forEach((m,i)=>studs.setMatrixAt(i,m));studs.castShadow=studs.receiveShadow=true;studs.name='individual-brick-studs';ship.add(studs);
 
   const loose=[[-.66,-.29,2,3,light,.3],[-.69,-.06,2,2,mid,-.2],[-.61,.14,1,4,red,.15],[-.53,.36,2,3,gray,-.4],[-.43,.64,2,2,tan,.1],[.43,.58,2,3,light,.45],[.61,.35,1,4,gray,-.2],[.64,.06,2,2,red,.6],[.45,-.57,2,3,mid,.2],[.2,-.69,1,4,light,-.15],[-.16,-.74,2,2,gray,.25],[-.43,-.6,2,2,light,-.3]];
-  for(const [i,[x,z,w,d,material,angle]]of loose.entries()){const part=group(build);part.name=`loose-lego-piece-${i}`;part.position.set(x,.022,z);part.rotation.y=angle;brick(part,w,d,0,0,0,material);}
+  const pieces=[];
+  const slots=[[.11,-.2],[.23,-.2],[.35,-.12],[.11,-.04],[.23,-.04],[.35,.04],[.11,.12],[.23,.12],[.18,.63],[-.18,.65],[-.25,-.25],[.21,-.34]];
+  build.updateWorldMatrix(true,true);
+  for(const [i,[x,z,w,d,material,angle]]of loose.entries()){
+    const part=group(build);part.name=`loose-lego-piece-${i}`;part.position.set(x,.022,z);part.rotation.y=angle;brick(part,w,d,0,0,0,material);
+    const slot=build.worldToLocal(ship.localToWorld(new T.Vector3(slots[i][0],.145,slots[i][1])));
+    pieces.push({part,home:part.position.clone(),angle,target:part.position.clone(),slot,placed:false});
+  }
+  let held=null;
+  function release(){if(held===null)return;const piece=pieces[held];piece.target.copy(piece.home);piece.part.rotation.y=piece.angle;held=null;}
+  const actions={
+    grab(index){if(held!==null||!pieces[index]||pieces[index].placed)return false;held=index;pieces[index].target.copy(pieces[index].part.position).add(new T.Vector3(0,.28,0));return true;},
+    move(point){if(held!==null)pieces[held].target.set(T.MathUtils.clamp(point.x,-.85,.85),.35,T.MathUtils.clamp(point.z,-.85,.85));},
+    place(){if(held===null)return false;const piece=pieces[held];piece.target.copy(piece.slot);piece.part.rotation.y=ship.rotation.y;piece.placed=true;held=null;return true;},
+    release,
+    reset(){release();for(const p of pieces){p.placed=false;p.target.copy(p.home);p.part.rotation.y=p.angle;}},
+    snapshot(){return{held,pieces:pieces.map((p,id)=>({id,placed:p.placed,position:p.part.position.toArray(),rotation:p.part.rotation.y}))};}
+  };
   const instructions=group(build);instructions.position.set(.57,.026,-.37);instructions.rotation.y=-.3;
   box(.28,.009,.22,0,0,0,cream,instructions);const page=plane(.275,.215,0,.007,0,mat('#fff',{map:labelTexture('STAR WARS','BUILD IN PROGRESS','#d9dcca')}),instructions);page.rotation.x=-Math.PI/2;
   box(.002,.003,.21,0,.012,0,mid,instructions);
   OBSTACLES.push({minX:.18,maxX:1.2,minZ:-2.73,maxZ:-1.36});
-  return{rug,build,ship,studCount:studMatrices.length,looseCount:loose.length};
+  return{rug,build,ship,actions,studCount:studMatrices.length,looseCount:loose.length,animate(){for(const p of pieces)p.part.position.lerp(p.target,.2);}};
 }
