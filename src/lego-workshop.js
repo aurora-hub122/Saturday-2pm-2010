@@ -2,7 +2,7 @@ import * as T from 'three';
 import {HandTracking} from './hand-tracking.js';
 
 const handIcons={
-  fist:`<svg viewBox="0 0 80 88" aria-hidden="true"><path d="M28 75 27 65C19 61 14 55 14 47v-7c0-6 7-9 12-4v-7c0-7 9-9 12-3 1-8 11-8 13-1 6-5 14-1 14 6 6-2 10 3 8 10l-3 12c-2 6-9 10-14 14v8Z"/><path d="M38 28v12m13-13v13m14-7-1 10M15 41q3-6 9-2l9 8q5 4 1 9-3 3-7 0l-7-6" class="hand-line"/><path d="M28 73h28v9H28Z" class="hand-cuff"/></svg>`,
+  fist:`<svg viewBox="0 0 80 88" aria-hidden="true"><path d="m28 75-1-10c-7-4-12-10-12-17l-1-6c-1-5 3-9 8-7l1 1v-4c0-7 9-10 14-4 2-8 12-7 14 1 6-4 14 1 13 7 7-1 11 5 7 13l-4 8c-3 5-8 8-11 10v8Z"/><path d="m37 29 1 9m13-8 1 10m12-3-1 7M23 37c-2 5-2 10 1 14" class="hand-line"/><path d="m35 48 1 11m11-12-1 12" class="hand-line hand-tendons"/><path d="M28 73h28v9H28Z" class="hand-cuff"/></svg>`,
   palm:`<svg viewBox="0 0 80 88" aria-hidden="true"><path d="m28 75-1-9c-7-4-12-10-15-17L7 38c-3-7 5-11 9-5l8 10-3-23c-1-8 9-9 10-2l4 18-2-26c0-7 10-8 11 0l2 25 2-20c1-7 11-5 10 3l-2 20 5-13c3-7 11-3 8 4l-6 24c-1 7-7 12-8 22Z"/><path d="m26 20 1 5m11-14 .4 5m15 1-.5 5m12 4-1.5 4" class="hand-nails"/><path d="m34 47 1 13m11-15-1 15m10-14-3 13" class="hand-line hand-tendons"/><path d="M28 73h28v9H28Z" class="hand-cuff"/></svg>`
 };
 
