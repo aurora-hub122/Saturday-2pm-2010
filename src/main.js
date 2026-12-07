@@ -6,6 +6,7 @@ import { canWalk, moveWithCollision, findPath } from './navigation.js';
 import { MusicSystem } from './music.js';
 import { Exploration } from './exploration.js';
 import { gameDesktop } from './games.js';
+import { LegoWorkshop } from './lego-workshop.js';
 import { ObjectDrag } from './object-drag.js';
 import { createOnboarding } from './onboarding.js';
 
@@ -29,7 +30,7 @@ const VIEWS = {
   desk: { x: -1.19, z: 1.97, look: [-2.32, 1.16, 3.1], title: 'The desk' },
 };
 const EYE_HEIGHT = 1.12;
-let renderer, room, camera, exploration, mover, music;
+let renderer, room, camera, exploration, mover, music, workshop;
 const onboarding = createOnboarding(() => { enter(); canvas.focus({ preventScroll: true }); });
 let entered = false, yaw = 0, pitch = -.03, destinationYaw, destinationPitch;
 let path = [], activeView = 'room', walking = false, blindsOpen = false, tvOn = true, lampOn = true;
@@ -102,6 +103,7 @@ function showDetail(tag, title, content) {
 }
 function closeDetail() {
   if ($('#modal-backdrop').hidden) return;
+  workshop?.close();
   $('#modal-backdrop').hidden = true;
   exploration?.pauseMusic();
   if (exploration) exploration.active = null;
@@ -128,6 +130,7 @@ function exhibitPreview(object, above = false) {
 function openObject(id,hitObject) {
   enter(true);
   if (exploration?.open(id)) return;
+  if(id==='starWarsLego'){workshop.open();return;}
   if(id==='posters'&&hitObject){let print=hitObject;while(print&&!print.userData.decorPhoto)print=print.parent;if(print){const photo=print.userData.decorPhoto;showDetail('ON MOM’S WALL',photo.caption,textureImage(photo.texture,photo.caption));return;}}
   if (id === 'door') { showDetail('HER LITTLE WORLD', 'A door to another Saturday.', '<p>This was where Mom listened to music, covered the walls with her favorites, and dreamed about the world outside.</p>'); return; }
   if (id === 'swivelChair' || id === 'bed' || id === 'chair') { sitOn(id); return; }
@@ -214,7 +217,7 @@ window.addEventListener('keydown', event => {
   if (event.key === 'Escape') { const hadDetail = !$('#modal-backdrop').hidden; closeDetail(); if (!hadDetail) standUp(); pointer = null; mover?.end(); path = []; keys.clear(); if (room) room.destination.visible = false; }
   if (!$('#modal-backdrop').hidden) {
     if (event.key === 'Tab') {
-      const focusable = [...$('#detail').querySelectorAll('button, a[href], input, [tabindex="0"]')];
+      const focusable = [...$('#detail').querySelectorAll('button, a[href], input, [tabindex="0"]')].filter(node=>!node.disabled&&node.getClientRects().length);
       const first = focusable[0], last = focusable.at(-1);
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
@@ -297,6 +300,7 @@ async function boot() {
     camera = new T.PerspectiveCamera(66, innerWidth / innerHeight, .035, 60); camera.rotation.order = 'YXZ';
     camera.position.set(VIEWS.room.x, EYE_HEIGHT, VIEWS.room.z); lookAt(VIEWS.room.look, true); resize();
     mover = new ObjectDrag(room, camera);
+    workshop=new LegoWorkshop(room.legoCorner,showDetail);
     music = new MusicSystem(status=>exploration?.musicStatus(status));
     exploration = new Exploration({ show: showDetail, music, onChange: state => room.afternoonProps.setPacking(state) });
     $('#welcome').focus({ preventScroll: true });
@@ -338,7 +342,7 @@ async function boot() {
       if (room.destination.visible) room.destination.scale.setScalar(1 + Math.sin(now * .004) * .07);
       const mapX = 10 + (camera.position.x + 3.8) / 7.6 * 160, mapY = 10 + (camera.position.z + 3.7) / 7.4 * 160;
       $('#map-player').setAttribute('cx', mapX); $('#map-player').setAttribute('cy', mapY); $('#map-heading').setAttribute('d', `M${mapX} ${mapY}l${-Math.sin(yaw) * 14} ${-Math.cos(yaw) * 14}`);
-      renderer.render(room.scene, camera);
+      if(!workshop?.active)renderer.render(room.scene, camera);
     });
     // Read-only scene diagnostics for local QA; omitted from production builds.
     if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__roomDebug = {
@@ -346,6 +350,7 @@ async function boot() {
       objects: () => [...room.interactives].map(([id, object]) => { const box = new T.Box3().setFromObject(object), anchor = object.userData.pickAnchor ? object.localToWorld(object.userData.pickAnchor.clone()) : object.userData.pickAtOrigin ? object.getWorldPosition(new T.Vector3()) : box.getCenter(new T.Vector3()), point = anchor.project(camera); return { id, x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight, visible: effectivelyVisible(object) && point.z > -1 && point.z < 1 }; }),
       hitObject: (x,y) => interactionFor(hitAt(x,y)?.object)?.id || null,
       prints: () => {const prints=[];room.scene.traverse(o=>{if(o.userData.printSize&&o.userData.decorPhoto){const {texture}=o.userData.decorPhoto;prints.push({width:o.userData.printSize.width,height:o.userData.printSize.height,pixels:[texture.image.width,texture.image.height],anisotropy:texture.anisotropy});}});return prints;},
+      workshop: () => workshop.snapshot(),
       legoCorner: () => ({position:room.legoCorner.build.position.toArray(),studs:room.legoCorner.studCount,loosePieces:room.legoCorner.looseCount,rugDiameter:1.94}),
       floorPoint: (x, z) => { const point = new T.Vector3(x, .01, z).project(camera); return { x: (point.x + 1) / 2 * innerWidth, y: (1 - point.y) / 2 * innerHeight }; },
       objectPositions: () => [...room.interactives].map(([id, object]) => ({ id, world: object.getWorldPosition(new T.Vector3()).toArray() })),

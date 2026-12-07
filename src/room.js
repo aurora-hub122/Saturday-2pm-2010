@@ -340,7 +340,7 @@ export function createRoom(renderer, refs) {
   return { scene, floor, interactives, destination, screenMaterial, tvTexture, blinds, wardrobe, sun, flowerLight, glowMat, envTarget, afternoonProps, deskDetails, bedsideDetails, legoCorner,
     animate(time, blindsOpen) {
       dust.rotation.y = Math.sin(time * .025) * .03;
-      afternoonProps.animate();
+      afternoonProps.animate(); legoCorner.animate();
       wardrobe.animate();
       deskDetails.animate(time); bedsideDetails.animate(time);
       blinds.children.forEach((slat, i) => { const goal = blindsOpen ? 3.13 - (27 - i) * .019 : slat.userData.originalY; slat.position.y = T.MathUtils.lerp(slat.position.y, goal, .065); });

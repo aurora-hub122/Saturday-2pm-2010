@@ -6,7 +6,7 @@ export function createOnboarding(onEnter) {
   function render() {
     pages.forEach((node, i) => { node.hidden = i !== page; });
     previous.hidden = page === 0;
-    next.querySelector('span').textContent = page === pages.length - 1 ? 'Enter the room' : 'Next';
+    next.querySelector('span').textContent = page === pages.length - 1 ? 'Start' : 'Next';
     next.setAttribute('aria-label', page === pages.length - 1 ? 'Enter Mom’s childhood room' : 'Next story page');
     welcome.setAttribute('aria-labelledby', pages[page].querySelector('h1, h2').id);
     document.querySelector('#story-page-count').textContent = `${page + 1} / ${pages.length}`;
